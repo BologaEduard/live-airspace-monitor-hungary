@@ -9,6 +9,7 @@ const paths = {
   chevron: '<path d="m6 9 6 6 6-6"/>',
   warning: '<path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3v.5"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/>',
   airport: '<path d="M12 3v18M3 11l9-3 9 3M7 19l5-2 5 2"/>',
 };
 

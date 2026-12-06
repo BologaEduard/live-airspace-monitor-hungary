@@ -69,6 +69,14 @@ detection, evaluation results, limitations). Light and Dark themes restyle the m
 **3D** tilts the map and draws barometric altitude as columns (×8); aircraft without
 altitude get no column. During playback aircraft glide between recorded frames (display only).
 
+**Weather** (dock button, off by default): Meteosat infrared clouds (EUMETView WMS,
+© EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.
+Each layer shows the latest 15-minute slot complete at the map time (clouds: slot ending
+before it; model temperature: slot not after it), so replay and real time use the same
+rule. Requests leave the browser only while a layer is on; a failed source shows
+"Unavailable" and the map keeps working. Theme switch: sky toggle with a circular reveal;
+views slide in from the direction of travel; all motion is off under reduced motion.
+
 Requires Node.js 22.12+ (or a compatible Vite-supported version) and Python 3.11+.
 Run from the repository root:
 

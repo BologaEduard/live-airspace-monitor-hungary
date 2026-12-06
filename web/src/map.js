@@ -107,6 +107,7 @@ export class AirspaceMap {
         element.textContent = feature.properties.name;
         new maplibregl.Marker({ element, anchor: 'left', offset: [5, 0] }).setLngLat(feature.geometry.coordinates).addTo(this.map);
       }
+      this.addWeatherLayers();
       this.applyPalette();
       this.loaded = true;
       this.arrive();
@@ -154,10 +155,52 @@ export class AirspaceMap {
     return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 110, bottom: 110, left: 30, right: 30 } });
   }
 
-  // The chart opens already framed: no arrival animation competes with the data.
+  // The one arrival: the camera settles from an oblique approach onto the chart.
   arrive() {
     const target = this.camera();
-    if (target) this.map.jumpTo({ ...target, pitch: 0, bearing: 0 });
+    if (!target) return;
+    if (reducedMotion) { this.map.jumpTo({ ...target, pitch: 0, bearing: 0 }); return; }
+    this.map.jumpTo({ ...target, zoom: target.zoom - .7, pitch: 48, bearing: -18 });
+    this.map.easeTo({ ...target, pitch: 0, bearing: 0, duration: 2200, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  }
+
+  // ---- weather: image layers under trails and aircraft -------------------------------
+  addWeatherLayers() {
+    const blank = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+    const corners = [[11, 53.5], [28, 53.5], [28, 41.5], [11, 41.5]];
+    const fade = { duration: reducedMotion ? 0 : 450, delay: 0 };
+    for (const id of ['weather-temperature', 'weather-clouds-a', 'weather-clouds-b']) {
+      this.map.addSource(id, { type: 'image', url: blank, coordinates: corners });
+      this.map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0, 'raster-opacity-transition': fade, 'raster-fade-duration': 0 } }, 'graticule-lines'); // under borders, water, labels
+    }
+    this.cloudFront = 'weather-clouds-a';
+  }
+
+  async weatherImage(id, canvas, box) {
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    const url = URL.createObjectURL(blob);
+    const image = new Image(); image.src = url;
+    try { await image.decode(); } catch { /* the map loads it anyway */ }
+    this.map.getSource(id).updateImage({ url, coordinates: [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]] });
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  /** Show a cloud canvas (null hides); consecutive images crossfade. */
+  async showClouds(canvas, box) {
+    if (!this.loaded) return;
+    if (!canvas) { ['weather-clouds-a', 'weather-clouds-b'].forEach((id) => this.map.setPaintProperty(id, 'raster-opacity', 0)); return; }
+    const back = this.cloudFront === 'weather-clouds-a' ? 'weather-clouds-b' : 'weather-clouds-a';
+    await this.weatherImage(back, canvas, box);
+    this.map.setPaintProperty(back, 'raster-opacity', 1);
+    this.map.setPaintProperty(this.cloudFront, 'raster-opacity', 0);
+    this.cloudFront = back;
+  }
+
+  async showTemperature(canvas, box) {
+    if (!this.loaded) return;
+    if (!canvas) { this.map.setPaintProperty('weather-temperature', 'raster-opacity', 0); return; }
+    await this.weatherImage('weather-temperature', canvas, box);
+    this.map.setPaintProperty('weather-temperature', 'raster-opacity', this.theme === 'dark' ? .3 : .5);
   }
 
   resize() { if (this.map) window.requestAnimationFrame(() => this.map.resize()); }

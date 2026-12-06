@@ -1,6 +1,7 @@
 import './styles.css';
 import { icon, planeIcon } from './icons.js';
 import { AirspaceMap } from './map.js';
+import { WeatherLayers } from './weather.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -20,12 +21,23 @@ $('search-icon').innerHTML = icon('search');
 $('selected-plane-icon').innerHTML = planeIcon;
 const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const map = new AirspaceMap(selectAircraft, theme());
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const weather = new WeatherLayers({ showClouds: (canvas, box) => map.showClouds(canvas, box), showTemperature: (canvas, box) => map.showTemperature(canvas, box) }, (layer, status, text) => {
+  const label = $(`${layer}-status`);
+  label.textContent = text; label.dataset.state = status;
+}, theme());
+function replay(element, className) {
+  // Restart a one-shot animation that answers a user action or a data event.
+  if (!element) return;
+  element.classList.remove(className); void element.offsetWidth; element.classList.add(className);
+}
 
 function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
 function selectAircraft(id) {
+  if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
   state.selected = id; state.userSelected = true;
   const plane = currentFrame()?.aircraft.find((item) => item.icao24 === id);
   state.selectedLabel = plane?.callsign || id;
@@ -42,10 +54,16 @@ function placeIndicator() {
 }
 function setView(name, focus = false) {
   if (!VIEWS.includes(name)) name = 'map';
+  const from = VIEWS.indexOf(state.view), to = VIEWS.indexOf(name);
+  const changed = name !== state.view;
   state.view = name;
   for (const view of VIEWS) {
     const active = view === name;
-    $(`${view}-view`).hidden = !active;
+    const panel = $(`${view}-view`);
+    panel.hidden = !active;
+    panel.classList.remove('view-enter-right', 'view-enter-left', 'view-enter-fade');
+    // The new view arrives from the side it sits on in the tab order.
+    if (active && changed) replay(panel, name === 'map' ? 'view-enter-fade' : to > from ? 'view-enter-right' : 'view-enter-left');
     $(`tab-${view}`).setAttribute('aria-selected', String(active));
     $(`tab-${view}`).tabIndex = active ? 0 : -1;
   }
@@ -53,7 +71,10 @@ function setView(name, focus = false) {
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   placeIndicator();
   if (name === 'map') map.resize();
-  if (name === 'alerts') renderAlertLog();
+  if (name === 'alerts') {
+    renderAlertLog();
+    if (changed) [...$('alerts-body').children].slice(0, 12).forEach((row, index) => { row.style.setProperty('--i', index); row.classList.add('row-in'); });
+  }
 }
 
 // ---- aircraft details ------------------------------------------------------------------
@@ -170,6 +191,8 @@ function renderEvidence() {
   const frame = currentFrame();
   const list = $('evidence-list');
   const open = new Set([...list.querySelectorAll('details[open]')].map((item) => item.dataset.key));
+  const previous = new Set([...list.querySelectorAll('details[data-key]')].map((item) => item.dataset.key));
+  const firstPaint = !state.evidencePainted; state.evidencePainted = true;
   const keyOpen = list.querySelector('.answer-key')?.open;
   list.replaceChildren();
   if (state.dataset) {
@@ -177,6 +200,8 @@ function renderEvidence() {
     const total = new Set(activeAlerts(frame).map((alert) => alert.icao24)).size;
     $('active-title').textContent = 'Active alerts';
     $('candidate-count').textContent = String(total);
+    if (state.playing && total > (state.lastAlertCount ?? 0)) replay($('alerts-count'), 'is-bumped');
+    state.lastAlertCount = total;
     $('alerts-count').textContent = String(total);
     $('analysis-caption').textContent = total > active.length ? `Showing the ${active.length} most severe of ${total} aircraft with alerts. Rules and Isolation Forest, computed poll by poll.` : 'Rules and Isolation Forest, computed poll by poll. An alert appears once its evidence existed at this frame.';
     if (active.length) {
@@ -184,6 +209,7 @@ function renderEvidence() {
         const entry = evidenceEntry(event, true);
         entry.dataset.key = event.alert_id;
         entry.open = open.has(event.alert_id);
+        if (!firstPaint && !previous.has(event.alert_id)) entry.classList.add('is-new');
         list.append(entry);
       });
     } else list.append(emptyBox('No active alerts at this frame', 'No rule or model alert is active. This does not establish that the airspace was normal.'));
@@ -299,6 +325,7 @@ function render() {
   $('follow-latest').classList.toggle('is-active', state.mode === 'latest');
   $('follow-latest').setAttribute('aria-pressed', String(state.mode === 'latest'));
   renderSource(); renderAircraft(aircraft); renderEvidence(); renderAlertLog();
+  if (frame) weather.sync(frame.time);
 }
 
 function renderSource() {
@@ -392,20 +419,22 @@ function scheduleNext() {
   const delay = Math.max(50, ((frames[state.index + 1].time - frames[state.index].time) * 1000) / Number($('playback-speed').value));
   // Aircraft move between recorded positions instead of jumping; values shown stay recorded.
   state.timer = window.setTimeout(() => { map.glideNext(Math.min(delay * .92, 1400)); state.index += 1; render(); scheduleNext(); }, delay);
+  weather.prefetch(frames[state.index].time + 900); // the next weather slot, before playback reaches it
 }
 
 // ---- theme -------------------------------------------------------------------------------
 function syncTheme() {
   const dark = theme() === 'dark';
-  $('theme-light').setAttribute('aria-pressed', String(!dark));
-  $('theme-dark').setAttribute('aria-pressed', String(dark));
+  $('theme-toggle').setAttribute('aria-pressed', String(dark));
+  $('theme-toggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
   document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#10212d' : '#ffffff');
 }
 function applyTheme(next) {
   document.documentElement.dataset.theme = next;
   try { localStorage.setItem('airspace-theme', next); } catch { /* storage may be unavailable */ }
   syncTheme();
-  map.setTheme(next);
+  weather.setTheme(next);
+  return map.setTheme(next);
 }
 
 // ---- events ------------------------------------------------------------------------------
@@ -425,8 +454,31 @@ $('view-3d').addEventListener('click', () => {
   map.set3D(on);
   $('announcer').textContent = on ? 'Altitude columns shown in a tilted view' : 'Flat map view';
 });
-$('theme-light').addEventListener('click', () => applyTheme('light'));
-$('theme-dark').addEventListener('click', () => applyTheme('dark'));
+$('theme-toggle').addEventListener('click', (event) => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  if (!document.startViewTransition || reduceMotion()) { applyTheme(next); return; }
+  // The new chart opens as a circle from the toggle.
+  const box = event.currentTarget.getBoundingClientRect();
+  document.documentElement.style.setProperty('--theme-x', `${box.left + box.width / 2}px`);
+  document.documentElement.style.setProperty('--theme-y', `${box.top + box.height / 2}px`);
+  document.startViewTransition(() => applyTheme(next));
+});
+function setWeatherPanel(open) {
+  $('weather-panel').hidden = !open;
+  $('weather-toggle').setAttribute('aria-expanded', String(open));
+}
+$('weather-toggle').addEventListener('click', (event) => { event.stopPropagation(); setWeatherPanel($('weather-panel').hidden); });
+$('weather-panel').addEventListener('click', (event) => event.stopPropagation());
+document.addEventListener('click', () => setWeatherPanel(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('weather-panel').hidden) { setWeatherPanel(false); $('weather-toggle').focus(); } });
+function syncWeatherCredit() {
+  const clouds = $('weather-clouds').checked; const temperature = $('weather-temperature').checked;
+  $('legend-temperature').hidden = !temperature;
+  const credit = [clouds && 'Clouds: Meteosat © EUMETSAT', temperature && 'Temperature: Open-Meteo (CC BY 4.0)'].filter(Boolean).join('; ');
+  $('weather-credit').textContent = credit; $('weather-credit').hidden = !credit;
+}
+$('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCredit(); });
+$('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCredit(); });
 $('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
 $('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });
 $('play-toggle').addEventListener('click', () => {

@@ -195,10 +195,11 @@ test('theme switch persists and the 3D altitude view is reversible', async ({ pa
   await page.emulateMedia({ colorScheme: 'light' });
   await open(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-pressed', 'false');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('#theme-dark')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#theme-light')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-label', 'Switch to light theme');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');

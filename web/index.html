@@ -32,7 +32,7 @@
       <div class="source"><span class="source-badge" id="source-badge"><span></span>Loading recording</span><span class="source-caption" id="source-caption">Loading the airspace recording.</span></div>
       <div class="header-end">
         <span class="local-tag">Local preview</span>
-        <div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" id="theme-light" aria-pressed="true">Light</button><button type="button" id="theme-dark" aria-pressed="false">Dark</button></div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"></button>
       </div>
     </header>
 
@@ -44,16 +44,22 @@
         <div class="map-stage">
           <div class="map-viewport" id="map-viewport">
             <div id="airspace-map" role="region" aria-label="Map of recorded aircraft over Hungary"></div>
-            <div class="map-readout">
+            <div class="map-readout reveal" style="--order: 1">
               <strong id="map-time">Recorded positions</strong><span id="visible-count">Loading positions</span>
               <ul class="map-legend" aria-label="Map key">
-                <li><i class="legend-high"></i>9,000 m and above</li><li><i class="legend-low"></i>Below 9,000 m</li><li><i class="legend-unknown"></i>No altitude</li><li><i class="legend-selected"></i>Selected</li><li><i class="legend-alert"></i>Alert</li><li id="legend-columns" hidden><i class="legend-column"></i>Column: altitude ×8</li>
+                <li><i class="legend-high"></i>9,000 m and above</li><li><i class="legend-low"></i>Below 9,000 m</li><li><i class="legend-unknown"></i>No altitude</li><li><i class="legend-selected"></i>Selected</li><li><i class="legend-alert"></i>Alert</li><li id="legend-columns" hidden><i class="legend-column"></i>Column: altitude ×8</li><li id="legend-temperature" hidden><i class="legend-ramp"></i>−15 to +25 °C</li>
               </ul>
+              <p class="weather-credit" id="weather-credit" hidden></p>
             </div>
             <div class="map-empty" id="map-empty" hidden><strong>No positions to display</strong><span>Move the timeline or clear the search.</span></div>
             <div class="map-error" id="map-error" role="alert" hidden><strong>The map could not start.</strong><span>Enable WebGL in your browser. Aircraft details remain available.</span></div>
 
-            <div class="dock" role="toolbar" aria-label="Playback and view">
+            <div class="weather-panel" id="weather-panel" role="group" aria-label="Weather layers" hidden>
+              <label class="weather-switch"><input type="checkbox" id="weather-clouds" /><span class="switch-track" aria-hidden="true"></span><span class="weather-name">Satellite clouds<small id="clouds-status">Off</small></span></label>
+              <label class="weather-switch"><input type="checkbox" id="weather-temperature" /><span class="switch-track" aria-hidden="true"></span><span class="weather-name">Temperature<small id="temperature-status">Off</small></span></label>
+              <p>Meteosat infrared imagery (EUMETSAT) and Open-Meteo model temperature, matched to the map time. Loaded only while switched on.</p>
+            </div>
+            <div class="dock reveal" style="--order: 2" role="toolbar" aria-label="Playback and view">
               <button class="play-button" id="play-toggle" type="button" aria-label="Play recording" disabled><span class="icon" data-icon="play" aria-hidden="true"></span></button>
               <time class="dock-time" id="selected-time">--:--:-- <small>UTC</small></time>
               <div class="timeline-track">
@@ -64,6 +70,7 @@
               <span class="dock-divider" aria-hidden="true"></span>
               <label class="dock-select dataset-picker" id="dataset-picker" hidden><span class="sr-only">Replay dataset</span><select id="dataset-select" aria-label="Replay dataset"></select></label>
               <button class="follow-button is-active" id="follow-latest" type="button" aria-pressed="true">Latest frame</button>
+              <button class="dock-button" id="weather-toggle" type="button" aria-expanded="false" aria-controls="weather-panel"><span class="icon" data-icon="cloud" aria-hidden="true"></span><span class="dock-label">Weather</span></button>
               <button class="dock-button" id="view-3d" type="button" aria-pressed="false" aria-label="Show altitude in 3D"><span class="icon" data-icon="cube" aria-hidden="true"></span><span class="dock-label">3D</span></button>
               <button class="dock-button" id="fit-region" type="button" aria-label="Fit Hungary"><span class="icon" data-icon="expand" aria-hidden="true"></span></button>
             </div>
@@ -71,15 +78,15 @@
         </div>
 
         <aside class="sidebar" aria-label="Frame details">
-          <label class="search-field"><span class="icon" id="search-icon" aria-hidden="true"></span><input id="flight-search" type="search" placeholder="Find a callsign or ICAO24" aria-label="Find a callsign or ICAO24" autocomplete="off" /><kbd>/</kbd></label>
+          <label class="search-field reveal" style="--order: 1"><span class="icon" id="search-icon" aria-hidden="true"></span><input id="flight-search" type="search" placeholder="Find a callsign or ICAO24" aria-label="Find a callsign or ICAO24" autocomplete="off" /><kbd>/</kbd></label>
 
-          <section class="side-section" aria-labelledby="active-heading">
+          <section class="side-section reveal" style="--order: 2" aria-labelledby="active-heading">
             <h2 id="active-heading"><span id="active-title">Active alerts</span> <span class="count" id="candidate-count">—</span></h2>
             <p class="analysis-caption" id="analysis-caption">Checking available analysis.</p>
             <div id="evidence-list"></div>
           </section>
 
-          <section class="side-section" aria-labelledby="selected-callsign">
+          <section class="side-section reveal" style="--order: 3" aria-labelledby="selected-callsign">
             <div class="flight-heading"><span class="selected-plane-icon" id="selected-plane-icon" aria-hidden="true"></span><div><h2 id="selected-callsign">Select an aircraft</h2><p id="selected-identity">Choose a marker on the map.</p></div></div>
             <label class="aircraft-picker"><span class="sr-only">Select aircraft</span><select id="aircraft-select" aria-label="Select aircraft"><option value="">Waiting for positions</option></select></label>
             <dl class="measurements" id="measurements">
@@ -125,6 +132,8 @@
           <section>
             <h3>Data</h3>
             <p>OpenSky Network state vectors for a box around Hungary (45.7–48.6° N, 16.1–22.9° E), polled every 15 s. Missing values stay missing; ground vectors are only counted. This page makes no OpenSky requests.</p>
+            <h3>Weather layers</h3>
+            <p>Optional and off by default. Clouds are Meteosat infrared images (EUMETSAT, every 15 min); temperature is Open-Meteo model data at 2 m on a 1° grid, interpolated. Each layer shows the latest 15-minute slot complete at the map time, so replay and real time use the same rule. Requests go to EUMETSAT and Open-Meteo only while a layer is on.</p>
             <h3>Detection</h3>
             <p>Deterministic rules flag descent profiles, contact gaps, holding-like turns and emergency squawks, each with measured evidence. An Isolation Forest scores five kinematic features per 5-minute window; it raises an informational alert after 8 consecutive outlier windows, and only above 4,000 m, away from airports and the box edge, where it was evaluated.</p>
             <h3>Limitations</h3>
@@ -153,7 +162,7 @@
             <p class="table-note">Exact McNemar test, rules vs hybrid: 0 vs 20 discordant episodes, p = 1.9 × 10⁻⁶. Source: <code>airspace-monitor benchmark</code>, 30 seeds.</p>
           </section>
         </div>
-        <p class="credits">Data © The OpenSky Network. Cartography: Natural Earth, public domain; no external map tiles. BME, AI in Practice.</p>
+        <p class="credits">Data © The OpenSky Network. Cartography: Natural Earth, public domain. Weather: Meteosat © EUMETSAT; Open-Meteo (CC BY 4.0). BME, AI in Practice.</p>
       </section>
       <div id="announcer" class="sr-only" aria-live="polite"></div>
     </main>

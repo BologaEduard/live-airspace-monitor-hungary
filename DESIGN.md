@@ -150,10 +150,18 @@ floating dock over the map. Surfaces: paper < surface < raised, hairline divider
 elevation shadow for floating layers (readout, dock, map controls). Tabular figures
 everywhere. Light and Dark themes switch chrome and cartography (`map.js` palettes).
 
-Motion: the single UI transition is the view-tab indicator (220 ms). Aircraft glide
-between recorded frames during playback (data display, not decoration); map camera moves
-only on Fit/3D. Removed: arrival sequence, pings, pulsing rings, glass blur, glow
-gradient, pills, all-caps labels, middle-dot separators. Older notes below describe the
+Motion (revised the same day after user feedback that the rebuild felt static): one
+arrival (camera descends from an oblique view, readout/dock/sidebar rise in order); sky
+toggle (sun sets, moon rises) with a circular theme reveal from the button; views slide in
+from the direction of travel, alert rows stagger once on entry. Data-driven feedback only:
+new alert entry slides in, one ping on a marker when its alert opens, Alerts count bumps,
+heading swaps on selection, lost-contact ghost breathes, play button ring while playing.
+All off under `prefers-reduced-motion`. Still removed: glass blur, glow gradient, pills,
+all-caps labels, middle-dot separators.
+
+Weather layers sit under borders, water and labels so the chart stays legible: clouds as
+alpha from IR brightness (white on Dark, slate on Light), temperature as a fixed diverging
+ramp −15…+25 °C at 0.5/0.3 opacity. Source credit appears in the readout only while on. Older notes below describe the
 original Night atlas build.
 
 ## Elevation & Depth

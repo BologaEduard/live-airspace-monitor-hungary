@@ -121,9 +121,6 @@ code { font-family: inherit; font-weight: 650; }
 .source-caption { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-end { display: flex; align-items: center; gap: 16px; }
 .local-tag { font-size: 13px; color: var(--muted); }
-.theme-switch { display: flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunken); }
-.theme-switch button { padding: 4px 10px; font-size: 13px; font-weight: 650; color: var(--muted); border-radius: 6px; }
-.theme-switch button[aria-pressed='true'] { background: var(--raised); color: var(--ink); box-shadow: 0 1px 2px #0000001f; }
 
 .notice { margin: 0; padding: 10px var(--gutter); border-bottom: 1px solid var(--line); color: var(--warn); background: var(--sunken); font-size: 14px; }
 
@@ -350,4 +347,87 @@ thead th { font-size: 12px; font-weight: 650; color: var(--muted); white-space: 
   .alert-table .evidence-cell, .alert-table th:last-child { display: none; }
 }
 @media (max-width: 380px) { .brand h1 { font-size: 15px; } .brand-mark { display: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* ---- theme toggle: a small sky, the sun sets into a moon ---------------------- */
+.theme-toggle {
+  position: relative; width: 56px; height: 30px; padding: 0; flex: 0 0 auto; overflow: hidden; border-radius: 999px;
+  background: linear-gradient(180deg, #bfe0ee, #e8f3f7); border: 1px solid var(--line-strong); transition: background 400ms var(--ease);
+}
+.theme-toggle::before {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffe7a6, #f2b544 70%); box-shadow: 0 0 10px #f2b54480;
+  transition: transform 520ms var(--ease), background 400ms, box-shadow 400ms;
+}
+.theme-toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+  background: #15304a; transform: translate(46px, -18px); transition: transform 520ms var(--ease);
+}
+.theme-toggle:hover::before { box-shadow: 0 0 14px #f2b544aa; }
+[data-theme='dark'] .theme-toggle { background: linear-gradient(180deg, #0c1d2a, #1c3a4f); }
+[data-theme='dark'] .theme-toggle::before { transform: translateX(26px); background: radial-gradient(circle at 40% 40%, #f4f1e6, #c9d6dd 75%); box-shadow: 0 0 10px #c9d6dd55; }
+[data-theme='dark'] .theme-toggle::after { transform: translate(33px, -5px) scale(.8); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-open 700ms var(--ease) both; }
+
+/* ---- weather ------------------------------------------------------------------ */
+.weather-panel {
+  position: absolute; z-index: 5; right: max(16px, calc(50% - 440px)); bottom: 96px; width: 300px; padding: 14px 16px 12px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--elevate);
+  transform-origin: 85% 100%; animation: pop-in 220ms var(--ease);
+}
+.weather-panel p { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; color: var(--muted); }
+.weather-switch { display: flex; align-items: center; gap: 12px; padding: 7px 0; cursor: pointer; }
+.weather-switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch-track { position: relative; width: 34px; height: 20px; flex: 0 0 auto; border-radius: 999px; background: var(--line-strong); transition: background 200ms var(--ease); }
+.switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--raised); box-shadow: 0 1px 2px #0000003a; transition: transform 220ms var(--ease); }
+.weather-switch input:checked + .switch-track { background: var(--accent); }
+.weather-switch input:checked + .switch-track::after { transform: translateX(14px); }
+.weather-switch input:focus-visible + .switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
+.weather-name { display: flex; flex-direction: column; font-size: 14px; font-weight: 650; }
+.weather-name small { font-size: 12px; font-weight: 550; color: var(--muted); }
+.weather-name small[data-state='error'] { color: var(--warn); }
+.weather-credit { flex-basis: 100%; margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+.map-legend .legend-ramp { width: 46px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #2b5c8a, #6fa8d6, #e3f0f4 37%, #f6e3a1 57%, #f0a35e 75%, #c8553d); }
+.dock-button[aria-expanded='true'] { background: var(--accent-soft); color: var(--accent); }
+
+/* ---- motion: arrival, view travel, and answers to actions and data events -------- */
+.reveal { animation: rise 700ms var(--ease) both; animation-delay: calc(var(--order, 0) * 90ms + 120ms); }
+.dock.reveal { animation-name: rise-dock; }
+.view-enter-right { animation: enter-right 300ms var(--ease) both; }
+.view-enter-left { animation: enter-left 300ms var(--ease) both; }
+.view-enter-fade { animation: fade-in 300ms var(--ease) both; }
+.alert-table tbody tr.row-in { animation: rise 360ms var(--ease) both; animation-delay: calc(var(--i, 0) * 25ms); }
+.flight-heading.is-changed #selected-callsign, .flight-heading.is-changed p { animation: swap-in 420ms var(--ease); }
+.selected-plane-icon svg { transition: transform 600ms var(--ease); }
+.evidence-entry.is-new { animation: slide-in 420ms var(--ease) both; }
+.evidence-entry[open] .candidate-body { animation: fade-in 260ms var(--ease); }
+.candidate-chevron { transition: transform 220ms var(--ease); }
+.count.is-bumped { display: inline-block; animation: bump 600ms var(--ease); color: var(--coral); }
+.aircraft-marker svg { transition: transform 200ms var(--ease); }
+.aircraft-marker:hover svg, .aircraft-marker:focus-visible svg { transform: scale(1.18); }
+.aircraft-marker { animation: fade-in 400ms var(--ease) both; }
+.aircraft-marker.has-alert { animation: fade-in 400ms var(--ease) both, alert-ping 1400ms 2 var(--ease); }
+.signal-ghost { animation: breathe 2.4s ease-in-out infinite; }
+.play-button { position: relative; transition: transform 160ms var(--ease), background-color 200ms; }
+.play-button:hover:not(:disabled) { transform: scale(1.05); }
+.play-button:active:not(:disabled), .dock-button:active, .follow-button:active { transform: scale(.94); }
+.dock-button, .follow-button { transition: background-color 160ms, color 160ms, transform 120ms var(--ease); }
+.play-button[aria-label='Pause recording']::after { content: ''; position: absolute; inset: -4px; border-radius: 13px; border: 2px solid var(--accent); animation: ring 1.8s var(--ease) infinite; }
+.views button { transition: color 160ms; }
+.views-indicator { transition: transform 360ms cubic-bezier(.5, 1.6, .4, 1), width 360ms cubic-bezier(.5, 1.6, .4, 1); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes rise-dock { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes enter-right { from { opacity: 0; transform: translateX(28px); } }
+@keyframes enter-left { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes swap-in { from { opacity: 0; transform: translateX(-6px); } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(14px); } }
+@keyframes bump { 35% { transform: scale(1.35); } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes ring { from { transform: scale(.92); opacity: .6; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes alert-ping { 0% { box-shadow: 0 0 0 2px var(--coral), 0 0 0 0 color-mix(in srgb, var(--coral) 45%, transparent); } 60% { box-shadow: 0 0 0 2px var(--coral), 0 0 0 14px transparent; } 100% { box-shadow: 0 0 0 2px var(--coral); } }
+@keyframes breathe { 50% { opacity: .4; } }
+@keyframes theme-open { from { clip-path: circle(0 at var(--theme-x, 95%) var(--theme-y, 30px)); } to { clip-path: circle(150vmax at var(--theme-x, 95%) var(--theme-y, 30px)); } }
+
+@media (max-width: 560px) { .weather-panel { left: 10px; right: 10px; width: auto; bottom: 150px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } ::view-transition-new(root) { animation: none !important; } }
