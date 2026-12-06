@@ -17,7 +17,7 @@ const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', d
 const STATIC_SITE = import.meta.env.MODE === 'static';
 // Public live mode: the static site reads a hosted server's API (set at build time; empty = replay only).
 const LIVE_API = /^https:\/\/[^/]+$/.test(import.meta.env.VITE_LIVE_API ?? '') ? import.meta.env.VITE_LIVE_API : '';
-const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
+const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', following: false, mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
@@ -57,6 +57,27 @@ function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
+// ---- chase camera ----------------------------------------------------------------------
+function selectedPlane() { return currentFrame()?.aircraft.find((item) => item.icao24 === state.selected); }
+function setFollowing(on, message) {
+  state.following = on;
+  $('follow-aircraft').textContent = on ? 'Stop following' : 'Follow';
+  $('follow-aircraft').setAttribute('aria-pressed', String(on));
+  if (!on) map.follow(null);
+  if (message) $('announcer').textContent = message;
+}
+map.onFollowEnd = () => setFollowing(false, 'Stopped following: the map was moved');
+function followFrame() {
+  // Runs before automatic selection: a followed aircraft that is gone ends following.
+  if (!state.following) return;
+  const plane = selectedPlane();
+  if (!plane || !Number.isFinite(plane.longitude) || !Number.isFinite(plane.latitude)) {
+    setFollowing(false, 'Stopped following: aircraft left the recording');
+    return;
+  }
+  map.follow(plane);
+}
+
 function selectAircraft(id, { keepEvidence = false } = {}) {
   if (!keepEvidence && state.evidence) { state.evidence = null; map.clearEvidence(); }
   if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
@@ -412,6 +433,7 @@ function jumpToAlert(alertId) {
 function render() {
   const frame = currentFrame();
   if (state.evidence && Math.abs(state.index - state.evidence.index) > TRAIL_FRAMES) { state.evidence = null; map.clearEvidence(); }
+  followFrame();
   const aircraft = visibleAircraft();
   // An automatic pick follows the frame; a pick made by the user is kept even when it leaves.
   const autoStale = !state.userSelected && state.selected && !aircraft.some((plane) => plane.icao24 === state.selected);
@@ -548,6 +570,7 @@ async function loadBundle(id) {
   if (!response.ok) throw new Error('Replay bundle unavailable');
   state.data = expandBundle(await readBundle(response));
   state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null; state.userSelected = false;
+  if (state.following) setFollowing(false);
   $('notice').hidden = true;
   render();
 }
@@ -599,6 +622,7 @@ async function pollLive(initial = false) {
 async function loadLive() {
   pause();
   state.dataset = true; state.mode = 'live'; state.selected = null; state.userSelected = false;
+  if (state.following) setFollowing(false);
   state.data = null;
   await pollLive(true);
 }
@@ -704,6 +728,14 @@ $('view-3d').addEventListener('click', () => {
   $('legend-columns').hidden = !on;
   map.set3D(on);
   $('announcer').textContent = on ? 'Altitude columns shown in a tilted view' : 'Flat map view';
+  followFrame();
+});
+$('follow-aircraft').addEventListener('click', () => {
+  if (state.following) { setFollowing(false, 'Stopped following'); return; }
+  const plane = selectedPlane();
+  if (!plane) { $('announcer').textContent = 'The selected aircraft has no position in this frame'; return; }
+  setFollowing(true, `Following ${plane.callsign || plane.icao24}`);
+  followFrame();
 });
 $('theme-toggle').addEventListener('click', (event) => {
   const next = theme() === 'dark' ? 'light' : 'dark';

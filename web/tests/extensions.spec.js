@@ -139,3 +139,25 @@ test('model switch reports when 3D cannot load and the map keeps working', async
   await page.locator('#timeline').fill('20');
   await expect(page.locator('#map-time')).not.toHaveText('');
 });
+
+test('follow keeps the camera on the aircraft and stops when it leaves', async ({ page }) => {
+  const data = preview();
+  data.frames[4].aircraft = []; // the aircraft leaves the recording in the last frame
+  await page.route('**/api/replays', (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/preview', (route) => route.fulfill({ json: data }));
+  await blockExternal(page);
+  await page.goto('/');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');
+  await page.locator('#timeline').fill('0');
+  await page.locator('#aircraft-select').selectOption('abc123');
+  await page.locator('#follow-aircraft').click();
+  await expect(page.locator('#follow-aircraft')).toHaveText('Stop following');
+  for (const index of ['1', '2', '3']) await page.locator('#timeline').fill(index);
+  await expect.poll(async () => {
+    const [lon, lat] = (await page.locator('#airspace-map').getAttribute('data-center')).split(',').map(Number);
+    return Math.max(Math.abs(lon - 19.06), Math.abs(lat - 47.2));
+  }).toBeLessThan(0.05);
+  await page.locator('#timeline').fill('4');
+  await expect(page.locator('#follow-aircraft')).toHaveText('Follow');
+  await expect(page.locator('#announcer')).toHaveText('Stopped following: aircraft left the recording');
+});

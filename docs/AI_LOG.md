@@ -83,6 +83,7 @@ shaped the system most, in the order I used them.
 | 12-06 | Task 3: jump to alert with evidence overlay | 2 Playwright tests written first (alert frame, selection, overlay count, label; manual pick clears overlay); a wrong expected time in my own test (10:08:39 vs 10:08:40) corrected from the data |
 | 12-06 | Task 4: aircraft type and registration from the OpenSky aircraft database (2025-08 snapshot, 513 of 601 aircraft) | 3 pytest + 2 Playwright tests written first; real CSV header checked before parsing (single-quoted fields, `manufacturerName`); `typeShape` checked through the card |
 | 12-06 | Task 5: optional 3D model of the selected aircraft (three.js, lazy-loaded, procedural shapes) | 2 Playwright tests written first (chunk loads only when switched on; failure reported); screenshot showed the 3 km model invisible at regional zoom, so it is now drawn at constant screen size |
+| 12-06 | Task 6: chase camera (Follow) and free rotation in 3D view | Playwright test written first (camera within 0.05° after 3 frames; stops with an announcement when the aircraft leaves); my first test version waited for an option missing in the last frame, corrected |
 
 ## Adversarial edge cases (examples)
 

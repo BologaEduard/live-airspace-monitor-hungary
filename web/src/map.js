@@ -58,6 +58,14 @@ export class AirspaceMap {
       this.map.on('mousemove', (event) => this.onPointer?.(event.lngLat));
       this.map.on('mouseout', () => this.onPointer?.(null));
       this.map.on('load', () => this.loadGeography());
+      // Chase camera: a drag, zoom or rotation by the person ends following.
+      this.following = false;
+      this.onFollowEnd = null;
+      for (const type of ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart']) {
+        this.map.on(type, (event) => { if (event.originalEvent && this.following) { this.following = false; this.onFollowEnd?.('user'); } });
+      }
+      const mark = () => { const c = this.map.getCenter(); document.getElementById('airspace-map').dataset.center = `${c.lng.toFixed(4)},${c.lat.toFixed(4)}`; };
+      this.map.on('moveend', mark); mark();
       new ResizeObserver(() => this.map.resize()).observe(document.getElementById('map-viewport'));
     } catch {
       this.showError();
@@ -229,11 +237,31 @@ export class AirspaceMap {
     this.is3d = on;
     document.getElementById('map-viewport').classList.toggle('is-3d', on);
     if (!this.map) return;
-    if (on) this.map.dragRotate.enable(); else this.map.dragRotate.disable();
+    this.enableFreeCamera(on);
     if (this.map.getLayer('altitude-columns')) this.map.setLayoutProperty('altitude-columns', 'visibility', on ? 'visible' : 'none');
     if (this.scene) this.update(...this.scene);
     this.syncModel();
     this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
+  }
+
+  /** Free rotation and pitch with mouse and touch while the tilted view is on. */
+  enableFreeCamera(on) {
+    if (on) { this.map.dragRotate.enable(); this.map.touchPitch.enable(); this.map.touchZoomRotate.enableRotation(); }
+    else { this.map.dragRotate.disable(); this.map.touchPitch.disable(); this.map.touchZoomRotate.disableRotation(); }
+  }
+
+  /**
+   * Chase camera: centre on the aircraft each frame (heading-up and pitched in 3D view).
+   * follow(null) stops without calling onFollowEnd.
+   */
+  follow(plane) {
+    if (!this.map) return;
+    if (!plane) { this.following = false; return; }
+    this.following = true;
+    const target = { center: [plane.longitude, plane.latitude], zoom: 8.5 };
+    if (this.is3d) Object.assign(target, { pitch: 60, bearing: Number.isFinite(plane.true_track) ? plane.true_track : this.map.getBearing() });
+    if (reducedMotion) this.map.jumpTo(target);
+    else this.map.easeTo({ ...target, duration: Math.max(400, this.lastGlideMs || 0), easing: (t) => t });
   }
 
   /** The lazily loaded 3D aircraft layer (model3d.js); shown only in 3D mode. */
@@ -320,6 +348,7 @@ export class AirspaceMap {
     if (!this.loaded) return;
     const glideMs = this.glideMs;
     this.glideMs = 0;
+    this.lastGlideMs = glideMs;
     const now = performance.now();
     const visible = new Set(aircraft.map((plane) => plane.icao24));
     for (const [id, marker] of this.markers) {
