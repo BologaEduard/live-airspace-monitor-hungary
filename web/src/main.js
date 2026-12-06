@@ -8,6 +8,7 @@ import { features } from './features.js';
 import { ALTITUDE_BANDS, BAND_LABELS, BAND_SHORT } from './bands.js';
 import { createDensityCache } from './density.js';
 import { altitudeHistogram, renderTraffic, trafficSeries } from './traffic.js';
+import { readLink, writeLink } from './link.js';
 import { profileSeries, renderProfile } from './profile.js';
 import { typeShape } from './aircraft-types.js';
 
@@ -61,6 +62,48 @@ function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
+// ---- shareable link ---------------------------------------------------------------------
+// Applied once after the first dataset loads; from then on the address follows the state.
+function applyLink(link) {
+  if (link.features) features.restore(link.features);
+  const frames = state.data?.frames ?? [];
+  if (Number.isFinite(link.time) && state.data?.kind !== 'live' && frames.length && link.time >= frames[0].time) {
+    let index = 0;
+    while (index + 1 < frames.length && frames[index + 1].time <= link.time) index += 1;
+    state.index = index;
+  }
+  if (link.aircraft) { state.selected = link.aircraft; state.selectedLabel = link.aircraft; state.userSelected = true; }
+  state.linkReady = true;
+  render();
+}
+function currentLink() {
+  return location.pathname + writeLink({
+    dataset: state.dataset ? state.datasetId : null, time: currentFrame()?.time, live: state.data?.kind === 'live' && state.mode === 'live',
+    aircraft: state.userSelected ? state.selected : null, features: features.serialize(),
+  }) + location.hash;
+}
+function scheduleLinkWrite() {
+  if (!state.linkReady || state.linkTimer) return;
+  // At most one address update per 500 ms; replaceState keeps the history clean.
+  state.linkTimer = window.setTimeout(() => { state.linkTimer = null; history.replaceState(null, '', currentLink()); }, 500);
+}
+features.onChange(() => scheduleLinkWrite());
+$('copy-link').addEventListener('click', async () => {
+  history.replaceState(null, '', currentLink());
+  const url = location.href;
+  try {
+    await navigator.clipboard.writeText(url);
+    $('copy-link-label').textContent = 'Link copied';
+    $('announcer').textContent = 'Link to this view copied';
+    window.setTimeout(() => { $('copy-link-label').textContent = 'Copy link'; }, 2000);
+  } catch {
+    // No clipboard access: show the address selected so it can be copied by hand.
+    const field = $('link-field');
+    field.value = url; field.hidden = false; field.focus(); field.select();
+    field.addEventListener('blur', () => { field.hidden = true; }, { once: true });
+  }
+});
+
 // ---- chase camera ----------------------------------------------------------------------
 function selectedPlane() { return currentFrame()?.aircraft.find((item) => item.icao24 === state.selected); }
 function setFollowing(on, message) {
@@ -464,6 +507,7 @@ function render() {
   const ghosts = active.filter((alert) => alert.alert_type === 'signal_loss' && !present.has(alert.icao24) && finite(alert.evidence?.last_latitude_deg))
     .map((alert) => ({ icao24: alert.icao24, latitude: alert.evidence.last_latitude_deg, longitude: alert.evidence.last_longitude_deg }));
   renderDensity();
+  scheduleLinkWrite();
   map.update(aircraft, trails, state.selected, state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 }, state.data?.airports ?? [], flagged, ghosts);
   $('visible-count').textContent = frame ? `${aircraft.length} aircraft` : 'Positions unavailable';
   $('map-empty').hidden = aircraft.length > 0 || !state.data;
@@ -576,6 +620,7 @@ async function loadBundle(id) {
   const response = await fetch(item?.url ?? `/api/replay/${id}`, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Replay bundle unavailable');
   state.data = expandBundle(await readBundle(response));
+  state.datasetId = String(id);
   state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null; state.userSelected = false;
   if (state.following) setFollowing(false);
   $('notice').hidden = true;
@@ -629,6 +674,7 @@ async function pollLive(initial = false) {
 async function loadLive() {
   pause();
   state.dataset = true; state.mode = 'live'; state.selected = null; state.userSelected = false;
+  state.datasetId = 'live';
   if (state.following) setFollowing(false);
   state.data = null;
   await pollLive(true);
@@ -660,13 +706,16 @@ async function loadReplays() {
     if (state.live.available) options.unshift(new Option('Live, OpenSky', 'live'));
     picker.replaceChildren(...options);
     $('dataset-picker').hidden = options.length < 2;
-    // Live opens first when the server polls; the bundles stay one choice away.
-    if (state.live.available) {
+    const link = readLink(location.search, [...list.map((item) => item.id), ...(state.live.available ? ['live'] : [])]);
+    if (link.dataset && link.dataset !== 'live') {
+      picker.value = link.dataset; await loadBundle(link.dataset);
+    } else if (state.live.available) {
       try { await loadLive(); } catch {
         if (!list.length) throw new Error('No data');
         picker.value = String(list[0].id); await loadBundle(list[0].id);
       }
     } else await loadBundle(list[0].id);
+    applyLink(link);
     return true;
   } catch {
     $('notice').hidden = false;

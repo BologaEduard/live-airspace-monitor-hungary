@@ -215,3 +215,39 @@ test('traffic statistics stop at the current frame', async ({ page }) => {
   expect(counts.reduce((a, b) => a + b, 0)).toBe(visible);
   await expect(traffic.locator('details.table-view table')).toHaveCount(2);
 });
+
+test('link restores dataset, time, aircraft and switches', async ({ page }) => {
+  await blockExternal(page);
+  await page.goto('/');
+  await expect(page.locator('#source-badge')).toHaveText('Recorded replay');
+  const { time, icao } = await page.evaluate(async () => {
+    const bundle = await (await fetch('/api/replay/1')).json();
+    const frame = bundle.frames[50];
+    return { time: frame.time, icao: frame.aircraft[0][bundle.columns.indexOf('icao24')] };
+  });
+  await page.goto(`/?d=1&t=${time}&a=${icao}&f=density#alerts`);
+  await expect(page.locator('#dataset-select')).toHaveValue('1');
+  await expect(page.locator('#tab-alerts')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#map-time')).toHaveText(`${new Date(time * 1000).toISOString().slice(11, 19)} UTC`);
+  await expect(page.locator('#timeline')).toHaveValue('50');
+  await expect(page.locator('#aircraft-select')).toHaveValue(icao);
+  await expect(page.locator('#layer-density')).toBeChecked();
+  // The address keeps following the state, so copying it later gives the same view.
+  await page.locator('#tab-map').click();
+  await page.locator('#timeline').fill('60');
+  await expect.poll(() => new URL(page.url()).searchParams.get('t')).not.toBe(String(time));
+  expect(new URL(page.url()).searchParams.get('d')).toBe('1');
+});
+
+test('bad link parts are ignored', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await blockExternal(page);
+  await page.goto('/?d=99&t=abc&a=ZZZ&f=nope');
+  await expect(page.locator('#source-badge')).toHaveText('Recorded replay');
+  await expect(page.locator('#dataset-select')).toHaveValue('0');
+  await expect(page.locator('#timeline')).toHaveValue('0');
+  await expect(page.locator('#layer-density')).not.toBeChecked();
+  expect(errors.filter((text) => !/ERR_FAILED|net::/.test(text))).toEqual([]);
+});

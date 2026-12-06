@@ -87,6 +87,7 @@ shaped the system most, in the order I used them.
 | 12-06 | Task 7: altitude-coloured trails and 3D ribbon | Playwright test written first (bands incl. `unknown` for null altitude, ribbon never at height 0, off restores plain trails); ramp checked with a palette validator (light and dark, ordinal), first choice failed contrast and was re-stepped; screenshots led to thinner lines, shorter legend labels, wider ribbon |
 | 12-06 | Task 8: causal traffic density heatmap (replay and live) | 2 Playwright tests written first (count at frame 10 returns after moving to frame 200 and back; live count grows with a mocked poll); my first expected caption time was wrong by a minute, corrected from the data; screenshot showed saturation, intensity now scales with sample count |
 | 12-06 | Task 9: traffic statistics in the Alerts view | Playwright test written first (last point is the current frame, future hatched, histogram total equals the map's aircraft count, two tables); screenshots light, dark, 390 px |
+| 12-06 | Task 10: shareable links (dataset, frame time, aircraft, switches, view) and Copy link | 2 Playwright tests written first (restore from a link; malformed parts ignored without console errors); my first test moved the timeline from the Alerts view where it is hidden, corrected; static build test re-run |
 
 ## Adversarial edge cases (examples)
 

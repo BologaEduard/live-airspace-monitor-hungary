@@ -101,6 +101,8 @@ grows with each poll.
 The Alerts view adds **Traffic**: aircraft in the observation box over time up to the current
 frame (later times hatched as not yet known, aircraft without altitude dashed) and the altitude
 bands of the current frame, with a table view.
+The address follows the view (`?d=<dataset>&t=<frame time>&a=<icao24>&f=<switches>#view`), and
+**Copy link** in the dock copies it; malformed parts are ignored, and `t` is ignored in live mode.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

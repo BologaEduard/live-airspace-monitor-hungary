@@ -8,6 +8,7 @@ const paths = {
   route: '<path d="M5 18c0-7 14-5 14-12M3 18h4m10-12h4"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   warning: '<path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3v.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   thermometer: '<path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/>',

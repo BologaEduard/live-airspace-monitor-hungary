@@ -549,6 +549,7 @@ p.strip-limits { padding-left: 0; }
 .chart-card.is-drawn .discord-dots i { animation: pop-in 320ms var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 150ms); }
 .chart-tip { position: fixed; z-index: 50; max-width: 300px; margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 650; line-height: 1.4; pointer-events: none; box-shadow: var(--elevate); }
 .table-view { margin-top: 14px; }
+.link-field { width: 220px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--paper); color: var(--ink); font-size: 12px; }
 .traffic { margin-top: 28px; position: relative; }
 .traffic h2 { font-size: 15px; margin: 0 0 4px; }
 .traffic h3 { font-size: 13px; margin: 16px 0 6px; }
