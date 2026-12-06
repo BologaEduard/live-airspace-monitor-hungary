@@ -161,7 +161,13 @@ all-caps labels, middle-dot separators.
 
 Weather layers sit under borders, water and labels so the chart stays legible: clouds as
 alpha from IR brightness (white on Dark, slate on Light), temperature as a fixed diverging
-ramp −15…+25 °C at 0.5/0.3 opacity. Source credit appears in the readout only while on. Older notes below describe the
+RdYlBu ramp in 2 °C bands with darker isotherms (0 °C darkest), 0.68/0.55 opacity; clouds
+smoothstep alpha plus a 3 px blur against blocky satellite pixels. Controls live in a
+persistent weather card (top right): switch rows with status, and per active layer a
+legend that explains it (cloud opacity strip; temperature scale with today's range,
+pointer marker, value under the pointer and below the selected aircraft). The camera keeps
+the observation box clear of the card; on phones the card shrinks to two switches and the
+scale. Source credit appears in the card only while a layer is on. Older notes below describe the
 original Night atlas build.
 
 ## Elevation & Depth

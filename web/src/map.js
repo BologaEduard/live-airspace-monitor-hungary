@@ -51,8 +51,12 @@ export class AirspaceMap {
         style: { version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': PALETTES[this.theme].background } }] },
         attributionControl: false,
       });
-      this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
       this.map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: 'Natural Earth / public domain' }), 'bottom-right');
+      this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+      // Pointer position for the weather readout (null when the pointer leaves the map).
+      this.onPointer = null;
+      this.map.on('mousemove', (event) => this.onPointer?.(event.lngLat));
+      this.map.on('mouseout', () => this.onPointer?.(null));
       this.map.on('load', () => this.loadGeography());
       new ResizeObserver(() => this.map.resize()).observe(document.getElementById('map-viewport'));
     } catch {
@@ -147,12 +151,16 @@ export class AirspaceMap {
     this.theme = PALETTES[theme] ? theme : 'light';
     if (!this.map) return Promise.resolve();
     this.applyPalette();
+    if (this.loaded && this.map.getPaintProperty('weather-temperature', 'raster-opacity') > 0) this.map.setPaintProperty('weather-temperature', 'raster-opacity', this.theme === 'dark' ? .55 : .68);
     return new Promise((resolve) => { this.map.once('render', resolve); window.setTimeout(resolve, 160); });
   }
 
   camera() {
     const bbox = this.scene?.[3] ?? DEFAULT_BBOX;
-    return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 110, bottom: 110, left: 30, right: 30 } });
+    // Keep the observation box clear of the weather card on wider screens.
+    const card = document.getElementById('weather-card');
+    const right = card && window.innerWidth > 560 ? Math.min(card.offsetWidth + 24, this.map.getContainer().clientWidth * .4) : 30;
+    return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 110, bottom: 110, left: 30, right } });
   }
 
   // The one arrival: the camera settles from an oblique approach onto the chart.
@@ -200,7 +208,7 @@ export class AirspaceMap {
     if (!this.loaded) return;
     if (!canvas) { this.map.setPaintProperty('weather-temperature', 'raster-opacity', 0); return; }
     await this.weatherImage('weather-temperature', canvas, box);
-    this.map.setPaintProperty('weather-temperature', 'raster-opacity', this.theme === 'dark' ? .3 : .5);
+    this.map.setPaintProperty('weather-temperature', 'raster-opacity', this.theme === 'dark' ? .55 : .68);
   }
 
   resize() { if (this.map) window.requestAnimationFrame(() => this.map.resize()); }

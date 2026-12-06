@@ -64,16 +64,18 @@ test('weather is off by default and follows the causal 15-minute slot', async ({
   expect(requests.clouds).toEqual([]);
   expect(requests.temperature).toEqual([]);
 
-  await page.getByRole('button', { name: 'Weather' }).click();
-  await expect(page.locator('#weather-panel')).toBeVisible();
+  // The card is always visible; switches are real switches with their state as text.
+  await expect(page.getByRole('switch', { name: /Satellite clouds/ })).toBeVisible();
+  await expect(page.locator('#weather-hint')).toBeVisible();
   await toggle(page, 'weather-clouds');
+  await expect(page.locator('#clouds-detail')).toBeVisible();
+  await expect(page.locator('#weather-hint')).toBeHidden();
   const first = slot(start);
   await expect(page.locator('#clouds-status')).toHaveText(`Meteosat ${iso(first).slice(11, 16)} UTC`);
   expect(requests.clouds[0]).toBe(iso(first));
   await expect(page.locator('#weather-credit')).toHaveText('Clouds: Meteosat © EUMETSAT');
 
   // Same slot: no new request. Next slot: exactly that slot is requested, never a later one.
-  await page.keyboard.press('Escape');
   await page.locator('#timeline').fill('1');
   await page.locator('#timeline').fill('2');
   const second = slot(start + 1200);
@@ -83,27 +85,35 @@ test('weather is off by default and follows the causal 15-minute slot', async ({
   expect(errors).toEqual([]);
 });
 
-test('temperature shows a legend and a failed source leaves the map working', async ({ page }) => {
+test('temperature explains itself with a scale and point values; a failed source leaves the map working', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const requests = await open(page, { cloudStatus: 503 });
-  await page.getByRole('button', { name: 'Weather' }).click();
   await toggle(page, 'weather-temperature');
-  await expect(page.locator('#temperature-status')).toHaveText(/^Model \d\d:\d\d UTC, -2 to 6 °C$/);
-  await expect(page.locator('#legend-temperature')).toBeVisible();
+  await expect(page.locator('#temperature-status')).toHaveText(/^Model \d\d:\d\d UTC$/);
+  await expect(page.locator('#temperature-detail')).toBeVisible();
+  await expect(page.locator('#temp-span')).toHaveText('−2.0 °C to 6.0 °C');
+  await expect(page.locator('#temp-range')).toBeVisible();
+  // Bilinear value under the selected aircraft (19.0 E, 47.2 N) from the mocked grid.
+  await expect(page.locator('#temp-aircraft-label')).toHaveText('Ground below TEST ONE');
+  await expect(page.locator('#temp-aircraft')).toHaveText('3.6 °C');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');
+  const box = await page.locator('#airspace-map').boundingBox();
+  await page.mouse.move(box.x + box.width * .45, box.y + box.height * .6);
+  await expect(page.locator('#temp-pointer')).toHaveText(/^−?\d\.\d °C$/);
+  await expect(page.locator('#temp-marker')).toBeVisible();
   expect(requests.temperature).toHaveLength(1);
   expect(requests.temperature[0]).toContain('start_date=2026-11-26');
 
   await toggle(page, 'weather-clouds');
   await expect(page.locator('#clouds-status')).toHaveText(/^Unavailable for \d\d:\d\d UTC$/);
   await expect(page.locator('#clouds-status')).toHaveAttribute('data-state', 'error');
-  await page.keyboard.press('Escape');
   await expect(page.locator('#selected-callsign')).toHaveText('TEST ONE');
   await page.locator('#timeline').fill('1');
   await expect(page.locator('#selected-time')).toContainText(iso(start + 600).slice(11, 19));
 
-  await page.getByRole('button', { name: 'Weather' }).click();
   await toggle(page, 'weather-temperature');
-  await expect(page.locator('#legend-temperature')).toBeHidden();
+  await expect(page.locator('#temperature-detail')).toBeHidden();
+  await expect(page.locator('#weather-credit')).toHaveText('Clouds: Meteosat © EUMETSAT');
   expect(errors).toEqual([]);
 });

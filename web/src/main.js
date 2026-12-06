@@ -1,7 +1,7 @@
 import './styles.css';
 import { icon, planeIcon } from './icons.js';
 import { AirspaceMap } from './map.js';
-import { WeatherLayers } from './weather.js';
+import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -25,6 +25,7 @@ const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)')
 const weather = new WeatherLayers({ showClouds: (canvas, box) => map.showClouds(canvas, box), showTemperature: (canvas, box) => map.showTemperature(canvas, box) }, (layer, status, text) => {
   const label = $(`${layer}-status`);
   label.textContent = text; label.dataset.state = status;
+  if (layer === 'temperature') renderTemperature();
 }, theme());
 function replay(element, className) {
   // Restart a one-shot animation that answers a user action or a data event.
@@ -325,7 +326,11 @@ function render() {
   $('follow-latest').classList.toggle('is-active', state.mode === 'latest');
   $('follow-latest').setAttribute('aria-pressed', String(state.mode === 'latest'));
   renderSource(); renderAircraft(aircraft); renderEvidence(); renderAlertLog();
-  if (frame) weather.sync(frame.time);
+  if (frame) {
+    weather.sync(frame.time);
+    $('weather-time').textContent = `at ${utc(frame.time, false)} UTC`;
+    if ($('weather-temperature').checked) renderTemperature();
+  }
 }
 
 function renderSource() {
@@ -463,22 +468,51 @@ $('theme-toggle').addEventListener('click', (event) => {
   document.documentElement.style.setProperty('--theme-y', `${box.top + box.height / 2}px`);
   document.startViewTransition(() => applyTheme(next));
 });
-function setWeatherPanel(open) {
-  $('weather-panel').hidden = !open;
-  $('weather-toggle').setAttribute('aria-expanded', String(open));
+// ---- weather card ------------------------------------------------------------------
+const SCALE = [RAMP[0][0] - 1, RAMP.at(-1)[0] + 1]; // -16 ... 26 °C, whole 2 °C bands
+const scalePosition = (value) => `${(Math.max(SCALE[0], Math.min(SCALE[1], value)) - SCALE[0]) / (SCALE[1] - SCALE[0]) * 100}%`;
+const celsius = (value) => `${value < 0 ? '−' : ''}${Math.abs(value).toFixed(1)} °C`;
+function buildScale() {
+  for (let value = SCALE[0]; value < SCALE[1]; value += BAND) {
+    const band = document.createElement('i');
+    band.style.background = `rgb(${rampColor(value + BAND / 2).join(',')})`;
+    $('temp-bands').append(band);
+  }
+  for (const value of [-10, 0, 10, 20]) {
+    const tick = document.createElement('span');
+    tick.style.left = scalePosition(value); tick.textContent = value < 0 ? `−${-value}` : String(value);
+    $('temp-ticks').append(tick);
+  }
+  const unit = document.createElement('span'); unit.className = 'temp-unit'; unit.textContent = '°C'; $('temp-ticks').append(unit);
 }
-$('weather-toggle').addEventListener('click', (event) => { event.stopPropagation(); setWeatherPanel($('weather-panel').hidden); });
-$('weather-panel').addEventListener('click', (event) => event.stopPropagation());
-document.addEventListener('click', () => setWeatherPanel(false));
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !$('weather-panel').hidden) { setWeatherPanel(false); $('weather-toggle').focus(); } });
-function syncWeatherCredit() {
+buildScale();
+let pointer = null;
+function renderTemperature() {
+  const range = weather.range;
+  $('temp-range').hidden = !range;
+  if (range) { $('temp-range').style.left = scalePosition(range[0]); $('temp-range').style.right = `calc(100% - ${scalePosition(range[1])})`; }
+  $('temp-span').textContent = range ? `${celsius(range[0])} to ${celsius(range[1])}` : $('temperature-status').dataset.state === 'error' ? 'Unavailable' : 'Loading';
+  const atPointer = pointer ? weather.temperatureAt(pointer.lng, pointer.lat) : null;
+  $('temp-pointer').textContent = atPointer === null ? (pointer && range ? 'No model value here' : 'Point at the map') : celsius(atPointer);
+  $('temp-marker').hidden = atPointer === null;
+  if (atPointer !== null) $('temp-marker').style.left = scalePosition(atPointer);
+  const plane = currentFrame()?.aircraft.find((item) => item.icao24 === state.selected);
+  const below = plane && finite(plane.longitude) && finite(plane.latitude) ? weather.temperatureAt(plane.longitude, plane.latitude) : null;
+  $('temp-aircraft-label').textContent = plane ? `Ground below ${plane.callsign || plane.icao24}` : 'Ground below the selected aircraft';
+  $('temp-aircraft').textContent = !plane ? 'No aircraft selected' : below === null ? 'No model value' : celsius(below);
+}
+map.onPointer = (lngLat) => { pointer = lngLat; if ($('weather-temperature').checked) renderTemperature(); };
+function syncWeatherCard() {
   const clouds = $('weather-clouds').checked; const temperature = $('weather-temperature').checked;
-  $('legend-temperature').hidden = !temperature;
+  $('clouds-detail').hidden = !clouds; $('temperature-detail').hidden = !temperature;
+  $('weather-hint').hidden = clouds || temperature;
+  $('weather-card').classList.toggle('is-active', clouds || temperature);
   const credit = [clouds && 'Clouds: Meteosat © EUMETSAT', temperature && 'Temperature: Open-Meteo (CC BY 4.0)'].filter(Boolean).join('; ');
   $('weather-credit').textContent = credit; $('weather-credit').hidden = !credit;
+  if (temperature) renderTemperature();
 }
-$('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCredit(); });
-$('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCredit(); });
+$('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCard(); });
+$('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCard(); });
 $('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
 $('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });
 $('play-toggle').addEventListener('click', () => {

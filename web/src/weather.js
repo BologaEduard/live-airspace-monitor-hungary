@@ -12,8 +12,10 @@ export const EXTENT = { west: 11, east: 28, south: 41.5, north: 53.5 };
 const GRID = { west: 12, east: 27, south: 42, north: 53, step: 1 };
 const CLOUD_WIDTH = 1024;
 const CACHE_LIMIT = 24;
-// Diverging ramp for °C; values outside are clamped, missing values stay transparent.
-const RAMP = [[-15, [43, 92, 138]], [-5, [111, 168, 214]], [0, [227, 240, 244]], [8, [246, 227, 161]], [15, [240, 163, 94]], [25, [200, 85, 61]]];
+// Diverging ramp for °C (ColorBrewer RdYlBu stops), drawn in 2 °C bands so a colour reads as a
+// range; values outside are clamped, missing values stay transparent.
+export const RAMP = [[-15, [49, 54, 149]], [-8, [69, 117, 180]], [-3, [116, 173, 209]], [0, [224, 243, 248]], [4, [254, 224, 144]], [10, [253, 174, 97]], [17, [244, 109, 67]], [25, [215, 48, 39]]];
+export const BAND = 2;
 
 const R = 6378137;
 const mercX = (lon) => (lon * Math.PI / 180) * R;
@@ -57,7 +59,7 @@ export function temperatureUrl(dayStart, now = Date.now() / 1000) {
   return `${host}/v1/forecast?${params}`;
 }
 
-function rampColor(value) {
+export function rampColor(value) {
   if (value <= RAMP[0][0]) return RAMP[0][1];
   for (let i = 1; i < RAMP.length; i += 1) {
     const [v1, c1] = RAMP[i];
@@ -94,22 +96,37 @@ function bilinear(values, lon, lat) {
   return corners[0] * (1 - tx) * (1 - ty) + corners[1] * tx * (1 - ty) + corners[2] * (1 - tx) * ty + corners[3] * tx * ty;
 }
 
+/** Temperature at a point from the grid values, or null outside the grid or next to a gap. */
+export function temperatureAt(values, lon, lat) { return values ? bilinear(values, lon, lat) : null; }
+
 function temperatureCanvas(values) {
-  const width = 320, x0 = mercX(GRID.west), x1 = mercX(GRID.east), y0 = mercY(GRID.south), y1 = mercY(GRID.north);
+  const width = 900, x0 = mercX(GRID.west), x1 = mercX(GRID.east), y0 = mercY(GRID.south), y1 = mercY(GRID.north);
   const height = Math.round(width * (y1 - y0) / (x1 - x0));
-  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
-  const context = canvas.getContext('2d');
-  const image = context.createImageData(width, height);
+  const band = new Float32Array(width * height).fill(NaN);
   for (let row = 0; row < height; row += 1) {
     const lat = latFromMercY(y1 - (row + .5) / height * (y1 - y0)); // rows evenly spaced in Mercator
     for (let col = 0; col < width; col += 1) {
-      const lon = GRID.west + (col + .5) / width * (GRID.east - GRID.west);
-      const value = bilinear(values, lon, lat);
-      if (value === null) continue;
-      const [r, g, b] = rampColor(value);
-      const index = (row * width + col) * 4;
-      image.data[index] = r; image.data[index + 1] = g; image.data[index + 2] = b; image.data[index + 3] = 255;
+      const value = bilinear(values, GRID.west + (col + .5) / width * (GRID.east - GRID.west), lat);
+      if (value !== null) band[row * width + col] = Math.floor(value / BAND);
     }
+  }
+  const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+  const context = canvas.getContext('2d');
+  const image = context.createImageData(width, height);
+  for (let i = 0; i < band.length; i += 1) {
+    const b = band[i];
+    if (Number.isNaN(b)) continue;
+    let [r, g, bl] = rampColor(b * BAND + BAND / 2);
+    // Isotherm where the band changes; the 0 °C line is drawn stronger.
+    const neighbours = [(i + 1) % width ? band[i + 1] : NaN, i + width < band.length ? band[i + width] : NaN]
+      .filter((n) => !Number.isNaN(n) && n !== b);
+    if (neighbours.length) {
+      const freezing = neighbours.some((n) => Math.min(n, b) === -1 && Math.max(n, b) === 0);
+      const k = freezing ? .4 : .7;
+      [r, g, bl] = [r * k, g * k, bl * k];
+    }
+    const index = i * 4;
+    image.data[index] = r; image.data[index + 1] = g; image.data[index + 2] = bl; image.data[index + 3] = 255;
   }
   context.putImageData(image, 0, 0);
   return canvas;
@@ -123,8 +140,8 @@ function cloudMask(bitmap) {
   const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
   const alpha = new Uint8ClampedArray(canvas.width * canvas.height);
   for (let i = 0; i < alpha.length; i += 1) {
-    const level = pixels[i * 4];
-    alpha[i] = Math.max(0, Math.min(255, ((level - 120) / 115) * 255));
+    const k = Math.max(0, Math.min(1, (pixels[i * 4] - 120) / 115));
+    alpha[i] = k * k * (3 - 2 * k) * 255; // smoothstep: soft edges instead of a hard threshold
   }
   return { width: canvas.width, height: canvas.height, alpha };
 }
@@ -140,7 +157,12 @@ function tintedClouds(mask, theme) {
     image.data[index] = r; image.data[index + 1] = g; image.data[index + 2] = b; image.data[index + 3] = mask.alpha[i] * gain;
   }
   context.putImageData(image, 0, 0);
-  return canvas;
+  // The satellite pixels (~4-5 km here) look blocky when magnified; a light blur keeps the shapes.
+  const smooth = document.createElement('canvas'); smooth.width = mask.width; smooth.height = mask.height;
+  const soft = smooth.getContext('2d');
+  soft.filter = 'blur(3px)';
+  soft.drawImage(canvas, 0, 0);
+  return smooth;
 }
 
 function remember(cache, key, value) {
@@ -161,13 +183,19 @@ export class WeatherLayers {
     this.days = new Map();
     this.time = null;
     this.shown = { clouds: null, temperature: null };
+    this.values = null; // temperature grid currently on the map, for point readouts
+    this.range = null;
   }
+
+  /** Model 2 m temperature at a point for the slot on the map, or null. */
+  temperatureAt(lon, lat) { return this.enabled.temperature ? temperatureAt(this.values, lon, lat) : null; }
 
   setEnabled(layer, on) {
     this.enabled[layer] = on;
     this.shown[layer] = null;
     if (!on) {
       (layer === 'clouds' ? this.target.showClouds : this.target.showTemperature)(null);
+      if (layer === 'temperature') { this.values = null; this.range = null; }
       this.onStatus(layer, 'off', 'Off');
     } else if (this.time !== null) this.sync(this.time);
   }
@@ -243,10 +271,12 @@ export class WeatherLayers {
       if (values.every((value) => value === null)) throw new Error('No values for this slot');
       this.target.showTemperature(temperatureCanvas(values), GRID);
       const known = values.filter((value) => value !== null);
-      this.onStatus('temperature', 'ready', `Model ${hhmm(slot)} UTC, ${Math.round(Math.min(...known))} to ${Math.round(Math.max(...known))} °C`);
+      this.values = values; this.range = [Math.min(...known), Math.max(...known)];
+      this.onStatus('temperature', 'ready', `Model ${hhmm(slot)} UTC`);
     } catch {
       if (this.shown.temperature !== slot) return;
       this.target.showTemperature(null);
+      this.values = null; this.range = null;
       this.onStatus('temperature', 'error', `Unavailable for ${hhmm(slot)} UTC`);
     }
   }

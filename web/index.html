@@ -47,18 +47,42 @@
             <div class="map-readout reveal" style="--order: 1">
               <strong id="map-time">Recorded positions</strong><span id="visible-count">Loading positions</span>
               <ul class="map-legend" aria-label="Map key">
-                <li><i class="legend-high"></i>9,000 m and above</li><li><i class="legend-low"></i>Below 9,000 m</li><li><i class="legend-unknown"></i>No altitude</li><li><i class="legend-selected"></i>Selected</li><li><i class="legend-alert"></i>Alert</li><li id="legend-columns" hidden><i class="legend-column"></i>Column: altitude ×8</li><li id="legend-temperature" hidden><i class="legend-ramp"></i>−15 to +25 °C</li>
+                <li><i class="legend-high"></i>9,000 m and above</li><li><i class="legend-low"></i>Below 9,000 m</li><li><i class="legend-unknown"></i>No altitude</li><li><i class="legend-selected"></i>Selected</li><li><i class="legend-alert"></i>Alert</li><li id="legend-columns" hidden><i class="legend-column"></i>Column: altitude ×8</li>
               </ul>
-              <p class="weather-credit" id="weather-credit" hidden></p>
             </div>
             <div class="map-empty" id="map-empty" hidden><strong>No positions to display</strong><span>Move the timeline or clear the search.</span></div>
             <div class="map-error" id="map-error" role="alert" hidden><strong>The map could not start.</strong><span>Enable WebGL in your browser. Aircraft details remain available.</span></div>
 
-            <div class="weather-panel" id="weather-panel" role="group" aria-label="Weather layers" hidden>
-              <label class="weather-switch"><input type="checkbox" id="weather-clouds" /><span class="switch-track" aria-hidden="true"></span><span class="weather-name">Satellite clouds<small id="clouds-status">Off</small></span></label>
-              <label class="weather-switch"><input type="checkbox" id="weather-temperature" /><span class="switch-track" aria-hidden="true"></span><span class="weather-name">Temperature<small id="temperature-status">Off</small></span></label>
-              <p>Meteosat infrared imagery (EUMETSAT) and Open-Meteo model temperature, matched to the map time. Loaded only while switched on.</p>
-            </div>
+            <!-- Weather: always visible next to the map; details open only for layers that are on. -->
+            <section class="weather-card reveal" style="--order: 3" id="weather-card" aria-labelledby="weather-title">
+              <header class="weather-head"><h2 id="weather-title">Weather</h2><span id="weather-time">at map time</span></header>
+              <div class="weather-layer layer-clouds">
+                <label class="weather-switch"><input type="checkbox" role="switch" id="weather-clouds" aria-describedby="clouds-status" /><span class="weather-icon" data-icon="cloud" aria-hidden="true"></span><span class="weather-name">Satellite clouds<small id="clouds-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+                <div class="weather-detail" id="clouds-detail" hidden>
+                  <div class="cloud-scale" aria-hidden="true"><i></i><span>Thin or low</span><span>Thick, high</span></div>
+                  <p>Brighter means colder, higher cloud tops. Low cloud and fog can look faint.</p>
+                </div>
+              </div>
+              <div class="weather-layer layer-temperature">
+                <label class="weather-switch"><input type="checkbox" role="switch" id="weather-temperature" aria-describedby="temperature-status" /><span class="weather-icon" data-icon="thermometer" aria-hidden="true"></span><span class="weather-name">Air temperature<small id="temperature-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+                <div class="weather-detail" id="temperature-detail" hidden>
+                  <div class="temp-scale" aria-hidden="true">
+                    <div class="temp-bands" id="temp-bands"></div>
+                    <span class="temp-range" id="temp-range" hidden></span>
+                    <span class="temp-marker" id="temp-marker" hidden></span>
+                  </div>
+                  <div class="temp-ticks" id="temp-ticks" aria-hidden="true"></div>
+                  <dl class="temp-readout">
+                    <div><dt>On the map now</dt><dd id="temp-span">Loading</dd></div>
+                    <div><dt>Under the pointer</dt><dd id="temp-pointer">Point at the map</dd></div>
+                    <div><dt id="temp-aircraft-label">Ground below the selected aircraft</dt><dd id="temp-aircraft">No aircraft selected</dd></div>
+                  </dl>
+                  <p>Model value 2 m above ground, not at flight level. Bands are 2 °C; the darkest line is 0 °C.</p>
+                </div>
+              </div>
+              <p class="weather-hint" id="weather-hint">Off by default. A layer loads from EUMETSAT or Open-Meteo only while it is on.</p>
+              <p class="weather-credit" id="weather-credit" hidden></p>
+            </section>
             <div class="dock reveal" style="--order: 2" role="toolbar" aria-label="Playback and view">
               <button class="play-button" id="play-toggle" type="button" aria-label="Play recording" disabled><span class="icon" data-icon="play" aria-hidden="true"></span></button>
               <time class="dock-time" id="selected-time">--:--:-- <small>UTC</small></time>
@@ -70,7 +94,6 @@
               <span class="dock-divider" aria-hidden="true"></span>
               <label class="dock-select dataset-picker" id="dataset-picker" hidden><span class="sr-only">Replay dataset</span><select id="dataset-select" aria-label="Replay dataset"></select></label>
               <button class="follow-button is-active" id="follow-latest" type="button" aria-pressed="true">Latest frame</button>
-              <button class="dock-button" id="weather-toggle" type="button" aria-expanded="false" aria-controls="weather-panel"><span class="icon" data-icon="cloud" aria-hidden="true"></span><span class="dock-label">Weather</span></button>
               <button class="dock-button" id="view-3d" type="button" aria-pressed="false" aria-label="Show altitude in 3D"><span class="icon" data-icon="cube" aria-hidden="true"></span><span class="dock-label">3D</span></button>
               <button class="dock-button" id="fit-region" type="button" aria-label="Fit Hungary"><span class="icon" data-icon="expand" aria-hidden="true"></span></button>
             </div>
