@@ -189,6 +189,20 @@ problem) or **Live stopped** (grey, with the reason). The caption shows the last
 the countdown to the next poll and remaining credits. The follow button reads
 **Following live** / **Back to live**; new polls glide in only while following.
 
+## Optional map features (2026-12-06)
+
+- **Layers card** (top right of the map): groups *Weather* and *Traffic* switches in the same
+  switch row style; a switched-on layer opens its detail (legend, source time, caveat) below.
+- **Altitude colours**: one blue ordinal ramp, five bands, validated for both themes (light
+  `#6aabf1→#0e3d7e`, dark `#257de0→#eef6ff`); missing altitude is grey and dashed, never a band.
+  The selected trail keeps its amber selection colour.
+- **Density**: single-hue heatmap from transparent to the column tones; intensity scales with the
+  sample count so long recordings do not saturate.
+- **Aircraft card**: Follow (text button, pressed state), 3D model switch with a small preview
+  canvas and a "generic shape" note, collapsible Recent profile.
+- **Alerts view, Traffic**: count line (accent) with dashed "without altitude" line, the future
+  hatched like the lane timeline, horizontal histogram bars from 0 in the band colours, table view.
+
 ## Elevation & Depth
 
 White surfaces against cool paper and the dark chart provide structural depth. Thin borders separate panels. Shadows are limited to the chart control group (`0 3px 10px #05121c2b`), the data disclosure (`0 8px 32px #122d4121`), and aircraft icon drop shadows (`0 2px 2px #071724a0`).

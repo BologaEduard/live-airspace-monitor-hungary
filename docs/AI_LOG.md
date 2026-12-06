@@ -89,6 +89,7 @@ shaped the system most, in the order I used them.
 | 12-06 | Task 9: traffic statistics in the Alerts view | Playwright test written first (last point is the current frame, future hatched, histogram total equals the map's aircraft count, two tables); screenshots light, dark, 390 px |
 | 12-06 | Task 10: shareable links (dataset, frame time, aircraft, switches, view) and Copy link | 2 Playwright tests written first (restore from a link; malformed parts ignored without console errors); my first test moved the timeline from the Alerts view where it is hidden, corrected; static build test re-run |
 | 12-06 | Task 11: airspace outlines (openAIP) skipped | Gate failed: openAIP data is CC BY-NC 4.0, but the public export bucket is now requester-pays (needs a billed Google Cloud project) and the web app needs an account; no data was downloaded. The placeholder Airspace switch was removed so the UI shows only working layers (test updated first) |
+| 12-06 | Task 12: final pass and docs for the optional map features | pytest 298 passed, ruff clean, server Playwright 35 passed, static build test passed; smoke test against the public site after deploy |
 
 ## Adversarial edge cases (examples)
 

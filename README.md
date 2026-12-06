@@ -76,33 +76,32 @@ flight-strip alerts showing the measured value against its threshold) and **Meth
 **3D** tilts the map and draws barometric altitude as columns (×8); aircraft without
 altitude get no column. During playback aircraft glide between recorded frames (display only).
 
-**Layers** card (top right of the map): *Weather* and *Traffic & airspace* switches, all off by default.
-The aircraft card has a collapsible **Recent profile**: altitude, ground speed and vertical
-rate over the trail window (up to the current frame only; missing values are gaps), alert
-marks and the descent rule threshold, with a table view.
-Type, registration and operator come from a subset of the OpenSky aircraft database
-(`data/demo/aircraft.json`, 513 of the 601 bundled aircraft; built offline with
-`python -m airspace_monitor aircraft-info --csv <snapshot.csv>`); missing entries show *Unknown*.
-**Show on map** (sidebar alert or Alerts-view strip) jumps to the frame at which the alert
-opened, selects the aircraft and draws its evidence: last position and a dashed constant-track
-projection for a contact gap (labelled "Projection, not observed"), the confirming segment for
-a descent, a ring for other alerts.
-The **3D model** switch in the aircraft card (off by default) loads three.js on demand and
-shows a generic procedural airframe for the type class (not the exact aircraft): a rotating
-preview in the card and, in 3D view, the airframe at its exaggerated altitude and true track.
-**Follow** keeps the camera on the selected aircraft (heading-up and tilted in 3D view, where
-the map can also be rotated freely); it stops when you move the map or the aircraft leaves.
-**Altitude colours** (Layers card, off by default) bands each trail segment by its mean
-barometric altitude on one blue ramp (missing altitude dashed grey) and, in 3D view, raises
-the selected trail as a ribbon at altitude ×8.
-**Traffic density** (Layers card, off by default) is a heatmap of positions from one poll per
-minute between the start of the recording and the current frame, never later; in live mode it
-grows with each poll.
-The Alerts view adds **Traffic**: aircraft in the observation box over time up to the current
-frame (later times hatched as not yet known, aircraft without altitude dashed) and the altitude
-bands of the current frame, with a table view.
-The address follows the view (`?d=<dataset>&t=<frame time>&a=<icao24>&f=<switches>#view`), and
-**Copy link** in the dock copies it; malformed parts are ignored, and `t` is ignored in live mode.
+### Optional map features
+
+Each is off by default (except the profile) and can be switched on and off:
+
+- **Recent profile** (aircraft card, collapsible): altitude, ground speed and vertical rate up to
+  the current frame; missing values are gaps; alert marks, descent threshold, table view.
+- **Aircraft details**: type, registration and operator from a subset of the OpenSky aircraft
+  database (`data/demo/aircraft.json`, 513 of 601 aircraft; built offline with
+  `python -m airspace_monitor aircraft-info --csv <snapshot.csv>`); missing entries show *Unknown*.
+- **Show on map** (sidebar alert or Alerts strip): jumps to the frame where the alert opened and
+  draws its evidence (contact gap: last position and a dashed constant-track projection labelled
+  "Projection, not observed"; descent: the confirming segment; others: a ring).
+- **3D model** (aircraft card): loads three.js on demand; a generic procedural airframe for the
+  type class, not the exact aircraft, in the card and (3D view) at its altitude ×8 and track.
+- **Follow**: the camera stays on the selected aircraft (heading-up and tilted in 3D view, where
+  the map rotates freely); stops when you move the map or the aircraft leaves.
+- **Altitude colours** (Layers card): trail segments banded by mean barometric altitude on one
+  blue ramp, missing altitude dashed grey; in 3D view the selected trail is raised as a ribbon.
+- **Traffic density** (Layers card): heatmap of positions from one poll per minute between the
+  start and the current frame, never later; grows with each live poll.
+- **Traffic** (Alerts view): aircraft count over time up to the current frame (later times
+  hatched), aircraft without altitude dashed, altitude bands of the current frame, table view.
+- **Shareable link**: the address follows the view
+  (`?d=<dataset>&t=<frame time>&a=<icao24>&f=<switches>#view`); **Copy link** in the dock copies
+  it; malformed parts are ignored, `t` is ignored in live mode.
+- Not built: airspace outlines (openAIP); its export now needs an account or a billed cloud project.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.
