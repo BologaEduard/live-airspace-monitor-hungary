@@ -159,6 +159,17 @@ heading swaps on selection, lost-contact ghost breathes, play button ring while 
 All off under `prefers-reduced-motion`. Still removed: glass blur, glow gradient, pills,
 all-caps labels, middle-dot separators.
 
+Alerts view: a radar scope (dark instrument in both themes; Hungary and the observation box
+projected around the box centre, rings every 100 km, a sweep whose pass lights up active
+blips via Web Animations synced to the sweep) beside a causal lane timeline and flight
+strips (type edge, measured value vs threshold gauge, live status dot, expandable evidence).
+Method view: a six-stop route with a plane that flies to the selected step, rule cards with
+small animated glyphs, and charts (accuracy dot + 95% interval on a zoomed axis with the
+always-normal baseline, macro-F1/κ bars from zero, recall dumbbell, McNemar dot count).
+Alert-type and detector colours are separate categorical sets checked with the dataviz
+palette validator in light and dark; identity is never colour alone (shape, label).
+Hover answers: values scale up, rows lift, other chart rows dim with a tooltip.
+
 Weather layers sit under borders, water and labels so the chart stays legible: clouds as
 alpha from IR brightness (white on Dark, slate on Light), temperature as a fixed diverging
 RdYlBu ramp in 2 °C bands with darker isotherms (0 °C darkest), 0.68/0.55 opacity; clouds

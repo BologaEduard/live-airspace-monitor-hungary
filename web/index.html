@@ -132,17 +132,42 @@
 
       <!-- Alerts view: every alert opened up to the current frame; nothing from later frames. -->
       <section class="alerts-view" id="alerts-view" role="tabpanel" aria-labelledby="tab-alerts" hidden>
-        <div class="page-head">
-          <h2>Alert log</h2>
-          <p id="alerts-summary">No recording loaded.</p>
+        <div class="ops">
+          <aside class="scope-panel" aria-label="Scope of the current frame">
+            <div class="scope" id="scope">
+              <p class="scope-tip" id="scope-tip" hidden></p>
+            </div>
+            <div class="scope-caption">
+              <strong id="scope-time">--:--:--</strong>
+              <span>Alerted aircraft at this frame over all recorded traffic. Rings every 100 km from the centre of the observation box (dashed).</span>
+            </div>
+          </aside>
+          <div class="log">
+            <header class="log-head">
+              <div>
+                <h2>Alert log</h2>
+                <p id="alerts-summary">No recording loaded.</p>
+              </div>
+              <dl class="log-counters">
+                <div class="counter is-active"><dt>Active</dt><dd id="count-active">0</dd></div>
+                <div class="counter"><dt>Opened</dt><dd id="count-opened">0</dd></div>
+                <div class="counter"><dt>Closed</dt><dd id="count-closed">0</dd></div>
+              </dl>
+            </header>
+            <div class="log-timeline" id="log-timeline"></div>
+            <p class="timeline-hint">Bars run from opening to closing. Click the track to move the replay there.</p>
+            <div class="log-filters">
+              <div class="status-filter" role="group" aria-label="Status">
+                <button type="button" data-status-filter="all" aria-pressed="true">All</button>
+                <button type="button" data-status-filter="active" aria-pressed="false">Active</button>
+                <button type="button" data-status-filter="closed" aria-pressed="false">Closed</button>
+              </div>
+              <div class="lane-filters" id="lane-filters" role="group" aria-label="Alert types"></div>
+            </div>
+            <ol class="strips" id="alerts-body" aria-label="Alerts, newest first"></ol>
+            <p class="table-note">Open a strip for its evidence and limitations; the aircraft code shows it on the map. Alerts are screening candidates, not verified incidents.</p>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table class="alert-table">
-            <thead><tr><th scope="col">Opened (UTC)</th><th scope="col">Aircraft</th><th scope="col">Alert</th><th scope="col">Severity</th><th scope="col">Status at this frame</th><th scope="col">Evidence</th></tr></thead>
-            <tbody id="alerts-body"></tbody>
-          </table>
-        </div>
-        <p class="table-note">Select a row to show the aircraft on the map at the current frame. Alerts are screening candidates, not verified incidents.</p>
       </section>
 
       <!-- Method view: what the data is, how alerts are made, and how well that works. -->
@@ -151,20 +176,83 @@
           <h2>Method</h2>
           <p>A replay of recorded airspace. Alerts are computed poll by poll from data available at that moment.</p>
         </div>
-        <div class="method-grid">
-          <section>
-            <h3>Data</h3>
-            <p>OpenSky Network state vectors for a box around Hungary (45.7–48.6° N, 16.1–22.9° E), polled every 15 s. Missing values stay missing; ground vectors are only counted. This page makes no OpenSky requests.</p>
-            <h3>Weather layers</h3>
-            <p>Optional and off by default. Clouds are Meteosat infrared images (EUMETSAT, every 15 min); temperature is Open-Meteo model data at 2 m on a 1° grid, interpolated. Each layer shows the latest 15-minute slot complete at the map time, so replay and real time use the same rule. Requests go to EUMETSAT and Open-Meteo only while a layer is on.</p>
-            <h3>Detection</h3>
-            <p>Deterministic rules flag descent profiles, contact gaps, holding-like turns and emergency squawks, each with measured evidence. An Isolation Forest scores five kinematic features per 5-minute window; it raises an informational alert after 8 consecutive outlier windows, and only above 4,000 m, away from airports and the box edge, where it was evaluated.</p>
-            <h3>Limitations</h3>
-            <p>Benchmark anomalies are synthetic, injected into real held-out flights; episodes from the same flight are not independent, so intervals are optimistic. Alerts are screening candidates, not verified incidents.</p>
-          </section>
-          <section aria-labelledby="eval-heading">
-            <h3 id="eval-heading">Evaluation on held-out aircraft</h3>
-            <p>2,010 test episodes. Always answering “normal” scores 0.866 accuracy.</p>
+
+        <section class="route-section" aria-labelledby="route-heading">
+          <h3 id="route-heading">From a poll to an alert</h3>
+          <div class="route" id="route">
+            <div class="route-line" aria-hidden="true"><span class="route-flown" id="route-flown"></span></div>
+            <span class="route-plane" id="route-plane" aria-hidden="true"></span>
+            <div class="route-stops" role="tablist" aria-label="Processing steps">
+              <button class="stop" role="tab" id="stop-poll" aria-controls="stop-panel" data-stop="0"><b>1</b><span>Poll</span><small>every 15 s</small></button>
+              <button class="stop" role="tab" id="stop-audit" aria-controls="stop-panel" data-stop="1"><b>2</b><span>Audit</span><small>nothing filled in</small></button>
+              <button class="stop" role="tab" id="stop-track" aria-controls="stop-panel" data-stop="2"><b>3</b><span>Track</span><small>per aircraft</small></button>
+              <button class="stop" role="tab" id="stop-features" aria-controls="stop-panel" data-stop="3"><b>4</b><span>Features</span><small>5-min windows</small></button>
+              <button class="stop" role="tab" id="stop-detect" aria-controls="stop-panel" data-stop="4"><b>5</b><span>Detect</span><small>rules + model</small></button>
+              <button class="stop" role="tab" id="stop-replay" aria-controls="stop-panel" data-stop="5"><b>6</b><span>Replay</span><small>causal</small></button>
+            </div>
+          </div>
+          <div class="stop-panel" id="stop-panel" role="tabpanel" aria-live="polite"></div>
+        </section>
+
+        <section class="rules-section" aria-labelledby="rules-heading">
+          <h3 id="rules-heading">What raises an alert</h3>
+          <div class="rule-cards">
+            <article class="rule-card tone-descent">
+              <svg class="rule-glyph glyph-descent" viewBox="0 0 120 56" aria-hidden="true"><path class="glyph-ground" d="M4 50H116"/><path class="glyph-path" d="M6 12H40C62 12 70 44 112 46"/><circle class="glyph-dot" r="3.5" cx="6" cy="12"/></svg>
+              <h4>Descent profile</h4>
+              <p class="rule-value"><strong>15</strong> m/s sink</p>
+              <p>Or a 6° path at 8 m/s or more, confirmed over 15 s. From 30 m/s it is critical.</p>
+            </article>
+            <article class="rule-card tone-gap">
+              <svg class="rule-glyph glyph-gap" viewBox="0 0 120 56" aria-hidden="true"><g class="glyph-bars"><rect x="8" y="34" width="8" height="14"/><rect x="22" y="26" width="8" height="22"/><rect x="36" y="18" width="8" height="30"/></g><path class="glyph-gapline" d="M54 33H86"/><g class="glyph-bars glyph-lost"><rect x="94" y="34" width="8" height="14"/><rect x="106" y="26" width="8" height="22"/></g></svg>
+              <h4>Contact gap</h4>
+              <p class="rule-value"><strong>60</strong> s silent</p>
+              <p>Last altitude above 1,500 m, at least 10 km inside the box, other traffic still fresh, not near an airport below 3,000 m.</p>
+            </article>
+            <article class="rule-card tone-other">
+              <svg class="rule-glyph glyph-holding" viewBox="0 0 120 56" aria-hidden="true"><path class="glyph-path" id="holding-track" d="M38 12H82A16 16 0 0 1 82 44H38A16 16 0 0 1 38 12Z"/><circle class="glyph-dot" r="3.5"/></svg>
+              <h4>Holding-like turns</h4>
+              <p class="rule-value"><strong>360</strong>° net turn</p>
+              <p>Within 10 km, turning steadily one way at 50 m/s or more. Often an ordinary ATC procedure.</p>
+            </article>
+            <article class="rule-card tone-other">
+              <svg class="rule-glyph glyph-squawk" viewBox="0 0 120 56" aria-hidden="true"><rect class="glyph-panel" x="18" y="10" width="84" height="36" rx="6"/><text x="60" y="35">7700</text></svg>
+              <h4>Emergency code</h4>
+              <p class="rule-value"><strong>7700</strong> squawk</p>
+              <p>Also 7500 and 7600, on a fresh airborne contact. The code alone does not confirm an emergency.</p>
+            </article>
+            <article class="rule-card tone-kinematic">
+              <svg class="rule-glyph glyph-forest" viewBox="0 0 120 56" aria-hidden="true"><g class="glyph-cloud"><circle cx="20" cy="30" r="3"/><circle cx="30" cy="22" r="3"/><circle cx="34" cy="36" r="3"/><circle cx="44" cy="28" r="3"/><circle cx="26" cy="42" r="3"/><circle cx="48" cy="40" r="3"/><circle cx="40" cy="16" r="3"/></g><circle class="glyph-outlier" cx="96" cy="16" r="4.5"/></svg>
+              <h4>Unusual kinematics</h4>
+              <p class="rule-value"><strong>8</strong> windows in a row</p>
+              <p>Isolation Forest score above its validation 99th percentile, above 4,000 m and away from airports and the box edge.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="eval-section" aria-labelledby="eval-heading">
+          <h3 id="eval-heading">Evaluation on held-out aircraft</h3>
+          <p class="eval-lead">2,010 test episodes from flights not used for tuning; synthetic anomalies injected into real trajectories.</p>
+          <div class="chart-grid">
+            <figure class="chart-card chart-wide">
+              <figcaption><strong>Accuracy with 95% interval</strong><span>Axis starts at 0.85 so the intervals are visible. Always answering “normal” scores 0.866.</span></figcaption>
+              <div class="chart" id="chart-accuracy"></div>
+            </figure>
+            <figure class="chart-card">
+              <figcaption><strong>Macro-F1 and Cohen’s κ</strong><span>Both count the rare anomaly classes, which accuracy hides.</span></figcaption>
+              <div class="chart" id="chart-agreement"></div>
+            </figure>
+            <figure class="chart-card">
+              <figcaption><strong>Recall by class, rules to hybrid</strong><span>The model adds holding-like cases; the other classes are unchanged.</span></figcaption>
+              <div class="chart" id="chart-recall"></div>
+            </figure>
+            <figure class="chart-card chart-wide">
+              <figcaption><strong>Where rules and hybrid disagree</strong><span>Exact McNemar test on the same episodes: p = 1.9 × 10⁻⁶.</span></figcaption>
+              <div class="chart" id="chart-mcnemar"></div>
+            </figure>
+          </div>
+          <details class="table-view">
+            <summary>Show the numbers as tables</summary>
             <table class="eval-table">
               <thead><tr><th scope="col">Detector</th><th scope="col">Accuracy (95% CI)</th><th scope="col">Macro-F1</th><th scope="col">Cohen’s κ</th></tr></thead>
               <tbody>
@@ -183,9 +271,20 @@
               </tbody>
             </table>
             <p class="table-note">Exact McNemar test, rules vs hybrid: 0 vs 20 discordant episodes, p = 1.9 × 10⁻⁶. Source: <code>airspace-monitor benchmark</code>, 30 seeds.</p>
-          </section>
-        </div>
+          </details>
+        </section>
+
+        <section class="limits-section" aria-labelledby="limits-heading">
+          <h3 id="limits-heading">Read with care</h3>
+          <ul class="limits">
+            <li><strong>Synthetic anomalies.</strong> Benchmark anomalies are injected into real held-out flights; episodes from the same flight are not independent, so intervals are optimistic.</li>
+            <li><strong>Candidates, not incidents.</strong> An alert is a screening candidate with measured evidence, not a verified event.</li>
+            <li><strong>Coverage is not proven.</strong> A contact gap can be a receiver gap; no alert during a source outage does not mean normal airspace.</li>
+            <li><strong>Weather is context.</strong> Clouds and 2 m temperature are optional layers, loaded only while on; they do not feed the detectors.</li>
+          </ul>
+        </section>
         <p class="credits">Data © The OpenSky Network. Cartography: Natural Earth, public domain. Weather: Meteosat © EUMETSAT; Open-Meteo (CC BY 4.0). BME, AI in Practice.</p>
+        <p class="chart-tip" id="chart-tip" role="status" hidden></p>
       </section>
       <div id="announcer" class="sr-only" aria-live="polite"></div>
     </main>

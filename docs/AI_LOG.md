@@ -37,6 +37,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | 12-06 | UI rebuild to an operational workspace (Map/Alerts/Method views, control dock), decorative motion removed per anti-slop brief | 12 Playwright tests rewritten for new structure; auto-selection bug found in screenshots and fixed |
 | 12-06 | Motion restored on user request (sky theme toggle, view slides, data-driven cues); optional weather layers (Meteosat clouds, Open-Meteo temperature) on the causal 15-min slot | 14 Playwright tests (2 new, mocked weather APIs), 281 tests; live-API screenshots: heat-map grid edge and washed-out dark mode found and fixed |
 | 12-06 | Weather UX on user feedback (hidden, hard to read): persistent weather card with explaining legends and point values; banded temperature with isotherms; smoothed clouds | Weather spec extended (scale range, bilinear value below aircraft = 3.6 °C, pointer readout); 14 Playwright + static spec; screenshots desktop light/dark and 390 px |
+| 12-06 | Alerts and Method views redesigned (radar scope, causal lane timeline, flight strips with threshold gauges; processing route, rule cards, evaluation charts) | Colour sets checked with a palette validator (light/dark, CVD); 15 Playwright tests (1 new, 1 extended); screenshots light/dark/390 px; tooltip offset bug from view transform found and fixed |
 
 ## Adversarial edge cases (examples)
 

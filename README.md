@@ -64,8 +64,10 @@ telemetry, playback at 1×/5×/20×/60×, a **Top active alerts** panel (max. fi
 aircraft, severity-ranked) with evidence, coral rings on alerted aircraft and a dashed
 marker at the last known position of a lost contact. It makes no OpenSky requests.
 Three views: **Map** (map, one control dock, sidebar with active alerts and the selected
-aircraft), **Alerts** (log of alerts opened up to the current frame) and **Method** (data,
-detection, evaluation results, limitations). Light and Dark themes restyle the map too.
+aircraft), **Alerts** (radar scope of the current frame with alerted aircraft over all
+traffic, a timeline in which later times are hatched as not yet known, filters, and
+flight-strip alerts showing the measured value against its threshold) and **Method**
+(interactive processing route, rule cards, evaluation charts with a table view, limitations). Light and Dark themes restyle the map too.
 **3D** tilts the map and draws barometric altitude as columns (×8); aircraft without
 altitude get no column. During playback aircraft glide between recorded frames (display only).
 

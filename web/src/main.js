@@ -2,6 +2,8 @@ import './styles.css';
 import { icon, planeIcon } from './icons.js';
 import { AirspaceMap } from './map.js';
 import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
+import { AlertsBoard } from './ops.js';
+import { MethodView } from './method.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -27,6 +29,18 @@ const weather = new WeatherLayers({ showClouds: (canvas, box) => map.showClouds(
   label.textContent = text; label.dataset.state = status;
   if (layer === 'temperature') renderTemperature();
 }, theme());
+const board = new AlertsBoard({
+  onShowAircraft: (icao) => { setView('map'); selectAircraft(icao); },
+  onScrub: (time) => {
+    const frames = state.data?.frames ?? [];
+    if (!frames.length) return;
+    pause(); state.mode = 'replay';
+    let index = frames.findIndex((frame) => frame.time > time);
+    index = index === -1 ? frames.length - 1 : Math.max(0, index - 1);
+    state.index = index; render();
+  },
+});
+const method = new MethodView();
 function replay(element, className) {
   // Restart a one-shot animation that answers a user action or a data event.
   if (!element) return;
@@ -72,10 +86,8 @@ function setView(name, focus = false) {
   if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
   placeIndicator();
   if (name === 'map') map.resize();
-  if (name === 'alerts') {
-    renderAlertLog();
-    if (changed) [...$('alerts-body').children].slice(0, 12).forEach((row, index) => { row.style.setProperty('--i', index); row.classList.add('row-in'); });
-  }
+  if (name === 'alerts') renderAlertLog(changed);
+  if (name === 'method') method.enter(changed);
 }
 
 // ---- aircraft details ------------------------------------------------------------------
@@ -231,50 +243,42 @@ function renderEvidence() {
 }
 
 /** Alerts view: every alert opened up to this frame, newest first, with its status now. */
-function renderAlertLog() {
+function alertPosition(icao, event, frame) {
+  // Where to draw the alert on the scope: now if visible, else the last known position up to now.
+  const at = (plane) => plane && finite(plane.longitude) && finite(plane.latitude) ? { lon: plane.longitude, lat: plane.latitude } : null;
+  const live = at(frame.aircraft.find((plane) => plane.icao24 === icao));
+  if (live) return { ...live, live: true };
+  const e = event.evidence ?? {};
+  if (finite(e.last_longitude_deg) && finite(e.last_latitude_deg)) return { lon: e.last_longitude_deg, lat: e.last_latitude_deg, live: false };
+  const frames = state.data?.frames ?? [];
+  for (let i = state.index - 1; i >= Math.max(0, state.index - 40); i -= 1) {
+    const past = at(frames[i].aircraft.find((plane) => plane.icao24 === icao));
+    if (past) return { ...past, live: false };
+  }
+  return null;
+}
+function renderAlertLog(entering = false) {
   if (state.view !== 'alerts') return;
   const frame = currentFrame();
-  const body = $('alerts-body');
-  body.replaceChildren();
   let rows = [];
   if (frame && state.dataset) {
     rows = state.data.alerts.filter((entry) => visibleAt(entry.opened, frame)).map((entry) => {
       const latest = entry.updates.filter((update) => visibleAt(update, frame)).at(-1) ?? entry.opened;
       const closed = closedAt(entry, frame);
-      return { event: latest, opened: entry.opened, status: closed ? `Closed ${utc(entry.closed.event_time)}` : 'Active', active: !closed };
+      return { id: entry.id, event: latest, opened: entry.opened, closed: closed ? entry.closed : null, status: closed ? `Closed ${utc(entry.closed.event_time)}` : 'Active', active: !closed };
     });
   } else if (frame) {
-    rows = previewCandidates(frame).map((event) => ({ event, opened: event, status: 'Recorded', active: false }));
+    rows = previewCandidates(frame).map((event) => ({ id: `${event.icao24}-${event.source_api_time}-${event.alert_type}`, event, opened: event, closed: null, status: 'Recorded', active: false }));
   }
   rows.sort((a, b) => b.opened.source_api_time - a.opened.source_api_time);
+  if (frame) rows.forEach((row) => { row.position = alertPosition(row.event.icao24, row.event, frame); });
   const activeCount = rows.filter((row) => row.active).length;
   $('alerts-summary').textContent = !frame ? 'No recording loaded.' : `${rows.length} alert${rows.length === 1 ? '' : 's'} opened up to ${utc(frame.time)} UTC${state.dataset ? `, ${activeCount} still active` : ''}. Later alerts appear as the timeline moves.`;
-  if (!rows.length) {
-    const tr = document.createElement('tr'); tr.className = 'table-empty';
-    const td = document.createElement('td'); td.colSpan = 6; td.textContent = 'No alerts up to this frame. This does not establish that the airspace was normal.';
-    tr.append(td); body.append(tr); return;
-  }
-  for (const row of rows) {
-    const tr = document.createElement('tr');
-    const cells = [utc(row.opened.source_api_time), null, TITLES[row.event.alert_type] || row.event.alert_type, null, row.status, row.event.physical_evidence];
-    cells.forEach((value, index) => {
-      const td = document.createElement('td');
-      if (index === 1) {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'row-aircraft';
-        button.textContent = row.event.icao24;
-        button.setAttribute('aria-label', `Show ${row.event.icao24} on the map`);
-        td.append(button);
-      } else if (index === 3) {
-        const badge = document.createElement('span'); badge.className = 'severity'; badge.dataset.severity = row.event.severity ?? 'info';
-        badge.textContent = row.event.severity ?? 'info'; td.append(badge);
-      } else td.textContent = value ?? '';
-      if (index === 4) td.className = row.active ? 'status-active' : 'status-closed';
-      if (index === 5) td.className = 'evidence-cell';
-      tr.append(td);
-    });
-    tr.addEventListener('click', () => { setView('map'); selectAircraft(row.event.icao24); });
-    body.append(tr);
-  }
+  board.render({
+    frame, frames: state.data?.frames ?? [], rows, selected: state.selected,
+    bbox: state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 },
+    emptyText: 'No alerts up to this frame. This does not establish that the airspace was normal.',
+  }, { entering: entering && !reduceMotion(), animate: state.playing && !reduceMotion() });
 }
 
 // ---- frame rendering -------------------------------------------------------------------

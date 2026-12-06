@@ -164,9 +164,18 @@ test('bundled replay shows only alerts active at the current frame', async ({ pa
   await expect(page.locator('.evidence-entry.is-active')).toContainText('Contact gap');
   // The alert log lists what was opened up to this frame, with its status now.
   await page.getByRole('tab', { name: /Alerts/ }).click();
-  await expect(page.locator('#alerts-body tr')).toHaveCount(2);
-  await expect(page.locator('#alerts-body tr').first()).toContainText('Active');
-  await expect(page.locator('#alerts-body tr').nth(1)).toContainText('Closed');
+  await expect(page.locator('#alerts-body .strip')).toHaveCount(2);
+  await expect(page.locator('#alerts-body .strip').first()).toContainText('Active');
+  await expect(page.locator('#alerts-body .strip').nth(1)).toContainText('Closed');
+  // Strips open to their evidence; filters narrow the list; counters follow the frame.
+  await expect(page.locator('#count-active')).toHaveText('1');
+  await page.locator('#alerts-body .strip').first().getByRole('button', { name: /Evidence for/ }).click();
+  await expect(page.locator('#alerts-body .strip').first().locator('.strip-detail')).toBeVisible();
+  await page.getByRole('button', { name: 'Active', exact: true }).click();
+  await expect(page.locator('#alerts-body .strip')).toHaveCount(1);
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.locator('#alerts-body .strip')).toHaveCount(2);
+  await expect(page.locator('#scope .blip')).toHaveCount(2);
   await page.getByRole('button', { name: 'Show abc123 on the map' }).click();
   await expect(page.locator('#map-view')).toBeVisible();
   await expect(page.locator('#selected-identity')).toHaveText('abc123');
@@ -209,5 +218,23 @@ test('theme switch persists and the 3D altitude view is reversible', async ({ pa
   await page.getByRole('button', { name: 'Show flat map' }).click();
   await expect(page.locator('#map-viewport')).not.toHaveClass(/is-3d/);
   await expect(page.locator('#legend-columns')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('method route and charts respond to the reader', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await open(page);
+  await page.getByRole('tab', { name: 'Method', exact: true }).click();
+  await expect(page.locator('#stop-panel')).toContainText('Poll the source');
+  await page.getByRole('tab', { name: /Detect/ }).click();
+  await expect(page.locator('#stop-panel')).toContainText('Isolation Forest');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: /Replay/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#stop-panel')).toContainText('never uses a later observation');
+  await expect(page.locator('#chart-accuracy .chart-row')).toHaveCount(3);
+  await page.locator('#chart-accuracy .chart-row').nth(2).hover();
+  await expect(page.locator('#chart-tip')).toHaveText('Hybrid (deployed): accuracy 0.967, 95% interval 0.958 to 0.974');
+  await expect(page.locator('#chart-mcnemar .discord-dots i')).toHaveCount(20);
   expect(errors).toEqual([]);
 });
