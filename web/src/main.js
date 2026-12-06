@@ -132,7 +132,6 @@ function renderAircraft(aircraft) {
 function renderAircraftProfile(plane) {
   const figure = $('profile');
   figure.hidden = !state.selected || !state.data;
-  figure.open = features.get('profile');
   if (figure.hidden || !figure.open) { $('profile-chart').replaceChildren(); return; }
   const series = profileSeries(state.data.frames, state.index, state.selected, TRAIL_FRAMES);
   const frame = currentFrame();
@@ -149,7 +148,7 @@ function renderAircraftProfile(plane) {
   if (!plane) figure.querySelector('summary small').textContent = 'aircraft not in this frame; earlier observations shown';
   else figure.querySelector('summary small').textContent = 'observed up to this frame, gaps are missing values';
 }
-features.onChange((name) => { if (name === 'profile') render(); });
+features.onChange((name, on) => { if (name === 'profile') { $('profile').open = on; render(); } });
 $('profile').addEventListener('toggle', () => features.set('profile', $('profile').open));
 
 // ---- alerts: lifecycle events become intervals; visibility never uses later frames ------
