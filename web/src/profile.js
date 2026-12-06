@@ -51,9 +51,14 @@ function tooltip() {
  */
 export function renderProfile(svg, series, { alerts = [], threshold = null } = {}) {
   svg.replaceChildren();
+  if (series.length < 2) {
+    // One short line instead of three empty charts.
+    svg.setAttribute('viewBox', `0 0 ${W} 22`);
+    svg.append(el('text', { x: 0, y: 15, class: 'profile-empty' }, 'The profile starts after two observations.'));
+    return;
+  }
   const height = TOP + ROWS.length * (ROW + GAP);
   svg.setAttribute('viewBox', `0 0 ${W} ${height}`);
-  if (series.length < 2) { svg.append(el('text', { x: W / 2, y: height / 2, class: 'profile-empty', 'text-anchor': 'middle' }, 'Not enough recorded frames yet')); return; }
   const t0 = series[0].t, t1 = series.at(-1).t;
   const x = (t) => LEFT + ((t - t0) / Math.max(1, t1 - t0)) * (W - LEFT - RIGHT);
   ROWS.forEach((row, r) => {

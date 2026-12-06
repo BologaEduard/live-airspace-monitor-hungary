@@ -189,6 +189,18 @@ problem) or **Live stopped** (grey, with the reason). The caption shows the last
 the countdown to the next poll and remaining credits. The follow button reads
 **Following live** / **Back to live**; new polls glide in only while following.
 
+## Colour dosage (60-30-10, 2026-12-06)
+
+- **60%**: cool neutrals (paper, surfaces, lines). **30%**: the deep blue-green family (ink,
+  aircraft, Hungary outline, primary controls). **10%**: saturated colour, spent only on what
+  needs attention: active alerts, the selected aircraft and the evidence overlay.
+- Category hues stay as validated; their dosage changed: closed alert rows use a neutral edge, a
+  muted gauge and a faint severity mark; the Active counter is coral only above zero; Method
+  cards lost their coloured top bars (the glyphs carry the category).
+- Map labels that collided at the regional view are placed by hand (Vienna and Budapest left
+  of their dot, Croatia below Zagreb); the dock goes icon-only below 1400 px and wraps its
+  timeline below 1100 px so it never covers the zoom buttons.
+
 ## Optional map features (2026-12-06)
 
 - **Layers menu** (top right of the map): closed by default so the map stays clear; the button

@@ -48,3 +48,6 @@ dist-static/
 
 # Local agent workspace
 .superpowers/
+
+# Recorded demo videos (made with web/scripts/demo-video.mjs)
+demo-video/

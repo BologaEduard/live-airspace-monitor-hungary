@@ -29,6 +29,7 @@ When you publish results based on OpenSky data, cite:
 | [Manrope](https://github.com/sharanda/manrope) via `@fontsource-variable/manrope` | 5.3.0 | SIL Open Font License 1.1 |
 | [Vite](https://vite.dev) (build only) | 8.4.0 | MIT |
 | [Playwright](https://playwright.dev) (tests only) | 1.65.1 | Apache-2.0 |
+| [axe-core / @axe-core/playwright](https://github.com/dequelabs/axe-core-npm) (tests only, not shipped) | 4.14.1 | MPL-2.0 |
 | [requests](https://requests.readthedocs.io) | 2.x | Apache-2.0 |
 | [FastAPI](https://fastapi.tiangolo.com) / [Starlette](https://www.starlette.io) | 0.x / 1.x | MIT / BSD-3-Clause |
 | [Uvicorn](https://www.uvicorn.org) | 0.x | BSD-3-Clause |

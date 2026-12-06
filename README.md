@@ -160,7 +160,13 @@ For frontend development, leave the Python server running and use
 After a build, run `npm.cmd --prefix web run test:ui` against the running local server
 for synthetic, offline browser checks. Microsoft Edge is the default test browser;
 set `PLAYWRIGHT_CHANNEL=chrome` for an installed Chrome, or configure your Playwright
-browser. These tests mock telemetry and do not spend API credits.
+browser. These tests mock telemetry and do not spend API credits. They include automated
+WCAG 2.1 AA checks (axe-core) of every view in both themes, label and layout checks, and
+reference screenshots (`tests/visual.spec.js`, local baselines; refresh deliberately with
+`--update-snapshots`).
+
+`node web/scripts/demo-video.mjs` (from `web/`, with the local server running) records a
+scripted 1920×1080 tour with a caption per scene into `demo-video/` (ignored by Git).
 
 ## Collect airspace data
 

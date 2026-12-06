@@ -262,6 +262,7 @@ function renderAircraftProfile(plane) {
   const alerts = frame && state.dataset ? state.data.alerts.filter((entry) => entry.opened.icao24 === state.selected && visibleAt(entry.opened, frame)).map((entry) => entry.opened) : [];
   const descent = alerts.filter((alert) => alert.alert_type === 'unusual_descent').at(-1);
   renderProfile($('profile-chart'), series, { alerts, threshold: descent?.evidence?.threshold_descent_rate_mps ?? null });
+  figure.querySelector('.table-view').hidden = series.length < 2;
   const cell = (value, scale = 1, digits = 0) => (finite(value) ? number(value * scale, digits) : '—');
   $('profile-table').replaceChildren(...series.slice(-12).reverse().map((point) => {
     const row = document.createElement('tr');

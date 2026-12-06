@@ -167,6 +167,7 @@ code { font-family: inherit; font-weight: 650; }
 .country-label.is-hungary { color: var(--ink-soft); font-size: 18px; letter-spacing: .14em; font-weight: 500; opacity: .7; }
 .city-label { color: var(--muted); font-size: 12px; pointer-events: none; display: flex; align-items: center; gap: 5px; text-shadow: 0 1px 4px var(--map-bg); }
 .city-label::before { content: ''; width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
+.city-label.is-left { flex-direction: row-reverse; }
 .airport-label { color: var(--ink-soft); font-size: 12px; font-weight: 650; pointer-events: none; display: flex; align-items: center; gap: 4px; }
 .airport-label svg { width: 12px; height: 12px; }
 
@@ -192,7 +193,7 @@ code { font-family: inherit; font-weight: 650; }
 /* ---- dock: the one control bar, floating above the map ---------------------- */
 .dock {
   position: absolute; z-index: 4; left: 50%; bottom: 28px; transform: translateX(-50%);
-  width: min(880px, calc(100% - 32px)); display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px;
+  width: min(880px, calc(100% - 120px)); display: flex; /* keeps clear of the zoom buttons */ align-items: center; gap: 12px; padding: 8px 10px 8px 8px;
   background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--elevate);
 }
 .play-button { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; background: var(--ink); color: var(--surface); }
@@ -218,7 +219,7 @@ code { font-family: inherit; font-weight: 650; }
   background-position: right 9px center; background-repeat: no-repeat;
 }
 .dock-select select { padding: 7px 26px 7px 10px; font-size: 13px; font-weight: 650; }
-.dataset-picker select { max-width: 210px; }
+.dataset-picker select { max-width: 210px; text-overflow: ellipsis; }
 .dock-button, .follow-button { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 8px; font-size: 13px; font-weight: 650; color: var(--ink-soft); white-space: nowrap; }
 .dock-button:hover, .follow-button:hover { background: var(--sunken); }
 .dock-button[aria-pressed='true'], .follow-button.is-active { background: var(--accent-soft); color: var(--accent); }
@@ -363,7 +364,7 @@ thead th { font-size: 12px; font-weight: 650; color: var(--muted); white-space: 
 .counter dt { font-size: 12px; color: var(--muted); }
 .counter dd { margin: 2px 0 0; font-size: 26px; font-weight: 780; letter-spacing: -.03em; transform-origin: left center; transition: transform 200ms var(--ease); }
 .counter:hover dd { transform: scale(1.12); }
-.counter.is-active dd { color: var(--coral); }
+.counter.is-active.has-active dd { color: var(--coral); } /* coral only when something is active */
 .counter.is-bumped dd { animation: bump 420ms var(--ease); }
 
 .log-timeline { margin-top: 24px; min-height: 80px; }
@@ -401,7 +402,10 @@ thead th { font-size: 12px; font-weight: 650; color: var(--muted); white-space: 
   transition: transform 200ms var(--ease), box-shadow 200ms var(--ease), border-color 200ms;
 }
 .strip::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; border-radius: 0 3px 3px 0; background: var(--tone); }
-.strip.is-closed::before { opacity: .4; }
+/* 60-30-10: full category colour only on active rows; closed rows step back to neutrals. */
+.strip.is-closed::before { background: var(--line-strong); }
+.strip.is-closed .gauge-fill { background: color-mix(in srgb, var(--tone) 45%, var(--line-strong)); }
+.strip.is-closed .severity::before { background: var(--faint); }
 .strip:hover, .strip.is-hot { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--elevate); }
 .strip.is-open { border-color: var(--line-strong); }
 .strip-time time { display: block; font-size: 15px; font-weight: 750; }
@@ -471,7 +475,6 @@ p.strip-limits { padding-left: 0; }
 /* method: rule cards */
 .rule-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
 .rule-card { position: relative; padding: 16px 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms; }
-.rule-card::after { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--tone); }
 .rule-card:hover { transform: translateY(-3px); box-shadow: var(--elevate); border-color: var(--line-strong); }
 .rule-card h4 { margin-top: 8px; font-size: 14px; font-weight: 720; }
 .rule-card p { margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--muted); }
@@ -601,6 +604,9 @@ p.strip-limits { padding-left: 0; }
 
 /* ---- responsive ---------------------------------------------------------------- */
 @media (max-width: 1280px) { .source-caption { display: none; } .app-header { gap: 24px; } }
+/* Narrower maps: icon-only dock buttons (they carry aria-labels), then the timeline on its own row. */
+@media (max-width: 1400px) { .dock .dock-label { display: none; } .dataset-picker select { max-width: 170px; } }
+@media (max-width: 1100px) and (min-width: 821px) { .dock { flex-wrap: wrap; gap: 6px 8px; } .dock .timeline-track { order: 5; flex-basis: 100%; } .dataset-picker select { max-width: 132px; } }
 @media (max-width: 1000px) {
   :root { --sidebar: 320px; }
   .local-tag { display: none; } .map-legend { display: none; }

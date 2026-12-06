@@ -373,6 +373,7 @@ export class AlertsBoard {
     this.drawTimeline(model);
     const active = rows.filter((row) => row.active).length;
     this.countTo('active', active, animate || entering);
+    document.getElementById('count-active').parentElement.classList.toggle('has-active', active > 0);
     this.countTo('opened', rows.length, animate || entering);
     this.countTo('closed', rows.length - active, animate || entering);
     document.querySelectorAll('.lane-chip').forEach((chip) => {

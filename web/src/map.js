@@ -9,6 +9,10 @@ const empty = () => ({ type: 'FeatureCollection', features: [] });
 const line = (coordinates, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULT_BBOX = { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 };
+// Hand placement for labels that would collide at the regional view: Vienna and Budapest sit
+// left of their dot (Bratislava and LHBP are to the east), Croatia moves below Zagreb.
+const CITY_LABEL_LEFT = new Set(['Vienna', 'Budapest']);
+const COUNTRY_LABEL_OFFSET = { HRV: [0, 26] };
 // Columns in the 3D view: height is barometric altitude, exaggerated so 10 km reads at country scale.
 export const ALTITUDE_EXAGGERATION = 8;
 const COLUMN_HALF = [0.009, 0.006]; // degrees lon/lat, about 1.4 km across
@@ -157,13 +161,15 @@ export class AirspaceMap {
         const element = document.createElement('span');
         element.className = `country-label${p.code === 'HUN' ? ' is-hungary' : ''}`;
         element.textContent = p.name;
-        new maplibregl.Marker({ element }).setLngLat([p.label_lon, p.label_lat]).addTo(this.map);
+        new maplibregl.Marker({ element, offset: COUNTRY_LABEL_OFFSET[p.code] ?? [0, 0] }).setLngLat([p.label_lon, p.label_lat]).addTo(this.map);
       }
       for (const feature of data[3].features) {
         const element = document.createElement('span');
         element.className = 'city-label';
         element.textContent = feature.properties.name;
-        new maplibregl.Marker({ element, anchor: 'left', offset: [5, 0] }).setLngLat(feature.geometry.coordinates).addTo(this.map);
+        const left = CITY_LABEL_LEFT.has(feature.properties.name);
+        if (left) element.classList.add('is-left');
+        new maplibregl.Marker({ element, anchor: left ? 'right' : 'left', offset: [left ? -5 : 5, 0] }).setLngLat(feature.geometry.coordinates).addTo(this.map);
       }
       this.addWeatherLayers();
       if (this.modelHandle && !this.map.getLayer('aircraft-3d')) this.map.addLayer(this.modelHandle.layer);
