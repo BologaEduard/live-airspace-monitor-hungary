@@ -2,6 +2,10 @@
 
 BME MSc – AI in Practice (2026) Homework Assignment #1.
 
+**Live demo: <https://airspace.bologaeduard.app>** – replays a recorded 3-hour window over
+Hungary (26 Nov 2026, 10:06–13:06 UTC) and a labelled synthetic scenario with the hybrid
+alerts, weather layers and evaluation. It is a static site: no OpenSky calls, no credentials.
+
 ## Data Access Checkpoint
 - **Data Source:** OpenSky Network REST API (`/api/states/all`)
 - **Verification Script:** `check_opensky.py` (OAuth2 client credentials flow, Hungary bounding box)
@@ -16,8 +20,8 @@ alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer
 a synthetic anomaly benchmark with statistical evaluation, a hybrid (rules + IF)
 alert engine, bundled 3-hour replay data, a local map/replay interface, and offline tests.
 The existing access-check script is also available.
-A public static demo build is prepared (see below); live mode in the web UI is planned.
-The current website is a local foundation, not the complete specified application.
+The public static demo is live (see below); live mode in the web UI is planned and stays
+local. The website covers replay and evaluation, not every feature in the specification.
 See [SPEC.md](SPEC.md) for the specification.
 
 ## Folder structure
@@ -610,8 +614,8 @@ npm.cmd --prefix web run build:static
 
 `build-site` validates each bundle and writes `replays/index.json` next to the copies.
 [.github/workflows/pages.yml](.github/workflows/pages.yml) runs both steps on every push to
-`main` and deploys to GitHub Pages. Planned address: `airspace.bologaeduard.app`
-(CNAME at Name.com → `bologaeduard.github.io`); not live until Pages and DNS are enabled.
+`main` and deploys to GitHub Pages, live at <https://airspace.bologaeduard.app>
+(CNAME at Name.com → `bologaeduard.github.io`, certificate issued by GitHub Pages).
 
 Test a static build served as plain files (as on Pages):
 
@@ -619,3 +623,6 @@ Test a static build served as plain files (as on Pages):
 .\.venv\Scripts\python.exe -m http.server 8020 --bind 127.0.0.1 --directory web/dist
 $env:STATIC_SITE = "1"; $env:PREVIEW_URL = "http://127.0.0.1:8020"; npm.cmd --prefix web run test:ui
 ```
+
+The same test runs against the deployed site (it allows only the site's own origin):
+`$env:PREVIEW_URL = "https://airspace.bologaeduard.app"`.
