@@ -87,12 +87,22 @@ class IsolationForestScorer:
 
     def score(self, record: dict) -> dict | None:
         """Score one window, or abstain (None) when its five inputs are not complete."""
-        if record.get("ml_eligible") is not True:
-            return None
-        vector = valid_vector(record)
-        if vector is None:
-            return None
-        score = float(self.anomaly_scores(np.asarray([vector]))[0])
+        return self.score_many([record])[0]
+
+    def score_many(self, records: list[dict]) -> list[dict | None]:
+        """Batch scoring with one model call; each result depends only on its own window."""
+        vectors = [
+            valid_vector(record) if record.get("ml_eligible") is True else None
+            for record in records
+        ]
+        complete = [vector for vector in vectors if vector is not None]
+        scores = iter(self.anomaly_scores(np.asarray(complete)) if complete else ())
+        return [
+            None if vector is None else self._result(vector, float(next(scores)))
+            for vector in vectors
+        ]
+
+    def _result(self, vector: list[float], score: float) -> dict:
         percentiles = {
             name: round(float(np.interp(value, self.quantiles[:, i], PERCENTILE_LEVELS)), 1)
             for i, (name, value) in enumerate(zip(ML_FEATURE_ORDER, vector))

@@ -42,6 +42,8 @@ class RuleEngine:
         self.capture_times: dict[str, int] = {}
         self.counts = Counter({"polls_read": 0, "usable_snapshots": 0})
         self.source_reasons: Counter[str] = Counter()
+        # Feature windows of the latest poll, for an optional causal scorer (e.g. the IF).
+        self.poll_features: list[dict] = []
 
     def _source_event(self, attempt: dict, reason: str, clock: int | None) -> dict:
         self.source_reasons[reason] += 1
@@ -72,6 +74,7 @@ class RuleEngine:
     def process_poll(self, attempt: dict) -> DetectionBatch:
         """Use collection completion as event time; API time governs measurement ages."""
         self.counts["polls_read"] += 1
+        self.poll_features = []
         try:
             completed = datetime.fromisoformat(attempt["completed_at"])
             if completed.tzinfo is None:
@@ -140,6 +143,8 @@ class RuleEngine:
             if decision.observation is not None:
                 self.observations[decision.observation.icao24] = decision.observation
                 features = self.features.add(decision.observation)
+                if features is not None:
+                    self.poll_features.append(features)
             if not isinstance(row, list) or len(row) < 17:
                 continue
             icao24 = row[0].lower() if isinstance(row[0], str) else ""

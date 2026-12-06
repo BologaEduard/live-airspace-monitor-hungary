@@ -13,9 +13,10 @@ Implemented: an OAuth2 OpenSky client, bounded data collection, append-only SQLi
 recordings, causal telemetry auditing, incremental trajectory segmentation,
 sliding-window kinematic features, rule-based recording analysis, evidence-backed
 alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer,
-an initial local map/replay interface, and offline tests.
+a synthetic anomaly benchmark with statistical evaluation, an initial local
+map/replay interface, and offline tests.
 The existing access-check script is also available.
-The synthetic benchmark/evaluation, full-session replay, and a public deployment are planned.
+Full-session replay and a public deployment are planned.
 The current website is a local foundation, not the complete specified application.
 See [SPEC.md](SPEC.md) for the specification.
 
@@ -37,8 +38,8 @@ sample_hungary_states.json  Existing single-snapshot sample, not a replay datase
 
 The Python package currently contains `config`, `opensky_client`, `collector`,
 `storage`, `recordings`, `exports`, `preprocess`, `trajectories`, `geo`, `features`,
-`airspace`, `rules`, `alerts`, `continuity`, `detector`, `anomaly_detector`, `preview`,
-`app`, and `cli`. Planned modules: `benchmark` and `evaluate`.
+`airspace`, `rules`, `alerts`, `continuity`, `detector`, `anomaly_detector`, `benchmark`,
+`evaluate`, `preview`, `app`, and `cli`.
 
 ## Local setup (PowerShell)
 
@@ -459,7 +460,73 @@ training percentiles, library versions). Requires the `ml` extra (included in `d
 First run on the 2026-11-26 recording: 22,435 train / 7,266 validation / 7,296 test
 windows from 284 / 93 / 96 aircraft; threshold 0.695; validation flag rate 1.0%.
 An outlier score means "unusual for recorded traffic", not a verified anomaly; training
-data are unlabelled. Quantitative evaluation follows with the synthetic benchmark.
+data are unlabelled. The synthetic benchmark below evaluates it quantitatively.
+
+## Synthetic benchmark and evaluation (offline)
+
+```powershell
+.\.venv\Scripts\python.exe -m airspace_monitor benchmark --db data/raw/<recording>.sqlite3
+```
+
+Needs a trained model (`train`). Outputs in `artifacts/evaluation/`: `benchmark.json`
+(full report), `benchmark.md` (tables), `benchmark-episodes.jsonl` (one row per episode).
+
+**Episodes.** Reference points on validation/test aircraft only, mid-air (≥ 4,000 m),
+≥ 30 km inside the scope, ≥ 25 km from LHBP/LHDC/LHSM, with 5 min of history and
+8 min (the decision horizon) of future track. Each of 30 seeded replays picks one point per
+eligible segment and injects anomalies into 5% of segments per type; the rest stay
+unmodified (`normal`). The real recording is replayed poll by poll through the unchanged
+causal `RuleEngine` and the Isolation Forest.
+
+| Injected type | How (parameters sampled before evaluation) |
+| --- | --- |
+| `holding_pattern` | Racetrack from the real position: 180° turns at 1.5–3 °/s, 1–1.5 min legs, slowing to 105–135 m/s at ≤ 0.5 m/s², levelling off |
+| `unusual_descent` | Real horizontal track; vertical rate ramps (0.5–2 m/s²) to −12…−35 m/s, then levels 2.5–6 km lower |
+| `signal_loss` | All state vectors of the aircraft removed from the reference point to its segment end |
+
+Values are quantized like OpenSky data (25 ft altitude, 64 ft/min vertical rate).
+
+**Decisions.** First alert opened within 8 min after the reference point:
+*rules* = alert type; *Isolation Forest* = first run of *k* consecutive outlier windows,
+typed by its most extreme input (turn rate/tortuosity → holding, low vertical rate →
+descent, otherwise `other`); *hybrid* = rules, else the IF decision. *k* is chosen on
+validation episodes (max macro-F1, ties → larger *k*); test episodes are reported once.
+
+**Results (test split, 2026-11-26 recording, 30 seeds, k = 8):**
+
+| Detector | Accuracy (95% CI) | Macro-F1 | Cohen's κ |
+| --- | --- | --- | --- |
+| Majority class ("all normal") | 0.866 | — | 0 |
+| Rules | 0.957 (0.947–0.965) | 0.886 | 0.828 |
+| Isolation Forest alone | 0.910 (0.897–0.922) | 0.488 | 0.477 |
+| **Hybrid (rules + IF)** | **0.967 (0.958–0.974)** | **0.918** | **0.872** |
+
+| Recall (95% Wilson CI) | Rules | IF alone | Hybrid |
+| --- | --- | --- | --- |
+| normal (n = 1,740) | 0.970 (0.96–0.98) | 1.000 (1.00–1.00) | 0.970 (0.96–0.98) |
+| holding_pattern (n = 90) | 0.778 (0.68–0.85) | 1.000 (0.96–1.00) | 1.000 (0.96–1.00) |
+| unusual_descent (n = 90) | 0.867 (0.78–0.92) | 0.000 (0.00–0.04) | 0.867 (0.78–0.92) |
+| signal_loss (n = 90) | 0.967 (0.91–0.99) | 0.000 (0.00–0.04) | 0.967 (0.91–0.99) |
+
+McNemar exact test, rules vs hybrid (same 2,010 episodes): 20 episodes correct only with
+the hybrid, 0 only with rules, p = 1.9 × 10⁻⁶. Validation: macro-F1 0.936 → 0.974.
+
+**Interpretation.**
+- The IF adds the holdings the rules miss: all misses turn slower than ~1.9 °/s, so one
+  orbit does not fit the 5-minute rule window. It raised no false alarm at k = 8.
+- The IF alone cannot see signal loss (no data) and does not isolate descents whose only
+  unusual input is the vertical rate; there the rules carry the hybrid.
+- The rules' 52 false alarms on normal episodes are real descents from only 4 source
+  segments, repeated across seeds.
+
+**Artifact check.** Injected tracks must not contain steps a model could exploit:
+position-vs-speed and altitude-vs-vertical-rate residuals stay within real tracks'
+99.9th percentile; turn rate ≤ 3 °/s, speed change ≤ 1 m/s², vertical acceleration
+≤ 2 m/s² beyond one reporting step. All checks pass (`benchmark.md`).
+
+**Limitations.** Synthetic anomalies follow a chosen distribution; unmodified episodes are
+unlabelled real traffic assumed normal; seeds reuse 67 test segments, so episodes are not
+independent and CIs/p-values are optimistic; prevalence (13%) is fixed by design.
 
 ## Development checks
 

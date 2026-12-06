@@ -66,6 +66,11 @@ def main() -> None:
     train.add_argument("--n-estimators", type=positive_int, default=200)
     train.add_argument("--random-state", type=int, default=0)
     train.add_argument("--validation-quantile", type=positive_float, default=0.99)
+    bench = commands.add_parser("benchmark", help="Evaluate rules vs hybrid on injected anomalies.")
+    bench.add_argument("--db", type=Path, required=True)
+    bench.add_argument("--model-dir", type=Path, default=Path("artifacts/models"))
+    bench.add_argument("--output-dir", type=Path, default=Path("artifacts/evaluation"))
+    bench.add_argument("--seeds", type=positive_int, default=30)
     serve = commands.add_parser("serve", help="Open the local web preview on loopback only.")
     serve.add_argument(
         "--db", type=Path, help="Recording to read; defaults to the newest local recording."
@@ -116,6 +121,31 @@ def main() -> None:
             "aircraft_by_split": training["aircraft_by_split"],
             "skipped_windows": training["skipped_windows"],
             "validation_flag_rate": training["validation_flag_rate"],
+            "outputs": report["outputs"],
+        }
+        print(json.dumps(summary, indent=2))
+        return
+    if args.command == "benchmark":
+        try:
+            from airspace_monitor.benchmark import BenchmarkConfig, benchmark_recording
+        except ImportError:
+            parser.exit(1, 'Install the ML extra first: python -m pip install -e ".[ml]"\n')
+        try:
+            report = benchmark_recording(
+                args.db, args.model_dir, args.output_dir, BenchmarkConfig(seeds=args.seeds)
+            )
+        except (OSError, sqlite3.Error, ValueError):
+            parser.exit(1, "Cannot run benchmark; check the recording and model directory.\n")
+        test = report["test"]
+        summary = {
+            "episodes_by_split_and_label": report["episodes_by_split_and_label"],
+            "persistence": report["persistence_selection"]["chosen"],
+            "test": {
+                name: {key: result[key] for key in ("accuracy", "macro_f1", "cohen_kappa")}
+                for name, result in test["results"].items()
+            },
+            "majority_floor_accuracy": test["results"]["rules"]["majority_floor_accuracy"],
+            "mcnemar_p_value": test["mcnemar_rules_vs_hybrid"]["p_value"],
             "outputs": report["outputs"],
         }
         print(json.dumps(summary, indent=2))

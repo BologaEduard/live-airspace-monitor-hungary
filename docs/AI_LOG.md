@@ -30,6 +30,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | 11-26 | Deterministic rules, continuity guards, alert lifecycle | 213 tests; probes: outage reset, border exit |
 | 11-26 | Read-only preview API + Night atlas web UI | 229 tests, 9 Playwright browser tests |
 | 12-06 | Isolation Forest scorer, aircraft-level split | 244 tests; probe: test-split leakage caught |
+| 12-06 | Synthetic benchmark + evaluation (rules vs hybrid, McNemar) | 270 tests; probes: test-based tuning, pre-anchor edits, edits to normal episodes |
 
 ## Adversarial edge cases (examples)
 
@@ -39,10 +40,16 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 - Border exit and landing near LHBP/LHDC/LHSM ≠ mid-air signal loss.
 - Normal 3° approach descent must not trigger the descent rule.
 - Test-split aircraft must not influence the Isolation Forest or its threshold.
+- Benchmark: IF persistence chosen on validation only; rows before the injection point and
+  unmodified episodes stay byte-identical; a teleport step must fail the artifact check.
+- Metrics checked against scikit-learn (macro-F1, κ) and hand-computed Wilson/McNemar values.
 
 ## Manual / review corrections
 
 - MapLibre 6 needed named exports and an explicitly bundled worker (found by browser tests).
+- Benchmark artifact check first mixed two things: consistency residuals (a real artifact
+  test) and manoeuvre size (the anomaly itself). Split into residuals vs. real data and
+  manoeuvres vs. physical limits; holding deceleration lowered to a realistic 0.5 m/s².
 - Review fixes: future API time rejected, regressing clocks detected, descent confirmation
   reset on ground contact, oversized integers guarded.
 - No manual code corrections by the author so far; decisions (English UI, Night atlas,
