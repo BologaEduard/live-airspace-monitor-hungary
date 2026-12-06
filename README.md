@@ -656,10 +656,12 @@ The same test runs against the deployed site (it allows only the site's own orig
 
 ## Public live mode (prepared, not active)
 
-The code for a public live view is ready but switched off. Two conditions come first:
-written permission from The OpenSky Network (its terms cover non-profit research and
-education; a public live service may need a separate licence) and a Hugging Face PRO plan
-(Docker Spaces require a paid plan). Until both are met the public site stays replay only.
+The code for a public live view exists but stays switched off. The OpenSky Network
+answered a permission request (ticket 838273, 2026-12-06) that public-facing websites may
+use the API only if the operator feeds ADS-B data to OpenSky, and that cloud servers are
+not whitelisted. This project has no receiver and would run on a cloud host, so the public
+site stays replay only and live mode is used locally (personal, non-commercial, within
+the credit limit). A Hugging Face Docker Space would also need a paid plan.
 
 Design: a Hugging Face Docker Space runs `serve --live` with the same causal engine. The
 static site on GitHub Pages reads its `/api/live` from the browser.
@@ -677,7 +679,7 @@ static site on GitHub Pages reads its `/api/live` from the browser.
 - Hosted mode runs rules only (no trained model in the image) and keeps raw polls on the
   container's temporary disk; they are lost on restart.
 
-Activation, after permission: create the Space (Docker, CPU basic) with the two files, set
+Activation, only if those conditions change (feeder status and a permitted host): create the Space (Docker, CPU basic) with the two files, set
 the two secrets, then set the repository variable `LIVE_API_URL` to the Space origin
 (`https://<user>-<space>.hf.space`). The Pages workflow passes it to the build as
 `VITE_LIVE_API`; empty means replay only.
