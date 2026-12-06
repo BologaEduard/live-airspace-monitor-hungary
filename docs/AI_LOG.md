@@ -8,7 +8,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | --- | --- |
 | Codex coding assistant | Scaffold, collector, audit, features, rules, preview API, web UI (2026-11-20 to 11-26) |
 | Impeccable + Frontend Design skills | Visual direction ("Night atlas"), design review of the web UI |
-| Claude Code (Opus) | Repository review, roadmap, Isolation Forest, benchmark and evaluation (from 2026-12-06) |
+| Claude Code (Opus) | Repository review, roadmap, Isolation Forest, benchmark and evaluation, web UI redesign, live mode, deployment and licence review (from 2026-12-06) |
 
 ## How the work was done
 
@@ -17,6 +17,42 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 2. Each unit: the AI proposes a design, writes tests and code, runs the checks, then commits.
 3. LLM-generated **adversarial pytest cases** target the edge cases a naive version gets wrong.
 4. **Mutation probes**: a deliberately broken copy (in memory) must make the tests fail.
+
+## Key prompts
+
+I did not save my prompts word for word. These are short summaries of the prompts that
+shaped the system most, in the order I used them.
+
+1. **Rules before code.** "Turn my assignment notes into a specification (SPEC.md) and a
+   short set of repository rules (AGENTS.md): UTC and SI units, missing telemetry stays
+   missing, the same causal logic in live and replay, no tuning on test data, no secrets
+   in Git." Every later prompt relied on these two files.
+2. **Collector first.** "Reuse my working OpenSky access script as a client with OAuth2,
+   and write a bounded collector that stores every raw response in SQLite before any
+   processing, including failed polls."
+3. **Audit, not cleaning.** "Write a telemetry audit that keeps the raw data, records each
+   exclusion with its reason, and never turns a missing value into zero."
+4. **Adversarial tests.** "For this module, list the edge cases a naive implementation
+   gets wrong (heading wrap-around, provider outage vs. one aircraft disappearing, border
+   exit, landing) and write pytest cases for them. Then break the code on purpose and
+   check that the tests fail."
+5. **ML with a fair evaluation.** "Add an Isolation Forest next to the rules. Split by
+   aircraft, keep the test aircraft out of training and threshold choice, build a
+   synthetic benchmark from held-out flights, and report accuracy against the
+   majority-class floor, macro-F1, Cohen's kappa, per-class recall with Wilson intervals
+   and a McNemar test against the rules."
+6. **Review.** "Review the repository against SPEC.md: what is done, what is missing,
+   and what order gets the required parts finished before the deadline."
+7. **UI feedback.** "The weather layers are hidden and hard to read, and the Alerts and
+   Method views are dull. Make them easier to understand: aviation and radar-style
+   visuals, small useful animations, values that respond on hover. Keep it accessible
+   and check it in light, dark and mobile layouts."
+8. **Live mode.** "Add a live mode to the web interface that uses the same detection code
+   as the replay, shows provider outages as source problems, and does not spend API
+   credits in tests."
+9. **Deployment and licences.** "Help me publish the static demo on my subdomain with
+   GitHub Pages, and check the terms of every data source and library we use, so that
+   everything is credited and the project stays within the licences."
 
 ## Steps
 
