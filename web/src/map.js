@@ -151,24 +151,23 @@ export class AirspaceMap {
 
   camera() {
     const bbox = this.scene?.[3] ?? DEFAULT_BBOX;
-    return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 70, bottom: 50, left: 30, right: 30 } });
+    return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 110, bottom: 110, left: 30, right: 30 } });
   }
 
-  // The one orchestrated arrival: the camera settles from an oblique approach onto the chart.
+  // The chart opens already framed: no arrival animation competes with the data.
   arrive() {
     const target = this.camera();
-    if (!target) return;
-    if (reducedMotion) { this.map.jumpTo({ ...target, pitch: 0, bearing: 0 }); return; }
-    this.map.jumpTo({ ...target, zoom: target.zoom - .7, pitch: 48, bearing: -18 });
-    this.map.easeTo({ ...target, pitch: 0, bearing: 0, duration: 2200, easing: (t) => 1 - Math.pow(1 - t, 4) });
+    if (target) this.map.jumpTo({ ...target, pitch: 0, bearing: 0 });
   }
+
+  resize() { if (this.map) window.requestAnimationFrame(() => this.map.resize()); }
 
   fitRegion(animate = true) {
     if (!this.map) return;
     const target = this.camera();
     if (!target) return;
     const view = this.is3d ? { pitch: 52, bearing: -14 } : { pitch: 0, bearing: 0 };
-    this.map.easeTo({ ...target, ...view, duration: animate && !reducedMotion ? 800 : 0 });
+    this.map.easeTo({ ...target, ...view, duration: animate && !reducedMotion ? 500 : 0 });
   }
 
   set3D(on) {
@@ -178,7 +177,7 @@ export class AirspaceMap {
     if (on) this.map.dragRotate.enable(); else this.map.dragRotate.disable();
     if (this.map.getLayer('altitude-columns')) this.map.setLayoutProperty('altitude-columns', 'visibility', on ? 'visible' : 'none');
     if (this.scene) this.update(...this.scene);
-    this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 1100, easing: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+    this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
   }
 
   /** Ask the next update to glide aircraft to their new positions over `ms`. */

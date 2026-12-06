@@ -19,7 +19,6 @@ test('static build replays the committed bundles without any API or external req
   await expect(page.locator('.aircraft-marker').first()).toBeVisible();
   await page.locator('#dataset-select').selectOption('1');
   await expect(page.locator('#source-badge')).toHaveText('Synthetic scenario');
-  await page.getByRole('tab', { name: /Evidence/ }).click();
   await expect(page.locator('.answer-key')).toBeVisible();
   expect(requests.filter((url) => url.pathname.startsWith('/api/'))).toEqual([]);
   expect(requests.every((url) => url.hostname === '127.0.0.1')).toBe(true);

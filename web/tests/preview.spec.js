@@ -58,7 +58,6 @@ test('scrubbing hides future candidate evidence and supports playback controls',
   await page.locator('#timeline').fill('0');
   await expect(page.locator('#source-badge')).toHaveText('Recording replay');
   await expect(page.locator('#candidate-count')).toHaveText('0');
-  await page.getByRole('tab', { name: 'Evidence' }).click();
   await expect(page.locator('#evidence-list')).toContainText('No earlier candidates loaded');
   await page.locator('#playback-speed').selectOption('20');
   await page.getByRole('button', { name: 'Play recording', exact: true }).click();
@@ -79,11 +78,17 @@ test('search, keyboard tabs and no-results recovery work', async ({ page }) => {
   await expect(page.locator('#selected-altitude')).toHaveText('Unavailable');
   await page.locator('#flight-search').fill('');
   await expect(page.locator('#map-empty')).toBeHidden();
-  await page.getByRole('tab', { name: 'Aircraft' }).focus();
+  await page.getByRole('tab', { name: 'Map' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByRole('tab', { name: 'Evidence' })).toBeFocused();
-  await page.getByText('About this preview', { exact: true }).click();
-  await expect(page.getByText('A replay of recorded airspace.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Alerts/ })).toBeFocused();
+  await expect(page.locator('#alerts-view')).toBeVisible();
+  await expect(page.locator('#map-view')).toBeHidden();
+  await page.keyboard.press('End');
+  await expect(page.locator('#method-view')).toContainText('Evaluation on held-out aircraft');
+  await expect(page).toHaveURL(/#method$/);
+  await page.keyboard.press('/');
+  await expect(page.locator('#flight-search')).toBeFocused();
+  await expect(page.locator('#map-view')).toBeVisible();
 });
 
 test('an empty recording never asserts normal traffic', async ({ page }) => {
@@ -145,11 +150,11 @@ async function openReplay(page, replays = [{ id: 0, kind: 'recorded_replay', fir
 test('bundled replay shows only alerts active at the current frame', async ({ page }) => {
   await openReplay(page);
   await expect(page.locator('#follow-latest')).toBeHidden();
-  await expect(page.locator('#alert-chip')).toHaveText('0 active alerts');
+  await expect(page.locator('#candidate-count')).toHaveText('0');
   await page.locator('#timeline').fill('1');
-  await expect(page.locator('#alert-chip')).toHaveText('1 active alert');
+  await expect(page.locator('#candidate-count')).toHaveText('1');
+  await expect(page.locator('#alerts-count')).toHaveText('1');
   await expect(page.locator('.aircraft-marker.has-alert')).toHaveCount(1);
-  await page.locator('#alert-chip').click();
   await expect(page.locator('.evidence-entry.is-active')).toHaveCount(1);
   await page.locator('.evidence-entry.is-active summary').click();
   await expect(page.locator('.evidence-entry.is-active .candidate-body')).toContainText('descent rate -25 m/s');
@@ -157,10 +162,19 @@ test('bundled replay shows only alerts active at the current frame', async ({ pa
   // The descent closed and the contact loss is drawn at its last known position.
   await expect(page.locator('.signal-ghost')).toHaveCount(1);
   await expect(page.locator('.evidence-entry.is-active')).toContainText('Contact gap');
-  await expect(page.locator('#evidence-list')).toContainText('Earlier in this recording');
+  // The alert log lists what was opened up to this frame, with its status now.
+  await page.getByRole('tab', { name: /Alerts/ }).click();
+  await expect(page.locator('#alerts-body tr')).toHaveCount(2);
+  await expect(page.locator('#alerts-body tr').first()).toContainText('Active');
+  await expect(page.locator('#alerts-body tr').nth(1)).toContainText('Closed');
+  await page.getByRole('button', { name: 'Show abc123 on the map' }).click();
+  await expect(page.locator('#map-view')).toBeVisible();
+  await expect(page.locator('#selected-identity')).toHaveText('abc123');
   await page.locator('#timeline').fill('0');
   await expect(page.locator('.signal-ghost')).toHaveCount(0);
   await expect(page.locator('#evidence-list')).toContainText('No active alerts at this frame');
+  await page.getByRole('tab', { name: /Alerts/ }).click();
+  await expect(page.locator('#alerts-body')).toContainText('No alerts up to this frame');
 });
 
 test('synthetic scenario is labelled and exposes its answer key', async ({ page }) => {
@@ -169,7 +183,6 @@ test('synthetic scenario is labelled and exposes its answer key', async ({ page 
   await page.locator('#dataset-select').selectOption('1');
   await expect(page.locator('#source-badge')).toHaveText('Synthetic scenario');
   await expect(page.locator('#source-caption')).toContainText('injected anomalies');
-  await page.getByRole('tab', { name: /Evidence/ }).click();
   await page.locator('.answer-key summary').click();
   await expect(page.locator('.answer-key')).toContainText('not yet started');
   await page.locator('#timeline').fill('2');
@@ -182,9 +195,10 @@ test('theme switch persists and the 3D altitude view is reversible', async ({ pa
   await page.emulateMedia({ colorScheme: 'light' });
   await open(page);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await page.getByRole('button', { name: 'Dark', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#theme-dark')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#theme-light')).toHaveAttribute('aria-pressed', 'false');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');

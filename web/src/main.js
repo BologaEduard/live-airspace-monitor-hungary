@@ -9,10 +9,11 @@ const utc = (value, seconds = true) => finite(value) ? new Intl.DateTimeFormat('
 const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value * 1000));
 // The public static build has no server: it reads the bundled replays as plain files.
 const STATIC_SITE = import.meta.env.MODE === 'static';
-const state = { replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false };
+const state = { replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
+const VIEWS = ['map', 'alerts', 'method'];
 
 document.querySelectorAll('[data-icon]').forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
 $('search-icon').innerHTML = icon('search');
@@ -24,18 +25,38 @@ function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
-function replay(element, className) {
-  // Restart a one-shot CSS animation that answers a user action.
-  element.classList.remove(className); void element.offsetWidth; element.classList.add(className);
-}
 function selectAircraft(id) {
-  if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
-  state.selected = id;
+  state.selected = id; state.userSelected = true;
   const plane = currentFrame()?.aircraft.find((item) => item.icao24 === id);
   state.selectedLabel = plane?.callsign || id;
   render();
   $('announcer').textContent = `Selected ${state.selectedLabel}`;
 }
+
+// ---- views: Map, Alerts, Method ------------------------------------------------------
+function placeIndicator() {
+  const tab = $(`tab-${state.view}`);
+  const bar = document.querySelector('.views-indicator');
+  bar.style.setProperty('--x', `${tab.offsetLeft}px`);
+  bar.style.setProperty('--w', `${tab.offsetWidth}px`);
+}
+function setView(name, focus = false) {
+  if (!VIEWS.includes(name)) name = 'map';
+  state.view = name;
+  for (const view of VIEWS) {
+    const active = view === name;
+    $(`${view}-view`).hidden = !active;
+    $(`tab-${view}`).setAttribute('aria-selected', String(active));
+    $(`tab-${view}`).tabIndex = active ? 0 : -1;
+  }
+  if (focus) $(`tab-${name}`).focus();
+  if (location.hash !== `#${name}`) history.replaceState(null, '', `#${name}`);
+  placeIndicator();
+  if (name === 'map') map.resize();
+  if (name === 'alerts') renderAlertLog();
+}
+
+// ---- aircraft details ------------------------------------------------------------------
 function renderMeasurement(id, value, unit, digits = 0) {
   const element = $(id);
   element.replaceChildren();
@@ -65,10 +86,11 @@ function renderAircraft(aircraft) {
   const missing = plane ? ['baro_altitude', 'velocity', 'true_track', 'vertical_rate'].filter((key) => plane[key] === null).length : 0;
   const quality = $('quality-note');
   quality.classList.toggle('is-stale', Boolean(plane?.position_stale));
-  quality.querySelector('p').textContent = !plane ? 'Choose an available aircraft or move the recording timeline.' : plane.position_stale ? `Position is ${number(plane.position_age_seconds)} seconds older than this frame. Treat it as stale.` : missing ? `${missing} telemetry field${missing === 1 ? ' is' : 's are'} unavailable. Missing values are not treated as zero.` : 'Telemetry is present for this recorded frame. This is not a model assessment.';
+  quality.lastElementChild.textContent = !plane ? 'Choose an available aircraft or move the recording timeline.' : plane.position_stale ? `Position is ${number(plane.position_age_seconds)} seconds older than this frame. Treat it as stale.` : missing ? `${missing} telemetry field${missing === 1 ? ' is' : 's are'} unavailable. Missing values are not treated as zero.` : 'Telemetry is present for this recorded frame. This is not a model assessment.';
+  $('trail-caption').textContent = plane ? `The amber trail shows where ${plane.callsign || plane.icao24} was observed up to this frame. It is not a predicted route.` : 'A trail shows observed positions, not a predicted route.';
 }
 
-// ---- alerts: lifecycle events become intervals; visibility never uses later frames
+// ---- alerts: lifecycle events become intervals; visibility never uses later frames ------
 function buildAlerts(events) {
   const alerts = new Map();
   for (const event of events ?? []) {
@@ -82,9 +104,10 @@ function buildAlerts(events) {
   return [...alerts.values()].filter((entry) => entry.opened);
 }
 function visibleAt(event, frame) { return event.source_api_time <= frame.time && event.event_time <= frame.completed_at; }
+function closedAt(entry, frame) { return Boolean(entry.closed && entry.closed.event_time <= frame.completed_at); }
 function activeAlerts(frame) {
   if (!frame || !state.data?.alerts) return [];
-  return state.data.alerts.filter((entry) => visibleAt(entry.opened, frame) && !(entry.closed && entry.closed.event_time <= frame.completed_at))
+  return state.data.alerts.filter((entry) => visibleAt(entry.opened, frame) && !closedAt(entry, frame))
     .map((entry) => entry.updates.filter((update) => visibleAt(update, frame)).at(-1) ?? entry.opened);
 }
 function topActive(frame) {
@@ -96,11 +119,8 @@ function topActive(frame) {
   }
   return [...best.values()].sort((a, b) => SEVERITY[b.severity] - SEVERITY[a.severity] || b.source_api_time - a.source_api_time).slice(0, 5);
 }
-function earlierCandidates(frame) {
+function previewCandidates(frame) {
   if (!frame) return [];
-  if (state.dataset) {
-    return state.data.alerts.filter((entry) => visibleAt(entry.opened, frame) && entry.closed && entry.closed.event_time <= frame.completed_at).map((entry) => entry.opened).reverse();
-  }
   const analysis = state.data?.analysis;
   return (analysis?.events ?? []).filter((event) => event.source_api_time <= frame.time && event.event_time <= frame.completed_at && event.source_attempt_id <= frame.attempt_id).reverse();
 }
@@ -110,15 +130,15 @@ function evidenceEntry(event, active) {
   details.dataset.severity = event.severity ?? 'info';
   const summary = document.createElement('summary');
   const symbol = document.createElement('span'); symbol.className = 'candidate-symbol'; symbol.innerHTML = icon('warning');
-  const heading = document.createElement('span'); heading.className = 'candidate-heading'; heading.append(document.createTextNode(`${TITLES[event.alert_type] || 'Recorded observation'} candidate`));
+  const heading = document.createElement('span'); heading.className = 'candidate-heading'; heading.append(document.createTextNode(TITLES[event.alert_type] || 'Recorded observation'));
   const metadata = document.createElement('small'); metadata.textContent = `${event.icao24} / ${utc(event.source_api_time)} UTC${event.severity ? ` / ${event.severity}` : ''}`; heading.append(metadata);
   const chevron = document.createElement('span'); chevron.className = 'candidate-chevron'; chevron.innerHTML = icon('chevron');
   summary.append(symbol, heading, chevron);
   const body = document.createElement('div'); body.className = 'candidate-body';
   const evidence = document.createElement('p'); evidence.textContent = event.physical_evidence; body.append(evidence);
   const limitation = document.createElement('p'); limitation.textContent = event.limitations?.[0] || 'This screening candidate is not a verified incident.'; body.append(limitation);
-  const show = document.createElement('button'); show.type = 'button'; show.className = 'quiet-button show-aircraft'; show.textContent = 'Select aircraft';
-  show.addEventListener('click', () => { selectAircraft(event.icao24); setTab('flight'); });
+  const show = document.createElement('button'); show.type = 'button'; show.className = 'show-aircraft'; show.textContent = 'Select aircraft';
+  show.addEventListener('click', () => selectAircraft(event.icao24));
   body.append(show);
   details.append(summary, body);
   return details;
@@ -129,31 +149,52 @@ function emptyBox(title, text) {
   const description = document.createElement('p'); description.textContent = text;
   box.append(strong, description); return box;
 }
+function answerKey(frame) {
+  const details = document.createElement('details'); details.className = 'answer-key';
+  const summary = document.createElement('summary'); summary.textContent = 'Injected anomalies (answer key)';
+  const list = document.createElement('ul');
+  const names = { holding_pattern: 'Holding orbit', unusual_descent: 'Rapid descent', signal_loss: 'Contact loss' };
+  for (const item of state.data.injected ?? []) {
+    const entry = document.createElement('li');
+    const started = frame && item.start_api_time <= frame.time;
+    entry.textContent = `${names[item.label] ?? item.label} on ${item.icao24} from ${utc(item.start_api_time)} UTC${started ? '' : ' (not yet started)'}`;
+    list.append(entry);
+  }
+  const note = document.createElement('p'); note.textContent = 'Synthetic anomalies injected into the real recording for demonstration; all other traffic is recorded.';
+  details.append(summary, note, list);
+  return details;
+}
+
+/** Sidebar: alerts active at this frame (bundles) or recent rule candidates (local preview). */
 function renderEvidence() {
   const frame = currentFrame();
   const list = $('evidence-list');
+  const open = new Set([...list.querySelectorAll('details[open]')].map((item) => item.dataset.key));
+  const keyOpen = list.querySelector('.answer-key')?.open;
   list.replaceChildren();
   if (state.dataset) {
     const active = topActive(frame);
     const total = new Set(activeAlerts(frame).map((alert) => alert.icao24)).size;
+    $('active-title').textContent = 'Active alerts';
     $('candidate-count').textContent = String(total);
-    $('analysis-caption').textContent = `Rules + Isolation Forest, computed poll by poll. Alerts appear only once their evidence existed at this frame.`;
-    const heading = document.createElement('h3'); heading.className = 'evidence-group'; heading.textContent = total > active.length ? `Top ${active.length} of ${total} active alerts` : 'Active alerts';
-    list.append(heading);
-    if (active.length) active.forEach((event) => list.append(evidenceEntry(event, true)));
-    else list.append(emptyBox('No active alerts at this frame', 'No screening rule or model alert is active. This does not establish that the airspace was normal.'));
-    if (state.data.kind === 'synthetic_scenario') list.append(answerKey(frame));
-    const earlier = earlierCandidates(frame);
-    if (earlier.length) {
-      const past = document.createElement('h3'); past.className = 'evidence-group'; past.textContent = 'Earlier in this recording';
-      list.append(past);
-      earlier.slice(0, 6).forEach((event) => list.append(evidenceEntry(event, false)));
-    }
+    $('alerts-count').textContent = String(total);
+    $('analysis-caption').textContent = total > active.length ? `Showing the ${active.length} most severe of ${total} aircraft with alerts. Rules and Isolation Forest, computed poll by poll.` : 'Rules and Isolation Forest, computed poll by poll. An alert appears once its evidence existed at this frame.';
+    if (active.length) {
+      active.forEach((event) => {
+        const entry = evidenceEntry(event, true);
+        entry.dataset.key = event.alert_id;
+        entry.open = open.has(event.alert_id);
+        list.append(entry);
+      });
+    } else list.append(emptyBox('No active alerts at this frame', 'No rule or model alert is active. This does not establish that the airspace was normal.'));
+    if (state.data.kind === 'synthetic_scenario') { const key = answerKey(frame); key.open = Boolean(keyOpen); list.append(key); }
     return;
   }
   const analysis = state.data?.analysis;
-  const events = earlierCandidates(frame);
+  const events = previewCandidates(frame);
+  $('active-title').textContent = 'Recorded candidates';
   $('candidate-count').textContent = analysis?.available ? String(events.length) : '—';
+  $('alerts-count').textContent = '';
   $('analysis-caption').textContent = analysis?.available ? `Recent history from analysis through ${utc(analysis.as_of_time)} UTC.` : 'Rule analysis has not been loaded for this recording.';
   if (!events.length) {
     list.append(emptyBox(analysis?.available ? 'No earlier candidates loaded' : 'Evidence is not available yet', analysis?.available ? 'There are no candidates in the loaded history before this frame. This does not establish that the airspace was normal.' : 'Recorded candidates will appear here after rule analysis is available. Aircraft measurements can still be inspected.'));
@@ -162,10 +203,60 @@ function renderEvidence() {
   events.slice(0, 6).forEach((event) => list.append(evidenceEntry(event, false)));
 }
 
+/** Alerts view: every alert opened up to this frame, newest first, with its status now. */
+function renderAlertLog() {
+  if (state.view !== 'alerts') return;
+  const frame = currentFrame();
+  const body = $('alerts-body');
+  body.replaceChildren();
+  let rows = [];
+  if (frame && state.dataset) {
+    rows = state.data.alerts.filter((entry) => visibleAt(entry.opened, frame)).map((entry) => {
+      const latest = entry.updates.filter((update) => visibleAt(update, frame)).at(-1) ?? entry.opened;
+      const closed = closedAt(entry, frame);
+      return { event: latest, opened: entry.opened, status: closed ? `Closed ${utc(entry.closed.event_time)}` : 'Active', active: !closed };
+    });
+  } else if (frame) {
+    rows = previewCandidates(frame).map((event) => ({ event, opened: event, status: 'Recorded', active: false }));
+  }
+  rows.sort((a, b) => b.opened.source_api_time - a.opened.source_api_time);
+  const activeCount = rows.filter((row) => row.active).length;
+  $('alerts-summary').textContent = !frame ? 'No recording loaded.' : `${rows.length} alert${rows.length === 1 ? '' : 's'} opened up to ${utc(frame.time)} UTC${state.dataset ? `, ${activeCount} still active` : ''}. Later alerts appear as the timeline moves.`;
+  if (!rows.length) {
+    const tr = document.createElement('tr'); tr.className = 'table-empty';
+    const td = document.createElement('td'); td.colSpan = 6; td.textContent = 'No alerts up to this frame. This does not establish that the airspace was normal.';
+    tr.append(td); body.append(tr); return;
+  }
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    const cells = [utc(row.opened.source_api_time), null, TITLES[row.event.alert_type] || row.event.alert_type, null, row.status, row.event.physical_evidence];
+    cells.forEach((value, index) => {
+      const td = document.createElement('td');
+      if (index === 1) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'row-aircraft';
+        button.textContent = row.event.icao24;
+        button.setAttribute('aria-label', `Show ${row.event.icao24} on the map`);
+        td.append(button);
+      } else if (index === 3) {
+        const badge = document.createElement('span'); badge.className = 'severity'; badge.dataset.severity = row.event.severity ?? 'info';
+        badge.textContent = row.event.severity ?? 'info'; td.append(badge);
+      } else td.textContent = value ?? '';
+      if (index === 4) td.className = row.active ? 'status-active' : 'status-closed';
+      if (index === 5) td.className = 'evidence-cell';
+      tr.append(td);
+    });
+    tr.addEventListener('click', () => { setView('map'); selectAircraft(row.event.icao24); });
+    body.append(tr);
+  }
+}
+
+// ---- frame rendering -------------------------------------------------------------------
 function render() {
   const frame = currentFrame();
   const aircraft = visibleAircraft();
-  if (!state.selected && aircraft.length) { state.selected = aircraft[0].icao24; state.selectedLabel = aircraft[0].callsign || aircraft[0].icao24; }
+  // An automatic pick follows the frame; a pick made by the user is kept even when it leaves.
+  const autoStale = !state.userSelected && state.selected && !aircraft.some((plane) => plane.icao24 === state.selected);
+  if ((!state.selected || autoStale) && aircraft.length) { state.selected = aircraft[0].icao24; state.selectedLabel = aircraft[0].callsign || aircraft[0].icao24; state.userSelected = false; }
   const trails = new Map();
   const first = state.dataset ? Math.max(0, state.index - TRAIL_FRAMES) : 0;
   const seen = new Map();
@@ -186,15 +277,9 @@ function render() {
   const ghosts = active.filter((alert) => alert.alert_type === 'signal_loss' && !present.has(alert.icao24) && finite(alert.evidence?.last_latitude_deg))
     .map((alert) => ({ icao24: alert.icao24, latitude: alert.evidence.last_latitude_deg, longitude: alert.evidence.last_longitude_deg }));
   map.update(aircraft, trails, state.selected, state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 }, state.data?.airports ?? [], flagged, ghosts);
-  $('visible-count').textContent = frame ? `${aircraft.length} mapped aircraft` : 'Positions unavailable';
+  $('visible-count').textContent = frame ? `${aircraft.length} aircraft` : 'Positions unavailable';
   $('map-empty').hidden = aircraft.length > 0 || !state.data;
-  $('map-time').textContent = frame ? `${utc(frame.time)} UTC / recorded positions` : 'Recorded positions unavailable';
-  const alertChip = $('alert-chip');
-  alertChip.hidden = !state.dataset;
-  if (state.dataset && flagged.size > (state.lastAlertCount ?? 0) && state.playing) replay(alertChip, 'is-bumped');
-  state.lastAlertCount = flagged.size;
-  alertChip.textContent = `${flagged.size} active alert${flagged.size === 1 ? '' : 's'}`;
-  $('trail-caption').textContent = state.selected ? `${state.selectedLabel || state.selected} / observed trail, up to this frame` : 'Select an aircraft to inspect its recorded trail.';
+  $('map-time').textContent = frame ? `${utc(frame.time)} UTC` : 'Recorded positions unavailable';
   const frames = state.data?.frames ?? [];
   $('timeline').max = String(Math.max(0, frames.length - 1));
   $('timeline').value = String(state.index);
@@ -213,7 +298,7 @@ function render() {
   $('follow-latest').hidden = state.dataset;
   $('follow-latest').classList.toggle('is-active', state.mode === 'latest');
   $('follow-latest').setAttribute('aria-pressed', String(state.mode === 'latest'));
-  renderSource(); renderAircraft(aircraft); renderEvidence();
+  renderSource(); renderAircraft(aircraft); renderEvidence(); renderAlertLog();
 }
 
 function renderSource() {
@@ -229,6 +314,7 @@ function renderSource() {
     : currentFrame() ? `Captured ${dateUtc(currentFrame().time)} UTC` : 'The preview needs a local recording.';
 }
 
+// ---- data loading ------------------------------------------------------------------------
 function expandBundle(bundle) {
   const columns = bundle.columns;
   const frames = bundle.frames.map((frame) => ({
@@ -242,7 +328,6 @@ function expandBundle(bundle) {
   }));
   return { ...bundle, frames, source: { ...bundle.source, status: 'bundled_replay' }, alerts: buildAlerts(bundle.alerts) };
 }
-
 async function readBundle(response) {
   const bytes = new Uint8Array(await response.arrayBuffer());
   // The local server sends Content-Encoding: gzip; a static host serves the raw .gz file.
@@ -256,7 +341,7 @@ async function loadBundle(id) {
   const response = await fetch(item?.url ?? `/api/replay/${id}`, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Replay bundle unavailable');
   state.data = expandBundle(await readBundle(response));
-  state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null;
+  state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null; state.userSelected = false;
   $('notice').hidden = true;
   render();
 }
@@ -270,7 +355,7 @@ async function loadReplays() {
     }
     state.replays = replays;
     const picker = $('dataset-select');
-    picker.replaceChildren(...replays.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'} · ${dateUtc(item.first_api_time)}`, String(item.id))));
+    picker.replaceChildren(...replays.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'}, ${dateUtc(item.first_api_time)}`, String(item.id))));
     $('dataset-picker').hidden = replays.length < 2;
     await loadBundle(replays[0].id);
     return true;
@@ -280,22 +365,6 @@ async function loadReplays() {
     return false;
   }
 }
-function answerKey(frame) {
-  const details = document.createElement('details'); details.className = 'answer-key';
-  const summary = document.createElement('summary'); summary.textContent = 'Injected anomalies (answer key)';
-  const list = document.createElement('ul');
-  const names = { holding_pattern: 'Holding orbit', unusual_descent: 'Rapid descent', signal_loss: 'Contact loss' };
-  for (const item of state.data.injected ?? []) {
-    const entry = document.createElement('li');
-    const started = frame && item.start_api_time <= frame.time;
-    entry.textContent = `${names[item.label] ?? item.label} on ${item.icao24} from ${utc(item.start_api_time)} UTC${started ? '' : ' (not yet started)'}`;
-    list.append(entry);
-  }
-  const note = document.createElement('p'); note.textContent = 'Synthetic anomalies injected into the real recording for demonstration; all other traffic is recorded.';
-  details.append(summary, note, list);
-  return details;
-}
-
 async function refresh() {
   try {
     const response = await fetch('/api/preview', { cache: 'no-store' });
@@ -308,35 +377,43 @@ async function refresh() {
     render();
   } catch {
     $('notice').hidden = false;
-    $('notice').textContent = 'The recording could not be refreshed. Showing any previously loaded frame. Check that the local server is running, then try Latest frame.';
+    $('notice').textContent = 'The recording could not be refreshed. Showing any previously loaded frame. Check that the local server is running, then choose Latest frame.';
     $('source-badge').replaceChildren(document.createElement('span'), document.createTextNode('Refresh unavailable'));
     $('source-badge').dataset.state = 'source_interrupted';
   }
 }
 
+// ---- playback ----------------------------------------------------------------------------
 function pause() { state.playing = false; window.clearTimeout(state.timer); state.timer = null; }
 function scheduleNext() {
   if (!state.playing) return;
   const frames = state.data?.frames ?? [];
   if (state.index >= frames.length - 1) { pause(); render(); return; }
   const delay = Math.max(50, ((frames[state.index + 1].time - frames[state.index].time) * 1000) / Number($('playback-speed').value));
+  // Aircraft move between recorded positions instead of jumping; values shown stay recorded.
   state.timer = window.setTimeout(() => { map.glideNext(Math.min(delay * .92, 1400)); state.index += 1; render(); scheduleNext(); }, delay);
 }
-function setTab(name, focus = false) {
-  ['flight', 'evidence'].forEach((tab) => {
-    const active = name === tab;
-    $(`${tab}-panel`).hidden = !active;
-    $(`${tab}-tab`).setAttribute('aria-selected', String(active));
-    $(`${tab}-tab`).tabIndex = active ? 0 : -1;
-  });
-  if (focus) $(`${name}-tab`).focus();
+
+// ---- theme -------------------------------------------------------------------------------
+function syncTheme() {
+  const dark = theme() === 'dark';
+  $('theme-light').setAttribute('aria-pressed', String(!dark));
+  $('theme-dark').setAttribute('aria-pressed', String(dark));
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#10212d' : '#ffffff');
+}
+function applyTheme(next) {
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('airspace-theme', next); } catch { /* storage may be unavailable */ }
+  syncTheme();
+  map.setTheme(next);
 }
 
+// ---- events ------------------------------------------------------------------------------
 $('aircraft-select').addEventListener('change', (event) => { if (event.target.value) selectAircraft(event.target.value); });
 $('flight-search').addEventListener('input', (event) => {
   state.query = event.target.value.trim().toLowerCase();
   const match = visibleAircraft()[0];
-  state.selected = match?.icao24 ?? null; state.selectedLabel = match?.callsign || match?.icao24 || '';
+  state.selected = match?.icao24 ?? null; state.selectedLabel = match?.callsign || match?.icao24 || ''; state.userSelected = Boolean(match);
   render();
 });
 $('fit-region').addEventListener('click', () => map.fitRegion());
@@ -348,29 +425,8 @@ $('view-3d').addEventListener('click', () => {
   map.set3D(on);
   $('announcer').textContent = on ? 'Altitude columns shown in a tilted view' : 'Flat map view';
 });
-function syncThemeControl() {
-  const dark = theme() === 'dark';
-  $('theme-toggle').setAttribute('aria-pressed', String(dark));
-  $('theme-toggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0b1923' : '#eaf0f2');
-}
-$('theme-toggle').addEventListener('click', (event) => {
-  const next = theme() === 'dark' ? 'light' : 'dark';
-  const apply = () => {
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('airspace-theme', next); } catch { /* storage may be unavailable */ }
-    syncThemeControl();
-    return map.setTheme(next);
-  };
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) { apply(); return; }
-  const box = event.currentTarget.getBoundingClientRect();
-  document.documentElement.style.setProperty('--theme-x', `${box.left + box.width / 2}px`);
-  document.documentElement.style.setProperty('--theme-y', `${box.top + box.height / 2}px`);
-  document.startViewTransition(apply);
-});
-syncThemeControl();
-$('alert-chip').addEventListener('click', () => setTab('evidence'));
+$('theme-light').addEventListener('click', () => applyTheme('light'));
+$('theme-dark').addEventListener('click', () => applyTheme('dark'));
 $('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
 $('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });
 $('play-toggle').addEventListener('click', () => {
@@ -381,18 +437,27 @@ $('play-toggle').addEventListener('click', () => {
 });
 $('playback-speed').addEventListener('change', () => { if (state.playing) { window.clearTimeout(state.timer); scheduleNext(); } });
 $('follow-latest').addEventListener('click', () => { pause(); state.mode = 'latest'; refresh(); });
-$('flight-tab').addEventListener('click', () => setTab('flight'));
-$('evidence-tab').addEventListener('click', () => setTab('evidence'));
-document.querySelector('.primary-nav a[href="#evidence"]').addEventListener('click', () => setTab('evidence'));
-document.querySelector('.primary-nav a[href="#workspace"]').addEventListener('click', () => setTab('flight'));
-document.querySelector('.inspector-tabs').addEventListener('keydown', (event) => {
-  if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) { event.preventDefault(); setTab(event.key === 'Home' ? 'flight' : event.key === 'End' ? 'evidence' : $('flight-tab').getAttribute('aria-selected') === 'true' ? 'evidence' : 'flight', true); }
+VIEWS.forEach((view) => $(`tab-${view}`).addEventListener('click', () => setView(view)));
+document.querySelector('.views').addEventListener('keydown', (event) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const index = VIEWS.indexOf(state.view);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? VIEWS.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : -1) + VIEWS.length) % VIEWS.length;
+  setView(VIEWS[next], true);
 });
+window.addEventListener('hashchange', () => setView(location.hash.slice(1)));
+window.addEventListener('resize', placeIndicator);
 document.addEventListener('keydown', (event) => {
-  if (event.key === '/' && !event.target.closest('input, select, textarea, [contenteditable]')) { event.preventDefault(); $('flight-search').focus(); }
+  if (event.key === '/' && !event.target.closest('input, select, textarea, [contenteditable]')) {
+    event.preventDefault();
+    if (state.view !== 'map') setView('map');
+    $('flight-search').focus();
+  }
 });
-function updateClock() { $('wall-clock').textContent = `${utc(Date.now() / 1000)} UTC`; }
-updateClock(); window.setInterval(updateClock, 1000);
-window.setInterval(() => { if (state.mode === 'latest' && !state.dataset) refresh(); }, 15000);
+
 if (STATIC_SITE) document.querySelector('.local-tag').textContent = 'Public demo';
+syncTheme();
+setView(location.hash.slice(1) || 'map');
+document.fonts?.ready.then(placeIndicator);
+window.setInterval(() => { if (state.mode === 'latest' && !state.dataset) refresh(); }, 15000);
 loadReplays().then((loaded) => { if (!loaded && !STATIC_SITE) refresh(); });

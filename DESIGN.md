@@ -140,21 +140,20 @@ The current web expression has a maximum shell width of 1860px, with fluid horiz
 
 The chart height is `clamp(390px, 51vh, 620px)` on desktop, 450px at the stacked breakpoint, and 300px at the narrow breakpoint. Compact chart annotations use opaque chart-colored bands so paths do not compete with text. Secondary geographic labels are reduced on compact screens.
 
-## Themes, 3D and motion (2026-12-06)
+## Operational workspace (2026-12-06, current)
 
-Two themes share one semantic palette (tokens in `web/src/styles.css`): **Day chart** (pale
-aeronautical-chart paper, light map) and **Night chart** (deep blue chrome and map). The
-cartography palette lives in `web/src/map.js` and switches with the theme; the choice is
-saved in `localStorage` and defaults to the system preference. Amber stays selection,
-coral stays alert in both.
+Three views behind header tabs: **Map** (full-height map + 384 px sidebar with active
+alerts and the selected aircraft), **Alerts** (log of alerts opened up to the current
+frame, status at that frame; a row selects the aircraft on the map) and **Method** (data,
+detection, evaluation tables, limitations). All playback and view controls sit in one
+floating dock over the map. Surfaces: paper < surface < raised, hairline dividers, one
+elevation shadow for floating layers (readout, dock, map controls). Tabular figures
+everywhere. Light and Dark themes switch chrome and cartography (`map.js` palettes).
 
-The single bold element is the **3D altitude** view: a 52° pitch with fill-extrusion
-columns of barometric altitude ×8. Missing altitude draws no column.
-
-Motion: one arrival sequence (camera settles from a 48° oblique approach; panels rise in
-order), aircraft glide between frames during playback, a circular view-transition reveal
-on theme change, a one-off ping when an alert opens. Everything else answers a user
-action. `prefers-reduced-motion` removes all of it. Older notes below describe the
+Motion: the single UI transition is the view-tab indicator (220 ms). Aircraft glide
+between recorded frames during playback (data display, not decoration); map camera moves
+only on Fit/3D. Removed: arrival sequence, pings, pulsing rings, glass blur, glow
+gradient, pills, all-caps labels, middle-dot separators. Older notes below describe the
 original Night atlas build.
 
 ## Elevation & Depth
