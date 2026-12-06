@@ -129,6 +129,10 @@ export class AirspaceMap {
       this.map.addLayer({ id: 'river-water', type: 'line', source: 'rivers', paint: { 'line-width': 1.2, 'line-opacity': .75 } });
       this.map.addSource('observation-bounds', { type: 'geojson', data: empty() });
       this.map.addLayer({ id: 'observation-edge', type: 'line', source: 'observation-bounds', paint: { 'line-opacity': .5, 'line-width': .9, 'line-dasharray': [4, 5] } });
+      this.map.addSource('traffic-density', { type: 'geojson', data: empty() });
+      this.map.addLayer({ id: 'traffic-density', type: 'heatmap', source: 'traffic-density', layout: { visibility: 'none' }, paint: {
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 5, 6, 9, 18], 'heatmap-opacity': .7,
+      } });
       this.map.addSource('flight-trails', { type: 'geojson', data: empty() });
       this.map.addLayer({ id: 'trails', type: 'line', source: 'flight-trails', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 1 } });
       this.map.addSource('trail-segments', { type: 'geojson', data: empty() });
@@ -190,6 +194,8 @@ export class AirspaceMap {
     const ramp = BAND_COLOURS[this.theme];
     set('trail-bands', 'line-color', ['match', ['get', 'band'], ...ALTITUDE_BANDS.flatMap((band, i) => [band, ramp[i]]), ramp[0]]);
     set('trail-unknown', 'line-color', UNKNOWN_COLOUR[this.theme]);
+    // Density: one hue from transparent to the theme's strongest column tone.
+    set('traffic-density', 'heatmap-color', ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', .25, c.columnLow + '55', .6, c.columnLow, 1, c.columnHigh]);
     set('selected-ribbon', 'fill-extrusion-color', c.selected);
     set('altitude-columns', 'fill-extrusion-color', ['match', ['get', 'band'], 'selected', c.selected, 'alert', c.alert, 'high', c.columnHigh, c.columnLow]);
     this.setTrailOpacity();
@@ -285,6 +291,18 @@ export class AirspaceMap {
     if (this.scene) this.update(...this.scene);
     this.syncModel();
     this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
+  }
+
+  /** Causal traffic density heatmap under the trails; null hides it. */
+  showDensity(collection) {
+    const element = document.getElementById('airspace-map');
+    element.dataset.density = String(collection?.features.length ?? 0);
+    if (!this.loaded) return;
+    this.map.getSource('traffic-density').setData(collection ?? empty());
+    // Scale intensity with the sample count so a long recording does not saturate the map.
+    const k = Math.min(1, 10 / Math.sqrt(Math.max(1, collection?.features.length ?? 1)));
+    this.map.setPaintProperty('traffic-density', 'heatmap-intensity', ['interpolate', ['linear'], ['zoom'], 5, k * .6, 9, k * 2]);
+    this.map.setLayoutProperty('traffic-density', 'visibility', collection ? 'visible' : 'none');
   }
 
   /** Altitude-coloured trails (and the selected ribbon in 3D view) instead of plain trails. */

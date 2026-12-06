@@ -6,6 +6,7 @@ import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
 import { features } from './features.js';
 import { ALTITUDE_BANDS, BAND_LABELS, BAND_SHORT } from './bands.js';
+import { createDensityCache } from './density.js';
 import { profileSeries, renderProfile } from './profile.js';
 import { typeShape } from './aircraft-types.js';
 
@@ -19,6 +20,7 @@ const STATIC_SITE = import.meta.env.MODE === 'static';
 // Public live mode: the static site reads a hosted server's API (set at build time; empty = replay only).
 const LIVE_API = /^https:\/\/[^/]+$/.test(import.meta.env.VITE_LIVE_API ?? '') ? import.meta.env.VITE_LIVE_API : '';
 const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', following: false, mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
+const density = createDensityCache(4); // causal heatmap points, cached per dataset
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
@@ -458,6 +460,7 @@ function render() {
   const present = new Set((frame?.aircraft ?? []).map((plane) => plane.icao24));
   const ghosts = active.filter((alert) => alert.alert_type === 'signal_loss' && !present.has(alert.icao24) && finite(alert.evidence?.last_latitude_deg))
     .map((alert) => ({ icao24: alert.icao24, latitude: alert.evidence.last_latitude_deg, longitude: alert.evidence.last_longitude_deg }));
+  renderDensity();
   map.update(aircraft, trails, state.selected, state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 }, state.data?.airports ?? [], flagged, ghosts);
   $('visible-count').textContent = frame ? `${aircraft.length} aircraft` : 'Positions unavailable';
   $('map-empty').hidden = aircraft.length > 0 || !state.data;
@@ -796,6 +799,21 @@ $('weather-temperature').addEventListener('change', (event) => { weather.setEnab
 document.querySelectorAll('#layers-card [data-feature]').forEach((input) => {
   input.addEventListener('change', () => features.set(input.dataset.feature, input.checked));
 });
+function renderDensity() {
+  const frame = currentFrame();
+  if (!features.get('density') || !frame) { map.showDensity(null); return; }
+  const collection = density(state.data, state.index);
+  map.showDensity(collection);
+  $('density-detail').replaceChildren(Object.assign(document.createElement('p'), {
+    textContent: `Traffic density up to ${utc(frame.time, false)} UTC: ${collection.features.length.toLocaleString('en-GB')} positions, one poll per minute from the start of the recording.`,
+  }));
+}
+features.onChange((name, on) => {
+  if (name !== 'density') return;
+  $('density-detail').hidden = !on;
+  renderDensity();
+});
+
 function renderBandLegend() {
   const detail = $('altcolour-detail');
   detail.replaceChildren(...[...ALTITUDE_BANDS, 'unknown'].map((band) => {

@@ -180,3 +180,19 @@ test('altitude colours band the trail and leave unknown altitude dashed', async 
   await expect(map).toHaveAttribute('data-trail-bands', '');
   await expect(map).toHaveAttribute('data-ribbon', '0');
 });
+
+test('density uses only frames up to now', async ({ page }) => {
+  await openRecorded(page);
+  const map = page.locator('#airspace-map');
+  await page.locator('#timeline').fill('10');
+  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await expect(page.locator('#density-detail')).toContainText('Traffic density up to 10:09 UTC');
+  await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(0);
+  const early = Number(await map.getAttribute('data-density'));
+  await page.locator('#timeline').fill('200');
+  await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(early);
+  await page.locator('#timeline').fill('10');
+  await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBe(early);
+  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await expect(map).toHaveAttribute('data-density', '0');
+});

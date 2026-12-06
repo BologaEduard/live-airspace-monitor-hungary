@@ -95,6 +95,9 @@ the map can also be rotated freely); it stops when you move the map or the aircr
 **Altitude colours** (Layers card, off by default) bands each trail segment by its mean
 barometric altitude on one blue ramp (missing altitude dashed grey) and, in 3D view, raises
 the selected trail as a ribbon at altitude ×8.
+**Traffic density** (Layers card, off by default) is a heatmap of positions from one poll per
+minute between the start of the recording and the current frame, never later; in live mode it
+grows with each poll.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

@@ -83,3 +83,16 @@ test('a hosted demo that used its daily budget says so and when it resumes', asy
   await expect(page.locator('#source-badge')).toHaveText('Live paused');
   await expect(page.locator('#notice')).toContainText('resumes at 00:00 UTC');
 });
+
+test('traffic density grows when a new poll arrives', async ({ page }) => {
+  const feed = { seq: 3, frames: [0, 1, 2].map(frame), status: status(3) };
+  await open(page, feed);
+  await expect(page.locator('#timeline')).toHaveAttribute('max', '2');
+  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  const map = page.locator('#airspace-map');
+  await expect(map).toHaveAttribute('data-density', '1'); // every 4th poll: only the first so far
+  feed.seq = 5; feed.frames.push(frame(3), frame(4)); feed.status = status(5);
+  await page.clock.runFor(5000);
+  await expect(page.locator('#timeline')).toHaveValue('4');
+  await expect(map).toHaveAttribute('data-density', '2');
+});
