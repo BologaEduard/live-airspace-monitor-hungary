@@ -41,3 +41,6 @@ playwright-report/
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/
+
+# Detailed local working log; the concise docs/AI_LOG.md is submitted
+docs/DEVELOPMENT_LOG.md

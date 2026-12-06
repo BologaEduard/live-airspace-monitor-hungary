@@ -1,0 +1,49 @@
+# AI development & testing log
+
+Short record of how AI assistants were used. Facts only; counts are from the actual runs.
+
+## Tools
+
+| Tool | Used for |
+| --- | --- |
+| Codex coding assistant | Scaffold, collector, audit, features, rules, preview API, web UI (2026-11-20 to 11-26) |
+| Impeccable + Frontend Design skills | Visual direction ("Night atlas"), design review of the web UI |
+| Claude Code (Opus) | Repository review, roadmap, Isolation Forest, benchmark and evaluation (from 2026-12-06) |
+
+## How the work was done
+
+1. The author writes the requirement (SPEC.md) and repository rules (AGENTS.md):
+   UTC/SI units, missing data stays missing, causal processing, no test-data tuning.
+2. Each unit: the AI proposes a design, writes tests and code, runs the checks, then commits.
+3. LLM-generated **adversarial pytest cases** target the edge cases a naive version gets wrong.
+4. **Mutation probes**: a deliberately broken copy (in memory) must make the tests fail.
+
+## Steps
+
+| Date | Step | Verification |
+| --- | --- | --- |
+| 11-20 | OpenSky OAuth client, bounded collector, SQLite storage | 59 tests; one live poll (70 vectors) |
+| 11-26 | 3-hour recording (520 successful polls, 600 aircraft) | collector log, audit report |
+| 11-26 | Telemetry audit with exclusion reasons | 96 tests; probe: `None`→0 coercion caught |
+| 11-26 | Causal trajectory segments | 109 tests; probe: ignored gaps caught |
+| 11-26 | Sliding-window kinematic features | 142 tests; probe: naive heading subtraction caught |
+| 11-26 | Deterministic rules, continuity guards, alert lifecycle | 213 tests; probes: outage reset, border exit |
+| 11-26 | Read-only preview API + Night atlas web UI | 229 tests, 9 Playwright browser tests |
+| 12-06 | Isolation Forest scorer, aircraft-level split | 244 tests; probe: test-split leakage caught |
+
+## Adversarial edge cases (examples)
+
+- Heading 359° → 2° is a +3° turn, not −357°.
+- `None` vertical rate / altitude must never become 0 or "normal".
+- Provider outage or mass disappearance ≠ individual signal loss.
+- Border exit and landing near LHBP/LHDC/LHSM ≠ mid-air signal loss.
+- Normal 3° approach descent must not trigger the descent rule.
+- Test-split aircraft must not influence the Isolation Forest or its threshold.
+
+## Manual / review corrections
+
+- MapLibre 6 needed named exports and an explicitly bundled worker (found by browser tests).
+- Review fixes: future API time rejected, regressing clocks detected, descent confirmation
+  reset on ground contact, oversized integers guarded.
+- No manual code corrections by the author so far; decisions (English UI, Night atlas,
+  order of work) were made by the author.

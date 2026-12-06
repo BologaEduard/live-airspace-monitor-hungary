@@ -18,7 +18,7 @@
   Commit only deliberately selected, documented demo data and reproducible reports.
 - Run checks appropriate to each change. Use synthetic fixtures for automated tests;
   do not spend live API credits in tests.
-- Record meaningful AI-assisted decisions, checks, and manual corrections in
-  `docs/DEVELOPMENT_LOG.md`.
+- Record meaningful AI-assisted decisions, checks, and manual corrections briefly in
+  `docs/AI_LOG.md` (submitted). The detailed `docs/DEVELOPMENT_LOG.md` is local only.
 - The intended future domain is a subdomain of `bologaeduard.app`; the hostname is
   undecided. Do not change DNS or publish a deployment as part of local scaffolding.
