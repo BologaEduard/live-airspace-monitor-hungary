@@ -20,7 +20,7 @@ homework on Moodle. It is recorded from scripts in this repository (see
 | Pipeline and preprocessing audit | [Collect](#collect-airspace-data), [Audit](#audit-recordings-offline), [Segments](#build-trajectory-segments-offline), [Features](#compute-kinematic-features-offline) |
 | Hybrid anomaly detector | [Rules](#screen-recorded-airspace-with-deterministic-rules), [Isolation Forest](#train-the-isolation-forest-offline), [Hybrid alerts](#hybrid-alerts-and-replay-bundles-offline) |
 | Evaluation results (oral defense) | [Synthetic benchmark and evaluation](#synthetic-benchmark-and-evaluation-offline) |
-| AI development and testing log | [AI development and testing log](#ai-development-and-testing-log) |
+| Experiences, AI tools, prompts, manual fixes | [AI development and testing log](#ai-development-and-testing-log), [Lessons learned](#lessons-learned) |
 | Demo video (optional) | 3:00 video on Moodle |
 
 Not built: the optional LLM briefing helper (SPEC 5.4) and airspace outlines (openAIP).
@@ -652,6 +652,24 @@ Full log with every step and its checks: [docs/AI_LOG.md](docs/AI_LOG.md).
   (header overflow, scroll jump, dock overlap); each fix is covered by a test.
 - **Checks today.** 298 pytest tests and 66 browser tests (Playwright, with axe-core WCAG
   2.1 AA checks), all offline with synthetic data; no test spends API credits.
+
+### Lessons learned
+
+- **Rules first, then agents.** A written specification and repository rules (units, missing
+  data stays missing, causal processing, no test-data tuning) kept two different assistants
+  consistent across many sessions; later prompts could stay short.
+- **A test only counts if it failed first.** Mutation probes caught real mistakes that
+  passing tests would have hidden: `None` coerced to 0, naive heading subtraction, test
+  aircraft leaking into the Isolation Forest threshold.
+- **Evaluate before trusting the model.** Alone, the Isolation Forest scored macro-F1 0.49
+  and flagged ordinary terminal-area turns; the benchmark showed where it helps (slow
+  holdings the rules miss) and led to the hybrid with domain abstention.
+- **Look at the output.** Screenshots and browser tests found layout and interaction bugs
+  that unit tests could not (overlapping controls, scroll jumps, hidden labels).
+- **Check data terms early.** OpenSky allows public websites only for data feeders, so the
+  public site is replay only and live mode stays local.
+- **What still needed a person.** Requirements, design decisions, the evaluation protocol and
+  every live or credential operation stayed with me; the assistants proposed, I decided.
 
 ## Live mode (local)
 
