@@ -181,6 +181,14 @@ the observation box clear of the card; on phones the card shrinks to two switche
 scale. Source credit appears in the card only while a layer is on. Older notes below describe the
 original Night atlas build.
 
+## Live mode (2026-12-06)
+
+Live reuses the replay workspace: the source badge reads **Live** with a pulsing green dot,
+**Source unavailable** / **Live feed delayed** (amber, notice explains it is a provider
+problem) or **Live stopped** (grey, with the reason). The caption shows the last poll time,
+the countdown to the next poll and remaining credits. The follow button reads
+**Following live** / **Back to live**; new polls glide in only while following.
+
 ## Elevation & Depth
 
 White surfaces against cool paper and the dark chart provide structural depth. Thin borders separate panels. Shadows are limited to the chart control group (`0 3px 10px #05121c2b`), the data disclosure (`0 8px 32px #122d4121`), and aircraft icon drop shadows (`0 2px 2px #071724a0`).

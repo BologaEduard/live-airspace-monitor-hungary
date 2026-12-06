@@ -94,6 +94,13 @@ def main() -> None:
     serve.add_argument(
         "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
     )
+    serve.add_argument(
+        "--live", action="store_true", help="Also poll OpenSky live (spends API credits)."
+    )
+    serve.add_argument("--credentials", type=Path, help="Local OAuth credentials JSON file.")
+    serve.add_argument("--live-minutes", type=positive_float, default=120)
+    serve.add_argument("--interval-seconds", type=positive_float, default=15)
+    serve.add_argument("--model-dir", type=Path, default=Path("artifacts/models"))
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
@@ -126,11 +133,52 @@ def main() -> None:
         demos = args.demo if args.demo is not None else sorted(
             (root / "data" / "demo").glob("*.json.gz")
         )
+        feed = collector = None
+        if args.live:
+            from airspace_monitor.config import BoundingBox
+            from airspace_monitor.live import (
+                LiveCollector,
+                LiveFeed,
+                live_engine,
+                live_recording_path,
+            )
+
+            try:
+                credentials = load_credentials(args.credentials)
+            except ValueError as error:
+                parser.exit(1, f"Cannot start live mode: {error}\n")
+            engine, model = live_engine(args.model_dir)
+            database = live_recording_path(root / "data" / "raw")
+            bbox = BoundingBox()
+            feed = LiveFeed(
+                engine,
+                bbox=bbox,
+                recording_name=database.name,
+                model=model,
+                interval_seconds=args.interval_seconds,
+            )
+            collector = LiveCollector(
+                OpenSkyClient(credentials, bbox=bbox),
+                database,
+                feed,
+                duration_seconds=args.live_minutes * 60,
+            )
+            print(
+                f"Live mode: polling every {args.interval_seconds:g} s for up to "
+                f"{args.live_minutes:g} min into {database.name}"
+                + ("" if model else " (rules only: no trained model found)")
+            )
         try:
-            app = create_app(recording, web_dir, demos)
+            app = create_app(recording, web_dir, demos, feed)
         except (OSError, ValueError):
             parser.exit(1, "Cannot load the replay bundle.\n")
-        uvicorn.run(app, host="127.0.0.1", port=args.port)
+        if collector is not None:
+            collector.start()
+        try:
+            uvicorn.run(app, host="127.0.0.1", port=args.port)
+        finally:
+            if collector is not None:
+                collector.stop()
         return
     if args.command == "train":
         try:

@@ -118,6 +118,9 @@ code { font-family: inherit; font-weight: 650; }
 .source-badge[data-state='replay'] > span, .source-badge[data-state='saved_recording'] > span { background: var(--accent); }
 .source-badge[data-state='source_interrupted'] > span, .source-badge[data-state='source_clock_unknown'] > span { background: var(--warn); }
 .source-badge[data-state='synthetic'] > span { background: var(--coral); }
+.source-badge[data-state='live'] > span { background: #2f9e6e; box-shadow: 0 0 0 0 #2f9e6e80; animation: live-dot 2s ease-out infinite; }
+.source-badge[data-state='stopped'] > span { background: var(--faint); }
+@keyframes live-dot { 0% { box-shadow: 0 0 0 0 #2f9e6e80; } 70%, 100% { box-shadow: 0 0 0 6px #2f9e6e00; } }
 .source-caption { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .header-end { display: flex; align-items: center; gap: 16px; }
 .local-tag { font-size: 13px; color: var(--muted); }

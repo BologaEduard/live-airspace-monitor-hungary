@@ -1,0 +1,78 @@
+import { test, expect } from '@playwright/test';
+
+// Live mode against a mocked /api/live; no OpenSky request and no credentials are involved.
+test.skip(Boolean(process.env.STATIC_SITE), 'Live mode needs the local server.');
+
+const start = 1796565600; // 2026-12-06 12:00 UTC
+const columns = ['icao24', 'callsign', 'registration_country', 'longitude', 'latitude', 'baro_altitude', 'velocity',
+  'true_track', 'vertical_rate', 'geo_altitude', 'squawk', 'time_position', 'last_contact'];
+const frame = (i) => {
+  const t = start + 15 * i;
+  return { time: t, completed_at: t + 1, attempt_id: i + 1, raw_count: 1, ground_count: 0,
+    aircraft: [['abc123', 'TEST ONE', 'Hungary', 19 + i * 0.01, 47.2, 9000, 200, 90, 0, 9050, '1000', t, t]] };
+};
+const status = (polls, extra = {}) => ({
+  state: 'running', stop_reason: null, polls, failed_polls: 0, interval_seconds: 15,
+  last_poll: { outcome: 'success', http_status: 200, completed_at: start + 15 * (polls - 1) + 1, api_time: start + 15 * (polls - 1), vector_count: 1, remaining_credits: 3900 },
+  last_success_completed_at: start + 15 * (polls - 1) + 1, next_poll_at: start + 15 * polls + 1, ...extra,
+});
+
+async function open(page, feed) {
+  await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok', live: true } }));
+  await page.route('**/api/replays', (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/live**', (route) => {
+    const after = Number(new URL(route.request().url()).searchParams.get('after'));
+    const { seq, frames, status: current } = feed;
+    const reset = after === 0 || after > seq;
+    route.fulfill({ json: {
+      schema_version: 1, kind: 'live', seq, reset, server_time: current.last_poll?.completed_at ?? start,
+      status: current, source: { recording_name: 'live-test.sqlite3' },
+      bbox: { lamin: 45.7, lomin: 16.1, lamax: 48.6, lomax: 22.9 }, airports: [], model: null, columns,
+      frames: frames.filter((_, i) => reset || i + 1 > after), alerts: [], source_events: [],
+    } });
+  });
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?\/)/, (route) => route.abort());
+  await page.clock.install({ time: (start + 15 * feed.seq) * 1000 });
+  await page.goto('/');
+}
+
+test('live mode opens first, appends polls and returns to the newest frame', async ({ page }) => {
+  const feed = { seq: 3, frames: [0, 1, 2].map(frame), status: status(3) };
+  await open(page, feed);
+  await expect(page.locator('#source-badge')).toHaveText('Live');
+  await expect(page.locator('#source-badge')).toHaveAttribute('data-state', 'live');
+  await expect(page.locator('#source-caption')).toContainText('3,900 credits left');
+  await expect(page.locator('#timeline')).toHaveAttribute('max', '2');
+  await expect(page.locator('#follow-latest')).toHaveText('Following live');
+
+  feed.seq = 4; feed.frames.push(frame(3)); feed.status = status(4);
+  await page.clock.runFor(5000);
+  await expect(page.locator('#timeline')).toHaveAttribute('max', '3');
+  await expect(page.locator('#timeline')).toHaveValue('3');
+
+  await page.locator('#timeline').fill('1');
+  await expect(page.locator('#follow-latest')).toHaveText('Back to live');
+  feed.seq = 5; feed.frames.push(frame(4)); feed.status = status(5);
+  await page.clock.runFor(5000);
+  await expect(page.locator('#timeline')).toHaveAttribute('max', '4');
+  await expect(page.locator('#timeline')).toHaveValue('1'); // a reader looking back is not pulled forward
+  await page.locator('#follow-latest').click();
+  await expect(page.locator('#timeline')).toHaveValue('4');
+  await expect(page.locator('#follow-latest')).toHaveText('Following live');
+});
+
+test('a failed poll is shown as a provider problem and a stopped session says why', async ({ page }) => {
+  const failed = status(2, { failed_polls: 1, last_poll: { outcome: 'http_error', http_status: 503, completed_at: start + 16, api_time: null, vector_count: null, remaining_credits: null } });
+  failed.last_success_completed_at = start + 1;
+  const feed = { seq: 2, frames: [frame(0)], status: failed };
+  await open(page, feed);
+  await expect(page.locator('#source-badge')).toHaveText('Source unavailable');
+  await expect(page.locator('#notice')).toContainText('HTTP 503');
+  await expect(page.locator('#notice')).toContainText('provider problem, not aircraft disappearing');
+
+  feed.seq = 3; feed.status = { ...status(1), polls: 3, state: 'stopped', stop_reason: 'duration_reached', next_poll_at: null };
+  await page.clock.runFor(5000);
+  await expect(page.locator('#source-badge')).toHaveText('Live stopped');
+  await expect(page.locator('#source-badge')).toHaveAttribute('data-state', 'stopped');
+  await expect(page.locator('#notice')).toContainText('Live polling stopped');
+});

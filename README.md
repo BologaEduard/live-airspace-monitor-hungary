@@ -18,10 +18,10 @@ recordings, causal telemetry auditing, incremental trajectory segmentation,
 sliding-window kinematic features, rule-based recording analysis, evidence-backed
 alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer,
 a synthetic anomaly benchmark with statistical evaluation, a hybrid (rules + IF)
-alert engine, bundled 3-hour replay data, a local map/replay interface, and offline tests.
-The existing access-check script is also available.
-The public static demo is live (see below); live mode in the web UI is planned and stays
-local. The website covers replay and evaluation, not every feature in the specification.
+alert engine, bundled 3-hour replay data, a local map/replay interface, local live mode
+(`serve --live`), and offline tests. The existing access-check script is also available.
+The public static demo is live (see below) and is replay only; live mode runs on a local
+server with your own credentials. The website does not cover every feature in the specification.
 See [SPEC.md](SPEC.md) for the specification.
 
 ## Folder structure
@@ -66,7 +66,8 @@ labelled synthetic scenario) from `data/demo/`, or, without bundles, the newest 
 SQLite recording. It includes an offline regional map, aircraft search and selection,
 telemetry, playback at 1×/5×/20×/60×, a **Top active alerts** panel (max. five, one per
 aircraft, severity-ranked) with evidence, coral rings on alerted aircraft and a dashed
-marker at the last known position of a lost contact. It makes no OpenSky requests.
+marker at the last known position of a lost contact. Without `--live` it makes no
+OpenSky requests (see [Live mode](#live-mode-local)).
 Three views: **Map** (map, one control dock, sidebar with active alerts and the selected
 aircraft), **Alerts** (radar scope of the current frame with alerted aircraft over all
 traffic, a timeline in which later times are hatched as not yet known, filters, and
@@ -592,6 +593,31 @@ airport context, and recorded-poll replay causality.
 See [AGENTS.md](AGENTS.md) for development conventions and
 [the AI development log](docs/AI_LOG.md) for AI-assisted work.
 
+## Live mode (local)
+
+`serve --live` polls OpenSky in the background and the page opens on **Live, OpenSky**
+(the bundles stay in the dataset picker). It spends API credits (about 1 per poll for the
+Hungary box), so the session is bounded:
+
+```powershell
+.\.venv\Scripts\python.exe -m airspace_monitor serve --live --credentials credentials.json --live-minutes 60
+```
+
+Options: `--interval-seconds` (15), `--live-minutes` (120), `--model-dir`
+(`artifacts/models`). Without a trained model the hybrid engine falls back to rules only,
+and the server says so. Behaviour:
+
+- Each poll is stored raw first in `data/raw/live-YYYYMMDDTHHMMSSZ.sqlite3` (same format as
+  `collect`), then passed to the same causal engine and frame builder as the replay bundles.
+  A test checks that live and bundle frames, alerts and source events are identical.
+- The page asks `GET /api/live?after=<seq>` every 5 s and receives only newer frames and
+  alerts (the server keeps the last 480 frames, about 2 h). It follows the newest frame;
+  scrubbing back pauses following, **Back to live** returns.
+- Failed polls are shown as a source problem (badge, HTTP status, "contact-loss alerts are
+  paused"), never as aircraft disappearing; a delayed feed is marked stale after three
+  missed intervals. When the session ends the page says why (time limit, credits, errors).
+- Credentials stay in the server process; the browser never sees them.
+
 ## Implementation order
 
 1. Extract a reusable OpenSky client; implement collection and raw storage.
@@ -605,7 +631,7 @@ See [AGENTS.md](AGENTS.md) for development conventions and
 
 The public demo is a **static build**: the frontend plus the committed replay bundles in
 [data/demo/](data/demo/). It has no server, recording, model or credential; the browser
-decompresses the bundles itself. Live mode stays local.
+decompresses the bundles itself. [Live mode](#live-mode-local) stays local.
 
 ```powershell
 npm.cmd --prefix web run build:static

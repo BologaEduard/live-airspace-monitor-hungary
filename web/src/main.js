@@ -12,7 +12,7 @@ const utc = (value, seconds = true) => finite(value) ? new Intl.DateTimeFormat('
 const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value * 1000));
 // The public static build has no server: it reads the bundled replays as plain files.
 const STATIC_SITE = import.meta.env.MODE === 'static';
-const state = { replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
+const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
@@ -325,10 +325,14 @@ function render() {
   $('selected-time').title = frame ? new Date(frame.time * 1000).toISOString() : '';
   $('timeline-start').textContent = frames.length ? utc(frames[0].time, false) : '--:--';
   $('timeline-end').textContent = frames.length ? utc(frames.at(-1).time, false) : '--:--';
-  $('timeline-window').textContent = frames.length > 1 ? `${Math.round((frames.at(-1).time - frames[0].time) / 60)} min ${state.dataset ? 'recorded' : 'loaded'}` : 'Recent frames';
-  $('follow-latest').hidden = state.dataset;
-  $('follow-latest').classList.toggle('is-active', state.mode === 'latest');
-  $('follow-latest').setAttribute('aria-pressed', String(state.mode === 'latest'));
+  const isLive = state.data?.kind === 'live';
+  $('timeline-window').textContent = frames.length > 1 ? `${Math.round((frames.at(-1).time - frames[0].time) / 60)} min ${isLive ? 'live' : state.dataset ? 'recorded' : 'loaded'}` : isLive ? 'Waiting for polls' : 'Recent frames';
+  // In live mode the button returns to the newest frame; for a plain recording it reloads it.
+  const following = isLive ? state.mode === 'live' : state.mode === 'latest';
+  $('follow-latest').hidden = state.dataset && !isLive;
+  $('follow-latest').textContent = isLive ? (following ? 'Following live' : 'Back to live') : 'Latest frame';
+  $('follow-latest').classList.toggle('is-active', following);
+  $('follow-latest').setAttribute('aria-pressed', String(following));
   renderSource(); renderAircraft(aircraft); renderEvidence(); renderAlertLog();
   if (frame) {
     weather.sync(frame.time);
@@ -337,7 +341,43 @@ function render() {
   }
 }
 
+const STOP_REASONS = {
+  credits_exhausted: 'API credits are used up', duration_reached: 'the session time limit was reached',
+  next_poll_after_deadline: 'the session time limit was reached', failure_limit: 'too many polls failed in a row',
+  non_retryable_error: 'OpenSky rejected the request (check the credentials)', max_polls_reached: 'the poll limit was reached',
+  stopped: 'the server stopped', collector_error: 'the collector failed',
+};
+function liveHealth() {
+  const status = state.live.status;
+  if (!status) return { state: 'loading', label: 'Connecting to live feed' };
+  if (state.live.failed) return { state: 'source_interrupted', label: 'Local server unreachable', notice: 'The local server does not answer. The last received frames stay on screen; live updates resume when it is back.' };
+  const now = Date.now() / 1000 + state.live.offset;
+  const last = status.last_poll;
+  if (status.state === 'stopped') return { state: 'stopped', label: 'Live stopped', notice: `Live polling stopped because ${STOP_REASONS[status.stop_reason] ?? 'of an unknown reason'}. The frames received so far can still be replayed.` };
+  if (last && last.outcome !== 'success') return { state: 'source_interrupted', label: 'Source unavailable', notice: `The last OpenSky poll failed (${last.http_status ? `HTTP ${last.http_status}` : last.outcome.replaceAll('_', ' ')}). This is a provider problem, not aircraft disappearing: contact-loss alerts are paused until polls succeed.` };
+  if (status.last_success_completed_at && now - status.last_success_completed_at > 3 * status.interval_seconds) return { state: 'source_interrupted', label: 'Live feed delayed', notice: `No successful poll since ${utc(status.last_success_completed_at)} UTC. Positions on screen are stale.` };
+  return { state: 'live', label: 'Live' };
+}
+function liveCaption() {
+  const status = state.live.status;
+  if (!status?.last_poll) return 'Waiting for the first OpenSky poll';
+  const now = Date.now() / 1000 + state.live.offset;
+  const next = status.next_poll_at ? Math.max(0, Math.round(status.next_poll_at - now)) : null;
+  const parts = [`OpenSky, last poll ${utc(status.last_poll.completed_at)} UTC`];
+  if (status.state !== 'stopped' && next !== null) parts.push(`next in ${next} s`);
+  if (finite(status.last_poll.remaining_credits)) parts.push(`${number(status.last_poll.remaining_credits)} credits left`);
+  return parts.join(', ');
+}
 function renderSource() {
+  if (state.data?.kind === 'live') {
+    const health = liveHealth();
+    $('source-badge').replaceChildren(document.createElement('span'), document.createTextNode(health.label));
+    $('source-badge').dataset.state = health.state;
+    $('source-caption').textContent = liveCaption();
+    $('notice').hidden = !health.notice;
+    if (health.notice) $('notice').textContent = health.notice;
+    return;
+  }
   const source = state.data?.source;
   const badge = $('source-badge');
   const labels = { fresh_recording: 'Recording updates', saved_recording: 'Saved recording', source_interrupted: 'Source interrupted', source_clock_unknown: 'Source time uncertain', no_recording: 'No recording loaded', no_usable_frames: 'No usable frames' };
@@ -381,19 +421,90 @@ async function loadBundle(id) {
   $('notice').hidden = true;
   render();
 }
+// ---- live mode (local server started with --live) --------------------------------------------
+const LIVE_POLL_MS = 5000;
+const LIVE_MAX_FRAMES = 480;
+function expandFrames(frames, columns) { return expandBundle({ columns, frames, alerts: [], source: {} }).frames; }
+function applyLive(body) {
+  state.live.status = body.status; state.live.failed = false;
+  state.live.offset = body.server_time - Date.now() / 1000;
+  state.live.seq = body.seq;
+  const frames = expandFrames(body.frames, body.columns);
+  if (body.reset || state.data?.kind !== 'live') {
+    state.data = { ...body, kind: 'live', frames, rawAlerts: body.alerts, alerts: buildAlerts(body.alerts), source: { ...body.source, status: 'live' } };
+    state.index = Math.max(0, frames.length - 1);
+    render();
+    return;
+  }
+  state.data.status = body.status;
+  if (!frames.length && !body.alerts.length) { renderSource(); return; } // nothing new: only the clock moved
+  const atEnd = state.index >= state.data.frames.length - 1;
+  state.data.frames.push(...frames);
+  const extra = state.data.frames.length - LIVE_MAX_FRAMES;
+  if (extra > 0) { state.data.frames.splice(0, extra); state.index = Math.max(0, state.index - extra); }
+  state.data.rawAlerts.push(...body.alerts);
+  state.data.alerts = buildAlerts(state.data.rawAlerts);
+  state.data.status = body.status;
+  if (frames.length && state.mode === 'live' && !state.playing && atEnd) {
+    // Glide to the new poll like playback does; the values shown are the polled ones.
+    if (!reduceMotion()) map.glideNext(1400);
+    state.index = state.data.frames.length - 1;
+  }
+  render();
+}
+async function pollLive(initial = false) {
+  if (!initial && state.data?.kind !== 'live') return;
+  try {
+    const response = await fetch(`/api/live?after=${initial ? 0 : state.live.seq}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Live feed unavailable');
+    const body = await response.json();
+    if (!initial && state.data?.kind !== 'live') return; // switched to a replay meanwhile
+    applyLive(body);
+  } catch {
+    state.live.failed = true;
+    if (state.data?.kind === 'live') renderSource();
+    else throw new Error('Live feed unavailable');
+  }
+}
+async function loadLive() {
+  pause();
+  state.dataset = true; state.mode = 'live'; state.selected = null; state.userSelected = false;
+  state.data = null;
+  await pollLive(true);
+}
+window.setInterval(() => pollLive(), LIVE_POLL_MS);
+window.setInterval(() => { if (state.data?.kind === 'live') renderSource(); }, 1000);
+async function liveAvailable() {
+  if (STATIC_SITE) return false;
+  try {
+    const response = await fetch('/api/health', { cache: 'no-store' });
+    return response.ok && (await response.json()).live === true;
+  } catch { return false; }
+}
+
 async function loadReplays() {
+  state.live.available = await liveAvailable();
   try {
     const response = await fetch(STATIC_SITE ? '/replays/index.json' : '/api/replays', { cache: 'no-cache' });
     const replays = response.ok ? await response.json() : [];
-    if (!Array.isArray(replays) || !replays.length) {
+    const list = Array.isArray(replays) ? replays : [];
+    if (!list.length && !state.live.available) {
       if (STATIC_SITE) throw new Error('No replay bundles');
       return false;
     }
-    state.replays = replays;
+    state.replays = list;
     const picker = $('dataset-select');
-    picker.replaceChildren(...replays.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'}, ${dateUtc(item.first_api_time)}`, String(item.id))));
-    $('dataset-picker').hidden = replays.length < 2;
-    await loadBundle(replays[0].id);
+    const options = list.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'}, ${dateUtc(item.first_api_time)}`, String(item.id)));
+    if (state.live.available) options.unshift(new Option('Live, OpenSky', 'live'));
+    picker.replaceChildren(...options);
+    $('dataset-picker').hidden = options.length < 2;
+    // Live opens first when the server polls; the bundles stay one choice away.
+    if (state.live.available) {
+      try { await loadLive(); } catch {
+        if (!list.length) throw new Error('No data');
+        picker.value = String(list[0].id); await loadBundle(list[0].id);
+      }
+    } else await loadBundle(list[0].id);
     return true;
   } catch {
     $('notice').hidden = false;
@@ -424,7 +535,7 @@ function pause() { state.playing = false; window.clearTimeout(state.timer); stat
 function scheduleNext() {
   if (!state.playing) return;
   const frames = state.data?.frames ?? [];
-  if (state.index >= frames.length - 1) { pause(); render(); return; }
+  if (state.index >= frames.length - 1) { pause(); if (state.data?.kind === 'live') state.mode = 'live'; render(); return; }
   const delay = Math.max(50, ((frames[state.index + 1].time - frames[state.index].time) * 1000) / Number($('playback-speed').value));
   // Aircraft move between recorded positions instead of jumping; values shown stay recorded.
   state.timer = window.setTimeout(() => { map.glideNext(Math.min(delay * .92, 1400)); state.index += 1; render(); scheduleNext(); }, delay);
@@ -517,8 +628,16 @@ function syncWeatherCard() {
 }
 $('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCard(); });
 $('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCard(); });
-$('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
-$('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });
+$('dataset-select').addEventListener('change', (event) => {
+  const load = event.target.value === 'live' ? loadLive() : loadBundle(event.target.value);
+  load.catch(() => { $('notice').hidden = false; $('notice').textContent = event.target.value === 'live' ? 'The live feed could not be reached.' : 'This replay could not be loaded.'; });
+});
+$('timeline').addEventListener('input', (event) => {
+  pause(); state.index = Number(event.target.value);
+  // Moving back in a live session pauses following; reaching the newest frame resumes it.
+  state.mode = state.data?.kind === 'live' && state.index >= state.data.frames.length - 1 ? 'live' : 'replay';
+  render();
+});
 $('play-toggle').addEventListener('click', () => {
   if (state.playing) { pause(); render(); return; }
   state.mode = 'replay'; state.playing = true;
@@ -526,7 +645,11 @@ $('play-toggle').addEventListener('click', () => {
   render(); scheduleNext();
 });
 $('playback-speed').addEventListener('change', () => { if (state.playing) { window.clearTimeout(state.timer); scheduleNext(); } });
-$('follow-latest').addEventListener('click', () => { pause(); state.mode = 'latest'; refresh(); });
+$('follow-latest').addEventListener('click', () => {
+  pause();
+  if (state.data?.kind === 'live') { state.mode = 'live'; state.index = Math.max(0, state.data.frames.length - 1); render(); return; }
+  state.mode = 'latest'; refresh();
+});
 VIEWS.forEach((view) => $(`tab-${view}`).addEventListener('click', () => setView(view)));
 document.querySelector('.views').addEventListener('keydown', (event) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;

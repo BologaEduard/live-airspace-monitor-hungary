@@ -39,6 +39,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | 12-06 | Weather UX on user feedback (hidden, hard to read): persistent weather card with explaining legends and point values; banded temperature with isotherms; smoothed clouds | Weather spec extended (scale range, bilinear value below aircraft = 3.6 °C, pointer readout); 14 Playwright + static spec; screenshots desktop light/dark and 390 px |
 | 12-06 | Alerts and Method views redesigned (radar scope, causal lane timeline, flight strips with threshold gauges; processing route, rule cards, evaluation charts) | Colour sets checked with a palette validator (light/dark, CVD); 15 Playwright tests (1 new, 1 extended); screenshots light/dark/390 px; tooltip offset bug from view transform found and fixed |
 | 12-06 | Public demo live at https://airspace.bologaeduard.app; README final pass with the live URL | DNS/CAA checked; HTTPS certificate issued after re-saving the Pages domain (author); static Playwright test passes against the deployed site |
+| 12-06 | Local live mode: `serve --live` polls OpenSky in a background thread, stores raw polls, feeds the same causal engine, `/api/live?after=` for incremental updates; web UI follows live, shows outages and stop reasons | 11 pytest with fake clients (parity with replay bundles, outage, stop, errors, API); 2 Playwright tests with mocked `/api/live`; no live credits spent in tests; CLI import-shadowing bug found by existing tests and fixed |
 
 ## Adversarial edge cases (examples)
 

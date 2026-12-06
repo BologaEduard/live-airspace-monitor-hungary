@@ -3,15 +3,19 @@
 import sqlite3
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 
 from airspace_monitor.bundles import ordered_bundles
+from airspace_monitor.live import LiveFeed
 from airspace_monitor.preview import read_preview
 
 
 def create_app(
-    recording: Path | None, web_dir: Path, demos: list[Path] | None = None
+    recording: Path | None,
+    web_dir: Path,
+    demos: list[Path] | None = None,
+    live: LiveFeed | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Hungarian Airspace — local preview", docs_url=None, redoc_url=None)
     # Bundles are validated once at startup and served as stored gzip bytes, by index only.
@@ -19,7 +23,15 @@ def create_app(
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"status": "ok", "mode": "local-preview"}
+        return {"status": "ok", "mode": "local-preview", "live": live is not None}
+
+    @app.get("/api/live")
+    def live_feed(response: Response, after: int = Query(0, ge=0)) -> dict:
+        # Frames and alert events newer than `after`; credentials never leave the server.
+        if live is None:
+            raise HTTPException(404, "Live mode is off. Start the server with --live.")
+        response.headers["Cache-Control"] = "no-store"
+        return live.snapshot(after)
 
     @app.get("/api/preview")
     def preview(response: Response) -> dict:
