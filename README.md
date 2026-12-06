@@ -6,36 +6,41 @@ BME MSc – AI in Practice (2026) Homework Assignment #1.
 Hungary (26 Nov 2026, 10:06–13:06 UTC) and a labelled synthetic scenario with the hybrid
 alerts, weather layers and evaluation. It is a static site: no OpenSky calls, no credentials.
 
-## Data Access Checkpoint
-- **Data Source:** OpenSky Network REST API (`/api/states/all`)
-- **Verification Script:** `check_opensky.py` (OAuth2 client credentials flow, Hungary bounding box)
-- **Sample Output:** `sample_hungary_states.json`
+**Demo video (3:00):** live tracking, archive replay and the alerts, submitted with the
+homework on Moodle. It is recorded from scripts in this repository (see
+[Local website preview](#local-website-preview)).
 
-## Current status
+## Deliverables
 
-Implemented: an OAuth2 OpenSky client, bounded data collection, append-only SQLite
-recordings, causal telemetry auditing, incremental trajectory segmentation,
-sliding-window kinematic features, rule-based recording analysis, evidence-backed
-alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer,
-a synthetic anomaly benchmark with statistical evaluation, a hybrid (rules + IF)
-alert engine, bundled 3-hour replay data, a local map/replay interface, local live mode
-(`serve --live`), and offline tests. The existing access-check script is also available.
-The public static demo is live (see below) and is replay only; live mode runs on a local
-server with your own credentials. The website does not cover every feature in the specification.
-See [SPEC.md](SPEC.md) for the specification.
+| Requirement ([SPEC.md](SPEC.md)) | Where |
+| --- | --- |
+| Public repository, no credentials in Git | this repository; `credentials.json` and `.env` are ignored |
+| Deployed application | <https://airspace.bologaeduard.app> (GitHub Pages, replay) and [local live mode](#live-mode-local) |
+| Setup and usage | [Local setup](#local-setup-powershell), [Local website preview](#local-website-preview), [Live mode](#live-mode-local) |
+| Pipeline and preprocessing audit | [Collect](#collect-airspace-data), [Audit](#audit-recordings-offline), [Segments](#build-trajectory-segments-offline), [Features](#compute-kinematic-features-offline) |
+| Hybrid anomaly detector | [Rules](#screen-recorded-airspace-with-deterministic-rules), [Isolation Forest](#train-the-isolation-forest-offline), [Hybrid alerts](#hybrid-alerts-and-replay-bundles-offline) |
+| Evaluation results (oral defense) | [Synthetic benchmark and evaluation](#synthetic-benchmark-and-evaluation-offline) |
+| AI development and testing log | [AI development and testing log](#ai-development-and-testing-log) |
+| Demo video (optional) | 3:00 video on Moodle |
+
+Not built: the optional LLM briefing helper (SPEC 5.4) and airspace outlines (openAIP).
+Public live mode is prepared but switched off ([why](#public-live-mode-prepared-not-active)).
+
+Data access checkpoint (2026-11-20): `check_opensky.py` (OAuth2 client credentials, Hungary
+bounding box) and its output `sample_hungary_states.json`.
 
 ## Folder structure
 
 ```text
 src/airspace_monitor/   Python application package and CLI
 tests/                 Automated tests and small synthetic fixtures
-web/                   Local map, recent replay controls, and evidence inspector
+web/                   Web interface (map, replay, live, alerts, method views) and browser tests
 data/raw/              Local original recordings (ignored by Git)
 data/processed/        Local cleaned trajectories and features (ignored by Git)
 data/demo/             Deliberately selected replay bundles (see data/demo/README.md)
 artifacts/models/      Generated models and metadata (ignored by Git)
 artifacts/evaluation/  Generated metrics and reports (ignored by Git)
-docs/                  Development log and future technical documentation
+docs/                  AI development log and plans
 check_opensky.py       Existing standalone live access check
 sample_hungary_states.json  Existing single-snapshot sample, not a replay dataset
 ```
@@ -61,7 +66,7 @@ An installed console entry point, `airspace-monitor`, is also available inside t
 
 ## Local website preview
 
-The English **Night atlas** interface replays the bundled 3-hour recording (and the
+The English interface replays the bundled 3-hour recording (and the
 labelled synthetic scenario) from `data/demo/`, or, without bundles, the newest local
 SQLite recording. It includes an offline regional map, aircraft search and selection,
 telemetry, playback at 1×/5×/20×/60×, a **Top active alerts** panel (max. five, one per
@@ -137,17 +142,17 @@ No recording produces an explicit empty state. The initial API returns at most
 15-second refreshes. Trails and candidate visibility never use frames later than
 the selected recording time. With bundles, `/api/replays` lists them (real recording
 first) and `/api/replay/<n>` serves one; a selector switches between them.
-`serve --demo <file> ...` pins bundles. Live inference in the UI is future work.
+`serve --demo <file> ...` pins bundles. For live data see [Live mode](#live-mode-local).
 
 The API keeps UTC timestamps and SI telemetry; the browser displays ground speed
 in km/h. Missing telemetry is **Unavailable**, stale positions are flagged, and source
 interruption is separate from an individual contact gap. A recent recording can keep
 updating, but the UI never claims that saved observations are verified live traffic.
 
-Historical candidate evidence is loaded from matching `data/processed/<stem>.detection.json`
-and `<stem>.alerts.jsonl` exports when available; run the existing `detect` command to
-produce them. These are heuristic screening candidates, not verified incidents or
-ML results. Their analysis timestamp can precede the most recent recording frame.
+Without bundles, alerts for a raw recording are loaded from matching
+`data/processed/<stem>.detection.json` and `<stem>.alerts.jsonl` exports (run `detect`
+first); these are rule-only. Bundles carry the hybrid (rules + Isolation Forest) alerts.
+All alerts are screening candidates, not verified incidents.
 
 Only `web/dist/` is served publicly to the local browser. Credentials, raw databases,
 and the repository root are not static mounts. Fonts and selected Natural Earth
@@ -327,7 +332,7 @@ counted and skipped without moving state backwards. Separate collection runs nev
 Processing is incremental and follows arrival/recording order; it does not sort the entire
 flight using future observations. This same builder can therefore be used in live mode
 and replay. Prefixes produce identical point assignments. No interpolation, flight-phase
-inference, feature engineering, or anomaly detection occurs yet. A segment may contain
+inference, feature engineering, or anomaly detection happens in this step. A segment may contain
 only one point and is not necessarily an entire flight. Missing telemetry remains null,
 and an analysis-eligible point does not imply a complete analysis window.
 
@@ -397,9 +402,8 @@ velocity_mps, vertical_rate_mps, abs_turn_rate_deg_s, tortuosity, baro_altitude_
 
 `ml_vector` is null when ineligible. Individual metrics and quality flags are still
 exported during warmup or partial data. This is an input-availability check, not an
-anomaly score, a physical plausibility guarantee, or a trained model. Airport/runway
-context and distance to coverage boundaries will be added with the detection rules.
-Source poll/contact information is still needed to evaluate disappearance; feature
+anomaly score, a physical plausibility guarantee, or a trained model. Airport context
+and distance to the scope edge are applied by the detection rules below. Source poll/contact information is still needed to evaluate disappearance; feature
 records alone must not be interpreted as a live connection heartbeat.
 
 The same `FeatureExtractor.add()` handles incremental live observations and replay
@@ -416,8 +420,7 @@ points; run `segment` as well if a separate trajectory export is needed.
 This offline command reads raw polls directly. It needs no credentials, makes no network
 requests, and reuses the telemetry audit and feature extractor internally. Raw poll
 presence/contact and provider failures are essential for continuity; a cleaned-position
-or feature file alone is insufficient. The collector currently records data only;
-continuous live inference, notifications, and a web inspector are not implemented yet.
+or feature file alone is insufficient. The same engine runs in [live mode](#live-mode-local).
 
 Outputs under `data/processed` (or `--output-dir`):
 
@@ -434,10 +437,10 @@ Outputs under `data/processed` (or `--output-dir`):
 
 ### Initial screening thresholds
 
-`RuleConfig` records all thresholds in the report. These are initial engineering
-heuristics to be calibrated on training/validation data. A threshold crossing is not
-a verified abnormal flight, emergency, or calibrated probability. Planned fast descents
-can exceed the rate threshold; precision and recall have not been established yet.
+`RuleConfig` records all thresholds in the report. They are engineering heuristics, fixed
+before the benchmark (not tuned on test data). A threshold crossing is not a verified
+abnormal flight, emergency, or calibrated probability; planned fast descents can exceed the
+rate threshold. Measured recall and false alarms are in the [benchmark](#synthetic-benchmark-and-evaluation-offline).
 
 | Alert type | Required evidence |
 | --- | --- |
@@ -625,8 +628,30 @@ heading wraparound, signed versus absolute turns, closed loops, missing telemetr
 window readiness, surface geometry, numerical overflow, evidence-backed rules, alert
 lifecycle, source outages/recovery, cached/stale clocks, mass disappearances, border exits,
 airport context, and recorded-poll replay causality.
-See [AGENTS.md](AGENTS.md) for development conventions and
-[the AI development log](docs/AI_LOG.md) for AI-assisted work.
+See [AGENTS.md](AGENTS.md) for development conventions.
+
+## AI development and testing log
+
+Full log with every step and its checks: [docs/AI_LOG.md](docs/AI_LOG.md).
+
+- **Tools.** Codex coding assistant (scaffold to web UI, 2026-11-20 to 11-26); Claude Code
+  (Opus) for review, Isolation Forest, benchmark, UI redesign, live mode, deployment, licence
+  check and demo video (from 12-06); Impeccable and Frontend Design skills for the visual design.
+- **Method.** I wrote the specification ([SPEC.md](SPEC.md)) and repository rules
+  ([AGENTS.md](AGENTS.md)) first. For each unit the assistant proposed a design, wrote the
+  tests before the code, ran the checks and committed. Key prompts are summarised in the log.
+- **Adversarial pytest suites.** For each module the LLM listed the cases a naive version
+  gets wrong (heading 359° → 2°, `None` vertical rate becoming 0, provider outage vs. one
+  aircraft disappearing, border exit and landing vs. mid-air loss, a normal 3° approach,
+  test-split leakage) and wrote tests for them. A deliberately broken copy of the code
+  (mutation probe) had to make those tests fail before the fix was accepted.
+- **What had to be fixed.** The artifact check first mixed residuals with manoeuvre size and
+  was split; the Isolation Forest flagged terminal-area turns as outliers, so it now
+  abstains outside the benchmarked domain; MapLibre 6 needed an explicitly bundled worker;
+  review found clock and integer edge cases. Browser tests and screenshots caught UI bugs
+  (header overflow, scroll jump, dock overlap); each fix is covered by a test.
+- **Checks today.** 298 pytest tests and 66 browser tests (Playwright, with axe-core WCAG
+  2.1 AA checks), all offline with synthetic data; no test spends API credits.
 
 ## Live mode (local)
 
@@ -652,15 +677,6 @@ and the server says so. Behaviour:
   paused"), never as aircraft disappearing; a delayed feed is marked stale after three
   missed intervals. When the session ends the page says why (time limit, credits, errors).
 - Credentials stay in the server process; the browser never sees them.
-
-## Implementation order
-
-1. Extract a reusable OpenSky client; implement collection and raw storage.
-2. Audit telemetry and build causal trajectory segments and features.
-3. Add deterministic rules, synthetic edge cases, and tests.
-4. Train Isolation Forest and evaluate it on held-out source trajectories.
-5. Build replay, the map and evidence-backed alerts; then connect live data.
-6. Deploy, document results, and prepare the demonstration.
 
 ## Public static demo
 
