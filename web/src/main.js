@@ -1,6 +1,6 @@
 import './styles.css';
 import { icon, planeIcon } from './icons.js';
-import { AirspaceMap } from './map.js';
+import { AirspaceMap, ALTITUDE_EXAGGERATION } from './map.js';
 import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
 import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
@@ -134,6 +134,7 @@ function renderAircraft(aircraft) {
   quality.classList.toggle('is-stale', Boolean(plane?.position_stale));
   quality.lastElementChild.textContent = !plane ? 'Choose an available aircraft or move the recording timeline.' : plane.position_stale ? `Position is ${number(plane.position_age_seconds)} seconds older than this frame. Treat it as stale.` : missing ? `${missing} telemetry field${missing === 1 ? ' is' : 's are'} unavailable. Missing values are not treated as zero.` : 'Telemetry is present for this recorded frame. This is not a model assessment.';
   renderAircraftProfile(plane);
+  renderModel(plane);
   $('trail-caption').textContent = plane ? `The amber trail shows where ${plane.callsign || plane.icao24} was observed up to this frame. It is not a predicted route.` : 'A trail shows observed positions, not a predicted route.';
 }
 
@@ -150,6 +151,38 @@ fetch(STATIC_SITE ? '/aircraft.json' : '/api/aircraft', { cache: 'no-cache' })
     if (state.data) render();
   })
   .catch(() => { /* details stay Unknown */ });
+
+// ---- 3D model: three.js loads only when the switch is turned on ---------------------------
+const model3d = { preview: null, failed: false, loading: null };
+const SHAPE_NAMES = { narrowbody: 'narrowbody jet', widebody: 'widebody jet', regional: 'regional jet', business: 'business jet', turboprop: 'turboprop', light: 'light aircraft', helicopter: 'helicopter', generic: 'generic airliner' };
+function loadModel3d() {
+  model3d.loading ??= import('./model3d.js').then((module) => {
+    model3d.preview = module.createPreview($('model-preview'), reduceMotion);
+    map.setModelLayer(module.createAircraftLayer(ALTITUDE_EXAGGERATION));
+  }).catch(() => { model3d.failed = true; });
+  return model3d.loading;
+}
+function renderModel(plane) {
+  const on = features.get('model3d');
+  $('model-panel').hidden = !on;
+  $('model-status-short').textContent = on ? 'On' : 'Off';
+  if (!on) { model3d.preview?.stop(); map.setModel(null); return; }
+  if (model3d.failed) { $('model-status').textContent = '3D model unavailable on this device'; return; }
+  if (!model3d.preview) { $('model-status').textContent = 'Loading 3D model'; return; }
+  const shape = selectedShape();
+  if (!plane) { model3d.preview.show(shape, null); map.setModel(null); $('model-status').textContent = `Generic ${SHAPE_NAMES[shape]} shape. Aircraft not in this frame.`; return; }
+  model3d.preview.show(shape, plane.true_track);
+  map.setModel({ lon: plane.longitude, lat: plane.latitude, altitude: plane.baro_altitude, track: plane.true_track, shape });
+  const altitude = finite(plane.baro_altitude) ? 'Shown in 3D view at altitude ×8.' : 'Altitude unavailable: drawn at ground level in 3D view.';
+  $('model-status').textContent = `Generic ${SHAPE_NAMES[shape]} shape, not the exact airframe. ${altitude}`;
+}
+$('model3d').addEventListener('change', (event) => features.set('model3d', event.target.checked));
+features.onChange((name, on) => {
+  if (name !== 'model3d') return;
+  $('model3d').checked = on;
+  if (on) loadModel3d().then(() => render());
+  render();
+});
 
 function renderAircraftProfile(plane) {
   const figure = $('profile');

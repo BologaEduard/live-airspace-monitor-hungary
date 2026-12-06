@@ -87,6 +87,9 @@ Type, registration and operator come from a subset of the OpenSky aircraft datab
 opened, selects the aircraft and draws its evidence: last position and a dashed constant-track
 projection for a contact gap (labelled "Projection, not observed"), the confirming segment for
 a descent, a ring for other alerts.
+The **3D model** switch in the aircraft card (off by default) loads three.js on demand and
+shows a generic procedural airframe for the type class (not the exact aircraft): a rotating
+preview in the card and, in 3D view, the airframe at its exaggerated altitude and true track.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

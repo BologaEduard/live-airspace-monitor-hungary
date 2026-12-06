@@ -113,3 +113,29 @@ test('aircraft without database entry shows Unknown details', async ({ page }) =
   await expect(page.locator('#selected-type')).toHaveText('Unknown');
   await expect(page.locator('#selected-registration')).toHaveText('Unknown');
 });
+
+test('3D model appears for the selected aircraft and loads three.js only on demand', async ({ page }) => {
+  const chunks = [];
+  page.on('request', (request) => { if (/\/assets\/model3d-[^/]*\.js$/.test(request.url())) chunks.push(request.url()); });
+  await openRecorded(page);
+  await expect(page.locator('#model3d')).not.toBeChecked();
+  expect(chunks).toHaveLength(0);
+  await page.locator('label', { has: page.locator('#model3d') }).click();
+  await expect(page.locator('#model-preview')).toBeVisible();
+  await expect(page.locator('#model-status')).toHaveText(/narrowbody|widebody|regional|turboprop|business|helicopter|light|generic/);
+  expect(chunks).toHaveLength(1);
+  await page.locator('#view-3d').click();
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-model3d', 'shown');
+  await page.locator('#view-3d').click();
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-model3d', 'hidden');
+});
+
+test('model switch reports when 3D cannot load and the map keeps working', async ({ page }) => {
+  await page.route(/\/assets\/model3d-[^/]*\.js$/, (route) => route.fulfill({ status: 500, body: 'no' }));
+  await openRecorded(page);
+  await page.locator('label', { has: page.locator('#model3d') }).click();
+  await expect(page.locator('#model-status')).toHaveText('3D model unavailable on this device');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');
+  await page.locator('#timeline').fill('20');
+  await expect(page.locator('#map-time')).not.toHaveText('');
+});

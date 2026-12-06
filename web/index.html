@@ -125,6 +125,13 @@
 
           <section class="side-section reveal" style="--order: 3" aria-labelledby="selected-callsign">
             <div class="flight-heading"><span class="selected-plane-icon" id="selected-plane-icon" aria-hidden="true"></span><div><h2 id="selected-callsign">Select an aircraft</h2><p id="selected-identity">Choose a marker on the map.</p></div></div>
+            <div class="model-toggle">
+              <label class="weather-switch"><input type="checkbox" role="switch" id="model3d" aria-describedby="model-status" /><span class="weather-icon" data-icon="cube" aria-hidden="true"></span><span class="weather-name">3D model<small id="model-status-short">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+              <div class="model-panel" id="model-panel" hidden>
+                <canvas id="model-preview" aria-label="3D model of the selected aircraft type"></canvas>
+                <p class="side-footnote" id="model-status">Loading 3D model</p>
+              </div>
+            </div>
             <label class="aircraft-picker"><span class="sr-only">Select aircraft</span><select id="aircraft-select" aria-label="Select aircraft"><option value="">Waiting for positions</option></select></label>
             <dl class="measurements" id="measurements">
               <div><dt>Barometric altitude</dt><dd id="selected-altitude">Unavailable</dd></div>

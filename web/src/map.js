@@ -115,6 +115,7 @@ export class AirspaceMap {
         new maplibregl.Marker({ element, anchor: 'left', offset: [5, 0] }).setLngLat(feature.geometry.coordinates).addTo(this.map);
       }
       this.addWeatherLayers();
+      if (this.modelHandle && !this.map.getLayer('aircraft-3d')) this.map.addLayer(this.modelHandle.layer);
       this.applyPalette();
       this.loaded = true;
       this.arrive();
@@ -231,7 +232,24 @@ export class AirspaceMap {
     if (on) this.map.dragRotate.enable(); else this.map.dragRotate.disable();
     if (this.map.getLayer('altitude-columns')) this.map.setLayoutProperty('altitude-columns', 'visibility', on ? 'visible' : 'none');
     if (this.scene) this.update(...this.scene);
+    this.syncModel();
     this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
+  }
+
+  /** The lazily loaded 3D aircraft layer (model3d.js); shown only in 3D mode. */
+  setModelLayer(handle) {
+    this.modelHandle = handle;
+    if (this.loaded && !this.map.getLayer('aircraft-3d')) this.map.addLayer(handle.layer);
+    this.syncModel();
+  }
+
+  setModel(pose) { this.modelPose = pose; this.syncModel(); }
+
+  syncModel() {
+    const element = document.getElementById('airspace-map');
+    const visible = Boolean(this.modelHandle && this.is3d && this.modelPose);
+    if (this.modelHandle) { if (visible) this.modelHandle.show(this.modelPose); else this.modelHandle.hide(); }
+    element.dataset.model3d = visible ? 'shown' : 'hidden';
   }
 
   /** Draws an alert's evidence (points, projection, descent segment) over the map. */

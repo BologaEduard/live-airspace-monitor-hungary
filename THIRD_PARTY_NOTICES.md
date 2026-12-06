@@ -25,6 +25,7 @@ When you publish results based on OpenSky data, cite:
 | Package | Version | Licence |
 |---|---|---|
 | [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js) | 6.19.0 | BSD-3-Clause |
+| [three.js](https://github.com/mrdoob/three.js) | 0.187.0 | MIT |
 | [Manrope](https://github.com/sharanda/manrope) via `@fontsource-variable/manrope` | 5.3.0 | SIL Open Font License 1.1 |
 | [Vite](https://vite.dev) (build only) | 8.4.0 | MIT |
 | [Playwright](https://playwright.dev) (tests only) | 1.65.1 | Apache-2.0 |
