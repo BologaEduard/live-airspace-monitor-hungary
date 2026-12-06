@@ -22,7 +22,7 @@ const STATIC_SITE = import.meta.env.MODE === 'static';
 // Public live mode: the static site reads a hosted server's API (set at build time; empty = replay only).
 const LIVE_API = /^https:\/\/[^/]+$/.test(import.meta.env.VITE_LIVE_API ?? '') ? import.meta.env.VITE_LIVE_API : '';
 const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', following: false, mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
-const density = createDensityCache(4); // causal heatmap points, cached per dataset
+const density = createDensityCache(); // causal heatmap points, cached per dataset
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
@@ -72,7 +72,8 @@ function applyLink(link) {
     while (index + 1 < frames.length && frames[index + 1].time <= link.time) index += 1;
     state.index = index;
   }
-  if (link.aircraft) { state.selected = link.aircraft; state.selectedLabel = link.aircraft; state.userSelected = true; }
+  // An aircraft is restored only if it occurs in the loaded data; otherwise the default pick stays.
+  if (link.aircraft && frames.some((frame) => frame.aircraft.some((plane) => plane.icao24 === link.aircraft))) { state.selected = link.aircraft; state.selectedLabel = link.aircraft; state.userSelected = true; }
   state.linkReady = true;
   render();
 }
@@ -125,8 +126,9 @@ function followFrame() {
   map.follow(plane);
 }
 
+function clearEvidenceState() { state.evidence = null; map.clearEvidence(); }
 function selectAircraft(id, { keepEvidence = false } = {}) {
-  if (!keepEvidence && state.evidence) { state.evidence = null; map.clearEvidence(); }
+  if (!keepEvidence && state.evidence) clearEvidenceState();
   if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
   state.selected = id; state.userSelected = true;
   const plane = currentFrame()?.aircraft.find((item) => item.icao24 === id);
@@ -481,7 +483,8 @@ function jumpToAlert(alertId) {
 // ---- frame rendering -------------------------------------------------------------------
 function render() {
   const frame = currentFrame();
-  if (state.evidence && Math.abs(state.index - state.evidence.index) > TRAIL_FRAMES) { state.evidence = null; map.clearEvidence(); }
+  // Evidence exists only from the alert's frame on (never earlier) and fades after the trail window.
+  if (state.evidence && (state.index < state.evidence.index || state.index - state.evidence.index > TRAIL_FRAMES)) clearEvidenceState();
   followFrame();
   const aircraft = visibleAircraft();
   // An automatic pick follows the frame; a pick made by the user is kept even when it leaves.
@@ -621,6 +624,7 @@ async function loadBundle(id) {
   if (!response.ok) throw new Error('Replay bundle unavailable');
   state.data = expandBundle(await readBundle(response));
   state.datasetId = String(id);
+  if (state.evidence) clearEvidenceState();
   state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null; state.userSelected = false;
   if (state.following) setFollowing(false);
   $('notice').hidden = true;
@@ -646,7 +650,10 @@ function applyLive(body) {
   const atEnd = state.index >= state.data.frames.length - 1;
   state.data.frames.push(...frames);
   const extra = state.data.frames.length - LIVE_MAX_FRAMES;
-  if (extra > 0) { state.data.frames.splice(0, extra); state.index = Math.max(0, state.index - extra); }
+  if (extra > 0) {
+    state.data.frames.splice(0, extra); state.index = Math.max(0, state.index - extra);
+    if (state.evidence) { state.evidence.index -= extra; if (state.evidence.index < 0) clearEvidenceState(); }
+  }
   state.data.rawAlerts.push(...body.alerts);
   state.data.alerts = buildAlerts(state.data.rawAlerts);
   state.data.status = body.status;
@@ -675,6 +682,7 @@ async function loadLive() {
   pause();
   state.dataset = true; state.mode = 'live'; state.selected = null; state.userSelected = false;
   state.datasetId = 'live';
+  if (state.evidence) clearEvidenceState();
   if (state.following) setFollowing(false);
   state.data = null;
   await pollLive(true);
@@ -847,7 +855,7 @@ function syncWeatherCard() {
 }
 $('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCard(); });
 $('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCard(); });
-// Traffic and airspace switches only record the choice; each layer listens to the registry.
+// Traffic switches only record the choice; each layer listens to the registry.
 document.querySelectorAll('#layers-card [data-feature]').forEach((input) => {
   input.addEventListener('change', () => features.set(input.dataset.feature, input.checked));
 });

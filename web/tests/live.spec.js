@@ -28,7 +28,7 @@ async function open(page, feed) {
       schema_version: 1, kind: 'live', seq, reset, server_time: current.last_poll?.completed_at ?? start,
       status: current, source: { recording_name: 'live-test.sqlite3' },
       bbox: { lamin: 45.7, lomin: 16.1, lamax: 48.6, lomax: 22.9 }, airports: [], model: null, columns,
-      frames: frames.filter((_, i) => reset || i + 1 > after), alerts: [], source_events: [],
+      frames: frames.filter((_, i) => reset || i + 1 > after), alerts: feed.alerts ?? [], source_events: [],
     } });
   });
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?\/)/, (route) => route.abort());
@@ -95,4 +95,43 @@ test('traffic density grows when a new poll arrives', async ({ page }) => {
   await page.clock.runFor(5000);
   await expect(page.locator('#timeline')).toHaveValue('4');
   await expect(map).toHaveAttribute('data-density', '2');
+});
+
+test('live density keeps growing after the frame window is full', async ({ page }) => {
+  const feed = { seq: 482, frames: Array.from({ length: 482 }, (_, i) => frame(i)), status: status(482) };
+  await open(page, feed);
+  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  const map = page.locator('#airspace-map');
+  await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(0);
+  const before = Number(await map.getAttribute('data-density'));
+  feed.seq = 490; feed.frames.push(...Array.from({ length: 8 }, (_, i) => frame(482 + i))); feed.status = status(490);
+  await page.clock.runFor(5000);
+  await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(before);
+});
+
+test('live: statistics grow, a link time is ignored and show on map works on a live alert', async ({ page }) => {
+  const alert = {
+    alert_id: 'live:abc123:emergency_squawk:1', alert_type: 'emergency_squawk', severity: 'critical', icao24: 'abc123',
+    source_attempt_id: 3, source_api_time: start + 30, event_time: start + 31, first_seen: start + 31, last_seen: start + 31, event: 'opened',
+    evidence: { squawk: '7700' }, physical_evidence: 'Squawk 7700 reported.', limitations: ['A squawk can be set in error.'],
+  };
+  const feed = { seq: 3, frames: [0, 1, 2].map(frame), status: status(3) };
+  await open(page, feed);
+  // A time in the link is ignored in live mode: the page follows the newest poll.
+  await page.goto(`/?t=${start}`);
+  await expect(page.locator('#source-badge')).toHaveText('Live');
+  await expect(page.locator('#timeline')).toHaveValue('2');
+  await page.locator('#tab-alerts').click();
+  const points = () => page.locator('#traffic .traffic-now').getAttribute('data-t');
+  expect(Number(await points())).toBe(start + 30);
+  feed.seq = 5; feed.frames.push(frame(3), frame(4)); feed.status = status(5);
+  feed.alerts = [alert];
+  await page.clock.runFor(5000);
+  await expect.poll(async () => Number(await points())).toBe(start + 60);
+  await page.locator('#tab-map').click();
+  const entry = page.locator('#evidence-list details.evidence-entry').first();
+  await entry.locator('summary').click();
+  await entry.getByRole('button', { name: 'Show on map' }).click();
+  await expect(page.locator('#timeline')).toHaveValue('2');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', /^[1-9]\d*$/);
 });

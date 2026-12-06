@@ -251,3 +251,29 @@ test('bad link parts are ignored', async ({ page }) => {
   await expect(page.locator('#layer-density')).not.toBeChecked();
   expect(errors.filter((text) => !/ERR_FAILED|net::/.test(text))).toEqual([]);
 });
+
+test('evidence never shows before its alert and does not outlive the dataset', async ({ page }) => {
+  await openRecorded(page);
+  await page.locator('#timeline').fill('14');
+  const entry = page.locator('#evidence-list details.evidence-entry').first();
+  await entry.locator('summary').click();
+  await entry.getByRole('button', { name: 'Show on map' }).click();
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', /^[1-9]\d*$/);
+  const index = Number(await page.locator('#timeline').inputValue());
+  await page.locator('#timeline').fill(String(index - 1)); // one frame before the alert opened
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', '0');
+  await page.locator('#timeline').fill(String(index));
+  await entry.locator('summary').click().catch(() => {});
+  await page.locator('#evidence-list details.evidence-entry').first().getByRole('button', { name: 'Show on map' }).click();
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', /^[1-9]\d*$/);
+  await page.locator('#dataset-select').selectOption('1');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', '0');
+});
+
+test('a well-formed but unknown aircraft in a link is ignored', async ({ page }) => {
+  await blockExternal(page);
+  await page.goto('/?a=abcdef');
+  await expect(page.locator('#source-badge')).toHaveText('Recorded replay');
+  await expect(page.locator('#selected-identity')).not.toHaveText('No position in this frame');
+  await expect(page.locator('#aircraft-select')).not.toHaveValue('');
+});

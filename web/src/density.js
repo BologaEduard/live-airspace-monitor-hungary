@@ -1,28 +1,40 @@
-// Causal traffic density: positions from every `step`-th frame up to the current one, never later.
-const point = (plane, frame) => ({ type: 'Feature', properties: { f: frame }, geometry: { type: 'Point', coordinates: [plane.longitude, plane.latitude] } });
+// Causal traffic density: positions from one poll per minute up to the current frame, never later.
+const point = (plane, t) => ({ type: 'Feature', properties: { t }, geometry: { type: 'Point', coordinates: [plane.longitude, plane.latitude] } });
 
-function framePoints(frame, index) {
-  return frame.aircraft.filter((plane) => !plane.position_stale && Number.isFinite(plane.longitude) && Number.isFinite(plane.latitude)).map((plane) => point(plane, index));
+function framePoints(frame) {
+  return frame.aircraft.filter((plane) => !plane.position_stale && Number.isFinite(plane.longitude) && Number.isFinite(plane.latitude)).map((plane) => point(plane, frame.time));
 }
 
-/** Points from frames 0, step, 2·step … ≤ index (non-stale positions only). */
-export function densityPoints(frames, index, step = 4) {
+/** The first frame of each UTC minute, from frame 0 up to `index` (non-stale positions only). */
+export function densityPoints(frames, index) {
   const features = [];
-  for (let i = 0; i <= index && i < frames.length; i += step) features.push(...framePoints(frames[i], i));
+  let minute = null;
+  for (let i = 0; i <= index && i < frames.length; i += 1) {
+    const m = Math.floor(frames[i].time / 60);
+    if (m !== minute) { minute = m; features.push(...framePoints(frames[i])); }
+  }
   return { type: 'FeatureCollection', features };
 }
 
 /**
- * Cache per dataset: sampled frames are added as the index moves forward (live polls included);
- * moving back filters the cached points, so nothing after the current frame is ever shown.
+ * Cache per dataset, keyed by frame time (not index), so a live window that drops old frames
+ * keeps growing. Moving back filters by the current frame time: nothing later is ever shown.
  */
-export function createDensityCache(step = 4) {
-  let data = null, upTo = -1, features = [];
+export function createDensityCache() {
+  let data = null, lastTime = -Infinity, lastMinute = null, features = [], key = null, view = null;
   return (dataset, index) => {
-    if (dataset !== data) { data = dataset; upTo = -1; features = []; }
+    if (dataset !== data) { data = dataset; lastTime = -Infinity; lastMinute = null; features = []; key = null; }
     const frames = dataset?.frames ?? [];
-    for (let i = (Math.floor(upTo / step) + 1) * step; i <= index && i < frames.length; i += step) features.push(...framePoints(frames[i], i));
-    upTo = Math.max(upTo, Math.min(index, frames.length - 1));
-    return { type: 'FeatureCollection', features: features.filter((feature) => feature.properties.f <= index) };
+    const now = frames[Math.min(index, frames.length - 1)]?.time ?? -Infinity;
+    let added = false;
+    for (const frame of frames) {
+      if (frame.time > now) break;
+      if (frame.time <= lastTime) continue;
+      lastTime = frame.time;
+      const m = Math.floor(frame.time / 60);
+      if (m !== lastMinute) { lastMinute = m; features.push(...framePoints(frame)); added = true; }
+    }
+    if (added || key !== now) { key = now; view = { type: 'FeatureCollection', features: features.filter((feature) => feature.properties.t <= now) }; }
+    return view;
   };
 }
