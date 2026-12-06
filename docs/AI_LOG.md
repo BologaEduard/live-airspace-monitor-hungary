@@ -32,6 +32,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | 12-06 | Isolation Forest scorer, aircraft-level split | 244 tests; probe: test-split leakage caught |
 | 12-06 | Synthetic benchmark + evaluation (rules vs hybrid, McNemar) | 270 tests; probes: test-based tuning, pre-anchor edits, edits to normal episodes |
 | 12-06 | Hybrid alert engine, 3 h replay bundles, Top-5 alerts UI | 279 tests, 11 Playwright tests, screenshots checked |
+| 12-06 | Static public build (GitHub Pages workflow), bundle validation without ML deps | 281 tests; static Playwright test: raw .gz decompressed, no /api or external requests |
 
 ## Adversarial edge cases (examples)
 

@@ -140,6 +140,7 @@ def replay_client(tmp_path):
 def test_replay_api_lists_real_recording_first_and_serves_gzip(replay_client):
     listing = replay_client.get("/api/replays").json()
     assert [item["kind"] for item in listing] == ["recorded_replay", "synthetic_scenario"]
+    assert listing[1]["url"] == "/api/replay/1"
     response = replay_client.get("/api/replay/0")
     assert response.status_code == 200
     assert response.headers["content-encoding"] == "gzip"
@@ -165,3 +166,39 @@ def test_replay_api_without_bundles_is_empty(tmp_path):
 
 def test_poll_attempt_helper_is_shared():
     assert poll_attempt(1_800_000_000, [])["outcome"] == "success"
+
+
+def test_static_site_copies_bundles_real_first_with_manifest(tmp_path):
+    from airspace_monitor.bundles import build_static_site
+
+    site = tmp_path / "dist"
+    site.mkdir()
+    (site / "index.html").write_text("<html></html>")
+    bundle = build_bundle(synthetic_recording(aircraft=4, polls=5), "s.sqlite3", cruise_scorer())
+    recorded, scenario = tmp_path / "b.json.gz", tmp_path / "a-scenario.json.gz"
+    write_bundle(recorded, bundle)
+    write_bundle(scenario, {**bundle, "kind": "synthetic_scenario", "injected": []})
+    (site / "replays").mkdir()
+    (site / "replays" / "stale.json.gz").write_bytes(b"old")
+    manifest = build_static_site([scenario, recorded], site)
+    assert [item["kind"] for item in manifest] == ["recorded_replay", "synthetic_scenario"]
+    assert manifest[0]["url"] == "/replays/b.json.gz"
+    assert json.loads((site / "replays" / "index.json").read_text()) == manifest
+    assert (site / "replays" / "b.json.gz").read_bytes() == recorded.read_bytes()
+    assert not (site / "replays" / "stale.json.gz").exists()
+
+
+def test_static_site_refuses_missing_build_invalid_or_no_bundles(tmp_path):
+    from airspace_monitor.bundles import build_static_site
+
+    site = tmp_path / "dist"
+    site.mkdir()
+    with pytest.raises(FileNotFoundError):
+        build_static_site([], site)
+    (site / "index.html").write_text("<html></html>")
+    with pytest.raises(ValueError):
+        build_static_site([], site)
+    bad = tmp_path / "bad.json.gz"
+    write_bundle(bad, {"schema_version": 1, "kind": "unknown"})
+    with pytest.raises(ValueError):
+        build_static_site([bad], site)

@@ -16,7 +16,7 @@ alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer
 a synthetic anomaly benchmark with statistical evaluation, a hybrid (rules + IF)
 alert engine, bundled 3-hour replay data, a local map/replay interface, and offline tests.
 The existing access-check script is also available.
-Live mode in the web UI and a public deployment are planned.
+A public static demo build is prepared (see below); live mode in the web UI is planned.
 The current website is a local foundation, not the complete specified application.
 See [SPEC.md](SPEC.md) for the specification.
 
@@ -103,7 +103,7 @@ ML results. Their analysis timestamp can precede the most recent recording frame
 Only `web/dist/` is served publicly to the local browser. Credentials, raw databases,
 and the repository root are not static mounts. Fonts and selected Natural Earth
 geography are bundled locally; see [asset provenance](web/ASSETS.md).
-No DNS or deployment is configured. Design context is in [PRODUCT.md](PRODUCT.md),
+Design context is in [PRODUCT.md](PRODUCT.md),
 [DESIGN.md](DESIGN.md), and [.impeccable/surfaces/web.md](.impeccable/surfaces/web.md).
 
 For frontend development, leave the Python server running and use
@@ -580,10 +580,25 @@ See [AGENTS.md](AGENTS.md) for development conventions and
 5. Build replay, the map and evidence-backed alerts; then connect live data.
 6. Deploy, document results, and prepare the demonstration.
 
-## Deployment plan
+## Public static demo
 
-The proposed hosting target is a Docker-based Hugging Face Space. The owner has
-`bologaeduard.app` registered through Name.com; a future subdomain may point to
-the deployed application. The hostname, host support for custom domains, DNS records,
-and HTTPS configuration will be verified during deployment. No domain or DNS changes
-have been made. The application must also work at the hosting provider's own URL.
+The public demo is a **static build**: the frontend plus the committed replay bundles in
+[data/demo/](data/demo/). It has no server, recording, model or credential; the browser
+decompresses the bundles itself. Live mode stays local.
+
+```powershell
+npm.cmd --prefix web run build:static
+.\.venv\Scripts\python.exe -m airspace_monitor build-site --site-dir web/dist
+```
+
+`build-site` validates each bundle and writes `replays/index.json` next to the copies.
+[.github/workflows/pages.yml](.github/workflows/pages.yml) runs both steps on every push to
+`main` and deploys to GitHub Pages. Planned address: `airspace.bologaeduard.app`
+(CNAME at Name.com → `bologaeduard.github.io`); not live until Pages and DNS are enabled.
+
+Test a static build served as plain files (as on Pages):
+
+```powershell
+.\.venv\Scripts\python.exe -m http.server 8020 --bind 127.0.0.1 --directory web/dist
+$env:STATIC_SITE = "1"; $env:PREVIEW_URL = "http://127.0.0.1:8020"; npm.cmd --prefix web run test:ui
+```

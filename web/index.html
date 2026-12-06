@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#152b3b" />
-    <meta name="description" content="A local, evidence-led view of recorded Hungarian airspace." />
+    <meta name="description" content="An evidence-led replay of recorded Hungarian airspace with explainable anomaly alerts." />
     <title>Airspace / Hungary</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
@@ -22,7 +22,7 @@
     <main class="app-shell">
       <section class="page-intro" aria-labelledby="page-title">
         <div><h1 id="page-title">Hungarian airspace</h1><p>Follow the movement. Inspect the evidence.</p></div>
-        <div class="source-summary"><span class="source-badge" id="source-badge"><span></span>Loading recording</span><p id="source-caption">Reading your local airspace recording.</p></div>
+        <div class="source-summary"><span class="source-badge" id="source-badge"><span></span>Loading recording</span><p id="source-caption">Loading the airspace recording.</p></div>
       </section>
 
       <div class="notice" id="notice" role="status" hidden></div>
@@ -66,7 +66,7 @@
           <section id="evidence-panel" class="inspector-panel" role="tabpanel" aria-labelledby="evidence-tab" hidden><h2 id="evidence">Recorded candidates</h2><p class="evidence-intro">Rule and model alerts with physical evidence. These are not verified incidents.</p><p class="analysis-caption" id="analysis-caption">Checking available analysis.</p><div id="evidence-list"></div></section>
         </aside>
       </section>
-      <footer class="page-footer"><span>OpenSky Network data <span class="footer-divider">/</span> UTC throughout</span><details class="about-data"><summary>About this preview</summary><div><strong>A local view of recorded airspace.</strong><p>The map replays recorded OpenSky data without making OpenSky requests. Alerts come from deterministic rules and an Isolation Forest, computed poll by poll; they are screening candidates, not verified incidents.</p><p>Cartography: Natural Earth, public domain. No external map tiles are requested.</p></div></details><span>BME <span class="footer-divider">/</span> AI in Practice</span></footer>
+      <footer class="page-footer"><span>OpenSky Network data <span class="footer-divider">/</span> UTC throughout</span><details class="about-data"><summary>About this preview</summary><div><strong>A replay of recorded airspace.</strong><p>The map replays recorded OpenSky data without making OpenSky requests. Alerts come from deterministic rules and an Isolation Forest, computed poll by poll; they are screening candidates, not verified incidents.</p><p>Cartography: Natural Earth, public domain. No external map tiles are requested.</p></div></details><span>BME <span class="footer-divider">/</span> AI in Practice</span></footer>
       <div id="announcer" class="sr-only" aria-live="polite"></div>
     </main>
     <script type="module" src="/src/main.js"></script>

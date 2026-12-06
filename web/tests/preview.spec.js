@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 
+// These tests drive the local server build; the public static build has its own spec.
+test.skip(Boolean(process.env.STATIC_SITE), 'Runs against the local server build.');
+
 const start = 1795692000;
 const plane = (id, at, extra = {}) => ({
   icao24: id, callsign: id === 'abc123' ? 'TEST ONE' : 'TEST TWO',
@@ -80,7 +83,7 @@ test('search, keyboard tabs and no-results recovery work', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Evidence' })).toBeFocused();
   await page.getByText('About this preview', { exact: true }).click();
-  await expect(page.getByText('A local view of recorded airspace.', { exact: true })).toBeVisible();
+  await expect(page.getByText('A replay of recorded airspace.', { exact: true })).toBeVisible();
 });
 
 test('an empty recording never asserts normal traffic', async ({ page }) => {

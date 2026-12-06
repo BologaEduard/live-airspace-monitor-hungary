@@ -79,6 +79,13 @@ def main() -> None:
     demo.add_argument(
         "--scenario", action="store_true", help="Inject the documented synthetic scenario."
     )
+    site = commands.add_parser(
+        "build-site", help="Add the replay bundles to a static frontend build."
+    )
+    site.add_argument("--site-dir", type=Path, default=Path("web/dist"))
+    site.add_argument(
+        "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
+    )
     serve = commands.add_parser("serve", help="Open the local web preview on loopback only.")
     serve.add_argument(
         "--db", type=Path, help="Recording to read; defaults to the newest local recording."
@@ -90,6 +97,16 @@ def main() -> None:
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
+        return
+    if args.command == "build-site":
+        from airspace_monitor.bundles import build_static_site
+
+        demos = args.demo if args.demo is not None else sorted(Path("data/demo").glob("*.json.gz"))
+        try:
+            manifest = build_static_site(demos, args.site_dir)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"Cannot build the static site: {error}\n")
+        print(json.dumps(manifest, indent=2))
         return
     if args.command == "serve":
         if args.port > 65535:

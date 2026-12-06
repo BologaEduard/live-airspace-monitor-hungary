@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.staticfiles import StaticFiles
 
-from airspace_monitor.demo import load_bundle
+from airspace_monitor.bundles import ordered_bundles
 from airspace_monitor.preview import read_preview
 
 
@@ -15,8 +15,7 @@ def create_app(
 ) -> FastAPI:
     app = FastAPI(title="Hungarian Airspace — local preview", docs_url=None, redoc_url=None)
     # Bundles are validated once at startup and served as stored gzip bytes, by index only.
-    bundles = [load_bundle(path) for path in demos or []]
-    bundles.sort(key=lambda bundle: bundle[0]["kind"] != "recorded_replay")  # real data first
+    bundles = [(summary, data) for _, summary, data in ordered_bundles(demos or [])]
 
     @app.get("/api/health")
     def health() -> dict:
@@ -32,7 +31,10 @@ def create_app(
 
     @app.get("/api/replays")
     def replay_list() -> list[dict]:
-        return [{"id": index, **summary} for index, (summary, _) in enumerate(bundles)]
+        return [
+            {"id": index, **summary, "url": f"/api/replay/{index}"}
+            for index, (summary, _) in enumerate(bundles)
+        ]
 
     @app.get("/api/replay/{index}")
     def replay_bundle(index: int) -> Response:

@@ -24,6 +24,7 @@ from airspace_monitor.benchmark import (
     prepare,
     recording_scope,
 )
+from airspace_monitor.bundles import BUNDLE_KINDS, MAX_BUNDLE_BYTES, load_bundle  # noqa: F401
 from airspace_monitor.config import BoundingBox
 from airspace_monitor.hybrid import DEFAULT_PERSISTENCE, HybridEngine
 from airspace_monitor.preprocess import timestamp
@@ -44,8 +45,6 @@ COLUMNS = (
     "time_position",
     "last_contact",
 )
-MAX_BUNDLE_BYTES = 50_000_000
-BUNDLE_KINDS = ("recorded_replay", "synthetic_scenario")
 
 
 def frame_from_attempt(attempt: dict, previous_time: int) -> dict | None:
@@ -220,19 +219,3 @@ def export_demo(
         "alert_counts": bundle["alert_counts"],
         "injected": injected,
     }
-
-
-def load_bundle(path: Path) -> tuple[dict, bytes]:
-    """Summary plus validated gzip bytes, served as-is with Content-Encoding: gzip."""
-    data = path.read_bytes()
-    if len(data) > MAX_BUNDLE_BYTES:
-        raise ValueError("Replay bundle is too large.")
-    bundle = json.loads(gzip.decompress(data))
-    if bundle.get("schema_version") != 1 or bundle.get("kind") not in BUNDLE_KINDS:
-        raise ValueError("Unsupported replay bundle.")
-    summary = {
-        "kind": bundle["kind"],
-        "first_api_time": bundle["source"]["first_api_time"],
-        "last_api_time": bundle["source"]["last_api_time"],
-    }
-    return summary, data

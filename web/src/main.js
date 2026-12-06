@@ -7,7 +7,9 @@ const finite = (value) => typeof value === 'number' && Number.isFinite(value);
 const number = (value, digits = 0) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: digits }).format(value);
 const utc = (value, seconds = true) => finite(value) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}) }).format(new Date(value * 1000)) : 'Unavailable';
 const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value * 1000));
-const state = { data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false };
+// The public static build has no server: it reads the bundled replays as plain files.
+const STATIC_SITE = import.meta.env.MODE === 'static';
+const state = { replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false };
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
 const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
@@ -231,20 +233,32 @@ function expandBundle(bundle) {
   return { ...bundle, frames, source: { ...bundle.source, status: 'bundled_replay' }, alerts: buildAlerts(bundle.alerts) };
 }
 
+async function readBundle(response) {
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  // The local server sends Content-Encoding: gzip; a static host serves the raw .gz file.
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(bytes));
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(stream).text());
+}
 async function loadBundle(id) {
   pause();
-  const response = await fetch(`/api/replay/${id}`, { cache: 'no-cache' });
+  const item = state.replays.find((replay) => String(replay.id) === String(id));
+  const response = await fetch(item?.url ?? `/api/replay/${id}`, { cache: 'no-cache' });
   if (!response.ok) throw new Error('Replay bundle unavailable');
-  state.data = expandBundle(await response.json());
+  state.data = expandBundle(await readBundle(response));
   state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null;
   $('notice').hidden = true;
   render();
 }
 async function loadReplays() {
   try {
-    const response = await fetch('/api/replays', { cache: 'no-cache' });
+    const response = await fetch(STATIC_SITE ? '/replays/index.json' : '/api/replays', { cache: 'no-cache' });
     const replays = response.ok ? await response.json() : [];
-    if (!Array.isArray(replays) || !replays.length) return false;
+    if (!Array.isArray(replays) || !replays.length) {
+      if (STATIC_SITE) throw new Error('No replay bundles');
+      return false;
+    }
+    state.replays = replays;
     const picker = $('dataset-select');
     picker.replaceChildren(...replays.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'} · ${dateUtc(item.first_api_time)}`, String(item.id))));
     $('dataset-picker').hidden = replays.length < 2;
@@ -252,7 +266,7 @@ async function loadReplays() {
     return true;
   } catch {
     $('notice').hidden = false;
-    $('notice').textContent = 'The bundled replay could not be loaded. Showing the local recording preview instead.';
+    $('notice').textContent = STATIC_SITE ? 'The bundled replay could not be loaded. Reload the page to try again.' : 'The bundled replay could not be loaded. Showing the local recording preview instead.';
     return false;
   }
 }
@@ -340,4 +354,5 @@ document.addEventListener('keydown', (event) => {
 function updateClock() { $('wall-clock').textContent = `${utc(Date.now() / 1000)} UTC`; }
 updateClock(); window.setInterval(updateClock, 1000);
 window.setInterval(() => { if (state.mode === 'latest' && !state.dataset) refresh(); }, 15000);
-loadReplays().then((loaded) => { if (!loaded) refresh(); });
+if (STATIC_SITE) document.querySelector('.local-tag').textContent = 'Public demo';
+loadReplays().then((loaded) => { if (!loaded && !STATIC_SITE) refresh(); });
