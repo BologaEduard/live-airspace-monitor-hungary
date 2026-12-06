@@ -7,7 +7,7 @@ const listeners = [];
 export const features = {
   get(name) { return Boolean(values[name]); },
   set(name, on) {
-    if (!(name in FEATURES) || values[name] === Boolean(on)) return;
+    if (!Object.hasOwn(FEATURES, name) || values[name] === Boolean(on)) return;
     values[name] = Boolean(on);
     listeners.forEach((fn) => fn(name, values[name]));
   },
@@ -22,7 +22,7 @@ export const features = {
     for (const part of String(text ?? '').split(',')) {
       const off = part.startsWith('-');
       const name = off ? part.slice(1) : part;
-      if (name in FEATURES) this.set(name, !off);
+      if (Object.hasOwn(FEATURES, name)) this.set(name, !off);
     }
   },
 };

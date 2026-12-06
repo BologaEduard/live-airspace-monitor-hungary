@@ -8,7 +8,7 @@ import { features } from './features.js';
 import { ALTITUDE_BANDS, BAND_LABELS, BAND_SHORT } from './bands.js';
 import { createDensityCache } from './density.js';
 import { altitudeHistogram, renderTraffic, trafficSeries } from './traffic.js';
-import { readLink, writeLink } from './link.js';
+import { readLink, writeLink, frameIndexForTime } from './link.js';
 import { profileSeries, renderProfile } from './profile.js';
 import { typeShape } from './aircraft-types.js';
 
@@ -67,11 +67,8 @@ function visibleAircraft() {
 function applyLink(link) {
   if (link.features) features.restore(link.features);
   const frames = state.data?.frames ?? [];
-  if (Number.isFinite(link.time) && state.data?.kind !== 'live' && frames.length && link.time >= frames[0].time) {
-    let index = 0;
-    while (index + 1 < frames.length && frames[index + 1].time <= link.time) index += 1;
-    state.index = index;
-  }
+  const linked = Number.isFinite(link.time) && state.data?.kind !== 'live' ? frameIndexForTime(frames, link.time) : null;
+  if (linked !== null) state.index = linked;
   // An aircraft is restored only if it occurs in the loaded data; otherwise the default pick stays.
   if (link.aircraft && frames.some((frame) => frame.aircraft.some((plane) => plane.icao24 === link.aircraft))) { state.selected = link.aircraft; state.selectedLabel = link.aircraft; state.userSelected = true; }
   state.linkReady = true;
@@ -120,7 +117,7 @@ function followFrame() {
   if (!state.following) return;
   const plane = selectedPlane();
   if (!plane || !Number.isFinite(plane.longitude) || !Number.isFinite(plane.latitude)) {
-    setFollowing(false, 'Stopped following: aircraft left the recording');
+    setFollowing(false, 'Stopped following: the aircraft has no position in this frame');
     return;
   }
   map.follow(plane);
@@ -236,6 +233,7 @@ function renderModel(plane) {
   const on = features.get('model3d');
   $('model-panel').hidden = !on;
   $('model-status-short').textContent = on ? 'On' : 'Off';
+  $('model-preview').hidden = !model3d.preview;
   if (!on) { model3d.preview?.stop(); map.setModel(null); return; }
   if (model3d.failed) { $('model-status').textContent = '3D model unavailable on this device'; return; }
   if (!model3d.preview) { $('model-status').textContent = 'Loading 3D model'; return; }

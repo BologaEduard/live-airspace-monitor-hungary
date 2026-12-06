@@ -26,6 +26,11 @@ export function altitudeHistogram(frame) {
   return [...counts].map(([band, count]) => ({ band, count }));
 }
 
+/** The first point of each `step`-second UTC slot, plus the newest point. */
+export function sampleSeries(series, step) {
+  return series.filter((point, i) => i === series.length - 1 || i === 0 || Math.floor(point.t / step) !== Math.floor(series[i - 1].t / step));
+}
+
 function table(caption, head, rows) {
   const element = document.createElement('table');
   element.createCaption().textContent = caption;
@@ -106,7 +111,7 @@ export function renderTraffic(container, { series, histogram, start, end }) {
   const bandsTitle = document.createElement('h3'); bandsTitle.textContent = 'Altitude at this frame';
   const details = document.createElement('details'); details.className = 'table-view';
   const summary = document.createElement('summary'); summary.textContent = 'Show as table';
-  const sampled = series.filter((_, i) => i % 20 === 0 || i === series.length - 1);
+  const sampled = sampleSeries(series, 300);
   details.append(summary,
     table('Aircraft by altitude band at this frame', ['Band', 'Aircraft'], histogram.map((item) => [BAND_LABELS[item.band], item.count])),
     table('Aircraft over time (every 5 minutes)', ['UTC', 'Aircraft', 'Without altitude'], sampled.map((point) => [hhmmss(point.t), point.airborne, point.unknownAltitude])));

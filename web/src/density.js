@@ -16,25 +16,31 @@ export function densityPoints(frames, index) {
   return { type: 'FeatureCollection', features };
 }
 
+/** First index in a time-ordered list whose time is greater than `t`. */
+function after(items, t, timeOf) {
+  let lo = 0, hi = items.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (timeOf(items[mid]) <= t) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
 /**
  * Cache per dataset, keyed by frame time (not index), so a live window that drops old frames
- * keeps growing. Moving back filters by the current frame time: nothing later is ever shown.
+ * keeps growing. Moving back cuts the time-ordered points at the current frame time: nothing
+ * later is ever shown. The same collection is returned while the visible points do not change.
  */
 export function createDensityCache() {
-  let data = null, lastTime = -Infinity, lastMinute = null, features = [], key = null, view = null;
+  let data = null, lastTime = -Infinity, lastMinute = null, features = [], view = null;
   return (dataset, index) => {
-    if (dataset !== data) { data = dataset; lastTime = -Infinity; lastMinute = null; features = []; key = null; }
+    if (dataset !== data) { data = dataset; lastTime = -Infinity; lastMinute = null; features = []; view = null; }
     const frames = dataset?.frames ?? [];
     const now = frames[Math.min(index, frames.length - 1)]?.time ?? -Infinity;
-    let added = false;
-    for (const frame of frames) {
-      if (frame.time > now) break;
-      if (frame.time <= lastTime) continue;
-      lastTime = frame.time;
-      const m = Math.floor(frame.time / 60);
-      if (m !== lastMinute) { lastMinute = m; features.push(...framePoints(frame)); added = true; }
+    for (let i = after(frames, lastTime, (frame) => frame.time); i < frames.length && frames[i].time <= now; i += 1) {
+      lastTime = frames[i].time;
+      const m = Math.floor(lastTime / 60);
+      if (m !== lastMinute) { lastMinute = m; features.push(...framePoints(frames[i])); }
     }
-    if (added || key !== now) { key = now; view = { type: 'FeatureCollection', features: features.filter((feature) => feature.properties.t <= now) }; }
+    const count = after(features, now, (feature) => feature.properties.t);
+    if (!view || view.features.length !== count) view = { type: 'FeatureCollection', features: features.slice(0, count) };
     return view;
   };
 }

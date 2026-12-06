@@ -297,7 +297,8 @@ export class AirspaceMap {
   showDensity(collection) {
     const element = document.getElementById('airspace-map');
     element.dataset.density = String(collection?.features.length ?? 0);
-    if (!this.loaded) return;
+    if (!this.loaded || (collection && collection === this.densityShown)) return;
+    this.densityShown = collection;
     this.map.getSource('traffic-density').setData(collection ?? empty());
     // Scale intensity with the sample count so a long recording does not saturate the map.
     const k = Math.min(1, 10 / Math.sqrt(Math.max(1, collection?.features.length ?? 1)));
@@ -327,8 +328,10 @@ export class AirspaceMap {
     this.following = true;
     const target = { center: [plane.longitude, plane.latitude], zoom: 8.5 };
     if (this.is3d) Object.assign(target, { pitch: 60, bearing: Number.isFinite(plane.true_track) ? plane.true_track : this.map.getBearing() });
+    const duration = reducedMotion ? 0 : Math.max(400, this.glideMs || 0);
+    document.getElementById('airspace-map').dataset.followDuration = String(duration);
     if (reducedMotion) this.map.jumpTo(target);
-    else this.map.easeTo({ ...target, duration: Math.max(400, this.lastGlideMs || 0), easing: (t) => t });
+    else this.map.easeTo({ ...target, duration, easing: (t) => t });
   }
 
   /** The lazily loaded 3D aircraft layer (model3d.js); shown only in 3D mode. */
@@ -415,7 +418,6 @@ export class AirspaceMap {
     if (!this.loaded) return;
     const glideMs = this.glideMs;
     this.glideMs = 0;
-    this.lastGlideMs = glideMs;
     const now = performance.now();
     const visible = new Set(aircraft.map((plane) => plane.icao24));
     for (const [id, marker] of this.markers) {

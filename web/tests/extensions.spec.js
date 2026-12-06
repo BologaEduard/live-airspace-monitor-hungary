@@ -135,6 +135,7 @@ test('model switch reports when 3D cannot load and the map keeps working', async
   await openRecorded(page);
   await page.locator('label', { has: page.locator('#model3d') }).click();
   await expect(page.locator('#model-status')).toHaveText('3D model unavailable on this device');
+  await expect(page.locator('#model-preview')).toBeHidden(); // no empty canvas left behind
   await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');
   await page.locator('#timeline').fill('20');
   await expect(page.locator('#map-time')).not.toHaveText('');
@@ -159,7 +160,26 @@ test('follow keeps the camera on the aircraft and stops when it leaves', async (
   }).toBeLessThan(0.05);
   await page.locator('#timeline').fill('4');
   await expect(page.locator('#follow-aircraft')).toHaveText('Follow');
-  await expect(page.locator('#announcer')).toHaveText('Stopped following: aircraft left the recording');
+  await expect(page.locator('#announcer')).toHaveText('Stopped following: the aircraft has no position in this frame');
+});
+
+test('follow camera moves with the playback glide from the first frame on', async ({ page }) => {
+  await openPreview(page);
+  await page.locator('#timeline').fill('0');
+  await page.locator('#aircraft-select').selectOption('abc123');
+  await page.locator('#follow-aircraft').click();
+  // Record every camera duration the chase camera uses once playback starts.
+  await page.evaluate(() => {
+    window.followDurations = [];
+    const map = document.getElementById('airspace-map');
+    const timeline = document.getElementById('timeline');
+    new MutationObserver(() => { if (timeline.value !== '0') window.followDurations.push(map.dataset.followDuration); }).observe(map, { attributeFilter: ['data-follow-duration'] });
+  });
+  await page.locator('#play-toggle').click();
+  await expect.poll(() => page.evaluate(() => window.followDurations.length), { timeout: 8000 }).toBeGreaterThan(0);
+  await page.locator('#play-toggle').click();
+  // The first played frame: 5× turns the 15 s poll into 3 s, and the glide is capped at 1.4 s.
+  expect(await page.evaluate(() => window.followDurations[0])).toBe('1400');
 });
 
 test('altitude colours band the trail and leave unknown altitude dashed', async ({ page }) => {

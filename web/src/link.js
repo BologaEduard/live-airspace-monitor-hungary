@@ -14,10 +14,18 @@ export function readLink(search, datasets = []) {
   if (a !== null && /^[0-9a-f]{6}$/.test(a)) link.aircraft = a;
   const f = params.get('f');
   if (f !== null) {
-    const valid = f.split(',').filter((part) => (part.replace(/^-/, '') in FEATURES));
+    const valid = f.split(',').filter((part) => Object.hasOwn(FEATURES, part.replace(/^-/, '')));
     if (valid.length) link.features = valid.join(',');
   }
   return link;
+}
+
+/** Index of the last frame at or before `time`; null when the time is outside the recording. */
+export function frameIndexForTime(frames, time) {
+  if (!frames.length || !(time >= frames[0].time) || time > frames.at(-1).time) return null;
+  let index = 0;
+  while (index + 1 < frames.length && frames[index + 1].time <= time) index += 1;
+  return index;
 }
 
 /** Query string for the current state; time is left out in live mode (the link opens live). */
