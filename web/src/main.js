@@ -5,6 +5,7 @@ import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
 import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
 import { features } from './features.js';
+import { profileSeries, renderProfile } from './profile.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -124,8 +125,32 @@ function renderAircraft(aircraft) {
   const quality = $('quality-note');
   quality.classList.toggle('is-stale', Boolean(plane?.position_stale));
   quality.lastElementChild.textContent = !plane ? 'Choose an available aircraft or move the recording timeline.' : plane.position_stale ? `Position is ${number(plane.position_age_seconds)} seconds older than this frame. Treat it as stale.` : missing ? `${missing} telemetry field${missing === 1 ? ' is' : 's are'} unavailable. Missing values are not treated as zero.` : 'Telemetry is present for this recorded frame. This is not a model assessment.';
+  renderAircraftProfile(plane);
   $('trail-caption').textContent = plane ? `The amber trail shows where ${plane.callsign || plane.icao24} was observed up to this frame. It is not a predicted route.` : 'A trail shows observed positions, not a predicted route.';
 }
+
+function renderAircraftProfile(plane) {
+  const figure = $('profile');
+  figure.hidden = !state.selected || !state.data;
+  figure.open = features.get('profile');
+  if (figure.hidden || !figure.open) { $('profile-chart').replaceChildren(); return; }
+  const series = profileSeries(state.data.frames, state.index, state.selected, TRAIL_FRAMES);
+  const frame = currentFrame();
+  // Only alerts already visible at this frame; their own rule threshold is drawn.
+  const alerts = frame && state.dataset ? state.data.alerts.filter((entry) => entry.opened.icao24 === state.selected && visibleAt(entry.opened, frame)).map((entry) => entry.opened) : [];
+  const descent = alerts.filter((alert) => alert.alert_type === 'unusual_descent').at(-1);
+  renderProfile($('profile-chart'), series, { alerts, threshold: descent?.evidence?.threshold_descent_rate_mps ?? null });
+  const cell = (value, scale = 1, digits = 0) => (finite(value) ? number(value * scale, digits) : '—');
+  $('profile-table').replaceChildren(...series.slice(-12).reverse().map((point) => {
+    const row = document.createElement('tr');
+    [utc(point.t), cell(point.alt), cell(point.speed, 3.6), cell(point.vr, 1, 1)].forEach((text) => { const td = document.createElement('td'); td.textContent = text; row.append(td); });
+    return row;
+  }));
+  if (!plane) figure.querySelector('summary small').textContent = 'aircraft not in this frame; earlier observations shown';
+  else figure.querySelector('summary small').textContent = 'observed up to this frame, gaps are missing values';
+}
+features.onChange((name) => { if (name === 'profile') render(); });
+$('profile').addEventListener('toggle', () => features.set('profile', $('profile').open));
 
 // ---- alerts: lifecycle events become intervals; visibility never uses later frames ------
 function buildAlerts(events) {

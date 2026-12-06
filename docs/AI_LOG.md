@@ -79,6 +79,7 @@ shaped the system most, in the order I used them.
 | 12-06 | Licence and data-terms review (OpenSky, EUMETSAT, Open-Meteo, Natural Earth, packages); MIT licence for code, third-party notices, OpenSky citation; public live mode prepared for a Hugging Face Space but not activated | AI found that OpenSky terms cover non-profit research/education and that a public live service may need written permission, and that HF Docker Spaces need a paid plan; author decided to ask OpenSky first. Demand-gated polling (viewer in last 2 min, 2500 polls/UTC day), CORS allowlist: 3 new pytest, 1 new Playwright test, static build with and without `VITE_LIVE_API` checked |
 | 12-06 | OpenSky reply (ticket 838273): public websites may use the API only for feeders, no cloud servers whitelisted; public live mode dropped, local live mode kept | README updated by AI from the author's forwarded reply; code unchanged (hosted mode stays off) |
 | 12-06 | Plan for optional map features (author picked 9 of 14 proposed); task 1: feature registry and Layers card | Playwright test written first and seen failing; 19 Playwright tests; mobile screenshot showed a scrambled two-column card, changed to one scrollable row |
+| 12-06 | Task 2: flight profile chart in the aircraft card | 3 Playwright tests written first (past-only data, null altitude splits the line, descent threshold, collapse); screenshots: zero-based axes made altitude flat, changed to fitted ranges |
 
 ## Adversarial edge cases (examples)
 

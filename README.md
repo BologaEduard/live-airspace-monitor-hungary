@@ -77,6 +77,9 @@ flight-strip alerts showing the measured value against its threshold) and **Meth
 altitude get no column. During playback aircraft glide between recorded frames (display only).
 
 **Layers** card (top right of the map): *Weather* and *Traffic & airspace* switches, all off by default.
+The aircraft card has a collapsible **Recent profile**: altitude, ground speed and vertical
+rate over the trail window (up to the current frame only; missing values are gaps), alert
+marks and the descent rule threshold, with a table view.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

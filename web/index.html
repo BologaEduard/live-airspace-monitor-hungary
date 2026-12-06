@@ -132,6 +132,11 @@
               <div><dt>Vertical rate</dt><dd id="selected-vertical">Unavailable</dd></div>
               <div><dt>True track</dt><dd id="selected-track">Unavailable</dd></div>
             </dl>
+            <details class="profile" id="profile" open>
+              <summary>Recent profile <small>observed up to this frame, gaps are missing values</small></summary>
+              <svg id="profile-chart" role="img" aria-label="Altitude, ground speed and vertical rate of the selected aircraft over the last ten minutes"></svg>
+              <details class="table-view"><summary>Show values as a table</summary><table><thead><tr><th>UTC</th><th>Altitude (m)</th><th>Speed (km/h)</th><th>Vertical (m/s)</th></tr></thead><tbody id="profile-table"></tbody></table></details>
+            </details>
             <dl class="flight-facts">
               <div><dt>Registration country</dt><dd id="selected-country">Unavailable</dd></div>
               <div><dt>Geometric altitude</dt><dd id="selected-geo-altitude">Unavailable</dd></div>
