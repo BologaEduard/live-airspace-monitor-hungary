@@ -735,14 +735,20 @@ p.strip-limits { padding-left: 0; }
 @media (max-width: 820px) { .weather-detail p, .temp-readout div:nth-child(2) { display: none; } .weather-card { max-height: calc(100% - 150px); } }
 @media (max-width: 560px) {
   /* compact: both switches side by side under the readout, temperature scale below */
-  .weather-card { top: 58px; left: 10px; right: 10px; width: auto; max-height: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; padding: 4px 12px; }
-  .weather-head, .weather-hint, .weather-icon, #clouds-detail, .weather-detail p, .temp-readout div:nth-child(n+2) { display: none; }
+  /* one scrollable row of switches; open details below it */
+  .weather-card { top: 58px; left: 10px; right: 10px; width: auto; max-height: none; display: grid; grid-template-columns: repeat(5, max-content); column-gap: 18px; padding: 4px 12px; overflow-x: auto; overscroll-behavior-x: contain; mask-image: linear-gradient(90deg, black 88%, transparent); }
+  .weather-head, .weather-hint, .weather-icon, .layers-group, #clouds-detail, .weather-detail p, .temp-readout div:nth-child(n+2) { display: none; }
   .weather-layer { display: contents; }
-  .layer-clouds .weather-switch { grid-column: 1; grid-row: 1; } .layer-temperature .weather-switch { grid-column: 2; grid-row: 1; }
+  .weather-layer > .weather-switch { grid-row: 1; }
+  .weather-layer > .weather-detail { grid-column: 1 / -1; grid-row: 2; }
   .weather-name { font-size: 13px; }
-  #temperature-detail { grid-column: 1 / -1; grid-row: 2; padding: 4px 0 8px; }
+  #temperature-detail { padding: 4px 0 8px; position: sticky; left: 0; max-width: calc(100vw - 44px); }
   .weather-credit { grid-column: 1 / -1; margin-top: 0; padding: 6px 0; }
   .map-readout { max-width: calc(100% - 20px); }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } ::view-transition-new(root) { animation: none !important; } }
+
+/* Layers card groups */
+.layers-group { margin: 10px 0 2px; font-size: .72rem; font-weight: 650; color: var(--muted); letter-spacing: .01em; }
+.weather-head + .layers-group { margin-top: 2px; }

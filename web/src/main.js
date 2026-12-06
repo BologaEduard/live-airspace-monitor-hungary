@@ -4,6 +4,7 @@ import { AirspaceMap } from './map.js';
 import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
 import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
+import { features } from './features.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -626,13 +627,22 @@ function syncWeatherCard() {
   const clouds = $('weather-clouds').checked; const temperature = $('weather-temperature').checked;
   $('clouds-detail').hidden = !clouds; $('temperature-detail').hidden = !temperature;
   $('weather-hint').hidden = clouds || temperature;
-  $('weather-card').classList.toggle('is-active', clouds || temperature);
+  $('layers-card').classList.toggle('is-active', clouds || temperature || document.querySelector('#layers-card [data-feature]:checked') !== null);
   const credit = [clouds && 'Clouds: Meteosat © EUMETSAT', temperature && 'Temperature: Open-Meteo (CC BY 4.0)'].filter(Boolean).join('; ');
   $('weather-credit').textContent = credit; $('weather-credit').hidden = !credit;
   if (temperature) renderTemperature();
 }
 $('weather-clouds').addEventListener('change', (event) => { weather.setEnabled('clouds', event.target.checked); syncWeatherCard(); });
 $('weather-temperature').addEventListener('change', (event) => { weather.setEnabled('temperature', event.target.checked); syncWeatherCard(); });
+// Traffic and airspace switches only record the choice; each layer listens to the registry.
+document.querySelectorAll('#layers-card [data-feature]').forEach((input) => {
+  input.addEventListener('change', () => features.set(input.dataset.feature, input.checked));
+});
+features.onChange((name, on) => {
+  const input = document.querySelector(`#layers-card [data-feature="${name}"]`);
+  if (input) { input.checked = on; $(`${input.id}-status`).textContent = on ? 'On' : 'Off'; }
+  syncWeatherCard();
+});
 $('dataset-select').addEventListener('change', (event) => {
   const load = event.target.value === 'live' ? loadLive() : loadBundle(event.target.value);
   load.catch(() => { $('notice').hidden = false; $('notice').textContent = event.target.value === 'live' ? 'The live feed could not be reached.' : 'This replay could not be loaded.'; });

@@ -11,6 +11,8 @@ const paths = {
   cube: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
   thermometer: '<path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0Z"/><path d="M12 9v7"/>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/>',
+  density: '<circle cx="12" cy="12" r="8.5" opacity=".35"/><circle cx="12" cy="12" r="5" opacity=".65"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+  airspace: '<path d="M4 7l6-3 10 3v10l-6 3-10-3Z"/><path d="M10 4v13m4-10v13" opacity=".6"/>',
   airport: '<path d="M12 3v18M3 11l9-3 9 3M7 19l5-2 5 2"/>',
 };
 

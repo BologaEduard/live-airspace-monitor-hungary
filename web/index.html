@@ -53,9 +53,10 @@
             <div class="map-empty" id="map-empty" hidden><strong>No positions to display</strong><span>Move the timeline or clear the search.</span></div>
             <div class="map-error" id="map-error" role="alert" hidden><strong>The map could not start.</strong><span>Enable WebGL in your browser. Aircraft details remain available.</span></div>
 
-            <!-- Weather: always visible next to the map; details open only for layers that are on. -->
-            <section class="weather-card reveal" style="--order: 3" id="weather-card" aria-labelledby="weather-title">
-              <header class="weather-head"><h2 id="weather-title">Weather</h2><span id="weather-time">at map time</span></header>
+            <!-- Layers: always visible next to the map; details open only for layers that are on. -->
+            <section class="weather-card reveal" style="--order: 3" id="layers-card" aria-labelledby="layers-title">
+              <header class="weather-head"><h2 id="layers-title">Layers</h2><span id="weather-time">at map time</span></header>
+              <h3 class="layers-group">Weather</h3>
               <div class="weather-layer layer-clouds">
                 <label class="weather-switch"><input type="checkbox" role="switch" id="weather-clouds" aria-describedby="clouds-status" /><span class="weather-icon" data-icon="cloud" aria-hidden="true"></span><span class="weather-name">Satellite clouds<small id="clouds-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
                 <div class="weather-detail" id="clouds-detail" hidden>
@@ -82,6 +83,19 @@
               </div>
               <p class="weather-hint" id="weather-hint">Off by default. A layer loads from EUMETSAT or Open-Meteo only while it is on.</p>
               <p class="weather-credit" id="weather-credit" hidden></p>
+              <h3 class="layers-group">Traffic &amp; airspace</h3>
+              <div class="weather-layer layer-altcolour">
+                <label class="weather-switch"><input type="checkbox" role="switch" id="layer-altcolour" data-feature="altcolour" aria-describedby="layer-altcolour-status" /><span class="weather-icon" data-icon="route" aria-hidden="true"></span><span class="weather-name">Altitude colours<small id="layer-altcolour-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+                <div class="weather-detail" id="altcolour-detail" hidden></div>
+              </div>
+              <div class="weather-layer layer-density">
+                <label class="weather-switch"><input type="checkbox" role="switch" id="layer-density" data-feature="density" aria-describedby="layer-density-status" /><span class="weather-icon" data-icon="density" aria-hidden="true"></span><span class="weather-name">Traffic density<small id="layer-density-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+                <div class="weather-detail" id="density-detail" hidden></div>
+              </div>
+              <div class="weather-layer layer-airspace">
+                <label class="weather-switch"><input type="checkbox" role="switch" id="layer-airspace" data-feature="airspace" aria-describedby="layer-airspace-status" /><span class="weather-icon" data-icon="airspace" aria-hidden="true"></span><span class="weather-name">Airspace<small id="layer-airspace-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
+                <div class="weather-detail" id="airspace-detail" hidden></div>
+              </div>
             </section>
             <div class="dock reveal" style="--order: 2" role="toolbar" aria-label="Playback and view">
               <button class="play-button" id="play-toggle" type="button" aria-label="Play recording" disabled><span class="icon" data-icon="play" aria-hidden="true"></span></button>

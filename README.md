@@ -76,7 +76,9 @@ flight-strip alerts showing the measured value against its threshold) and **Meth
 **3D** tilts the map and draws barometric altitude as columns (×8); aircraft without
 altitude get no column. During playback aircraft glide between recorded frames (display only).
 
-**Weather** (card at the top right of the map, off by default): Meteosat infrared clouds (EUMETView WMS,
+**Layers** card (top right of the map): *Weather* and *Traffic & airspace* switches, all off by default.
+
+**Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.
 Each layer shows the latest 15-minute slot complete at the map time (clouds: slot ending
 before it; model temperature: slot not after it), so replay and real time use the same
