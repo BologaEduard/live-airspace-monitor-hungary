@@ -631,7 +631,8 @@ and the server says so. Behaviour:
 
 The public demo is a **static build**: the frontend plus the committed replay bundles in
 [data/demo/](data/demo/). It has no server, recording, model or credential; the browser
-decompresses the bundles itself. [Live mode](#live-mode-local) stays local.
+decompresses the bundles itself. [Live mode](#live-mode-local) runs locally; a public live
+view is [prepared but not active](#public-live-mode-prepared-not-active).
 
 ```powershell
 npm.cmd --prefix web run build:static
@@ -652,3 +653,51 @@ $env:STATIC_SITE = "1"; $env:PREVIEW_URL = "http://127.0.0.1:8020"; npm.cmd --pr
 
 The same test runs against the deployed site (it allows only the site's own origin):
 `$env:PREVIEW_URL = "https://airspace.bologaeduard.app"`.
+
+## Public live mode (prepared, not active)
+
+The code for a public live view is ready but switched off. Two conditions come first:
+written permission from The OpenSky Network (its terms cover non-profit research and
+education; a public live service may need a separate licence) and a Hugging Face PRO plan
+(Docker Spaces require a paid plan). Until both are met the public site stays replay only.
+
+Design: a Hugging Face Docker Space runs `serve --live` with the same causal engine. The
+static site on GitHub Pages reads its `/api/live` from the browser.
+
+- [deploy/huggingface/](deploy/huggingface/): `Dockerfile` (clones this repository, builds
+  the frontend, runs on port 7860 as a non-root user) and the Space card `README.md`.
+- Credentials: Space secrets `OPENSKY_CLIENT_ID` and `OPENSKY_CLIENT_SECRET`, read from the
+  environment by the server only.
+- Credits: the server polls only while a viewer asked in the last 2 minutes
+  (`--idle-minutes 2`) and at most 2500 times per UTC day (`--daily-poll-limit 2500`; the
+  account has 4000 credits a day). The page then shows *Starting live feed* or *Live paused*
+  with the reason. A pause is a source interval over 45 s for the engine, so it clears loss
+  baselines instead of raising contact-loss alerts.
+- Browser access: CORS allows `GET` from `https://airspace.bologaeduard.app` only, no cookies.
+- Hosted mode runs rules only (no trained model in the image) and keeps raw polls on the
+  container's temporary disk; they are lost on restart.
+
+Activation, after permission: create the Space (Docker, CPU basic) with the two files, set
+the two secrets, then set the repository variable `LIVE_API_URL` to the Space origin
+(`https://<user>-<space>.hf.space`). The Pages workflow passes it to the build as
+`VITE_LIVE_API`; empty means replay only.
+
+## Licence, data terms and citation
+
+Code: [MIT](LICENSE). Data and third-party software keep their own terms, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md):
+
+- Aircraft data © [The OpenSky Network](https://opensky-network.org), used under its
+  [Terms of Use](https://opensky-network.org/about/terms-of-use) for non-profit education.
+  The replay bundles in `data/demo/` are derived from it and are not MIT licensed.
+- Weather: Meteosat © EUMETSAT ([Data Policy](https://www-cdn.eumetsat.int/files/2026-01/45173%20-%20Data_Policy.pdf));
+  [Open-Meteo](https://open-meteo.com/en/terms) (free non-commercial API, data CC BY 4.0).
+- Map outlines: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain.
+
+OpenSky data citation: M. Schäfer, M. Strohmeier, V. Lenders, I. Martinovic, M. Wilhelm,
+"Bringing Up OpenSky: A Large-scale ADS-B Sensor Network for Research", IPSN 2014,
+pp. 83–94, doi:10.1109/IPSN.2014.6846743.
+
+This is a student project. Alerts are screening candidates, not verified incidents, and
+the system is not for operational or safety-related use.
+

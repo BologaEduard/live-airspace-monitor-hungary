@@ -1,9 +1,11 @@
-"""Local-only preview API and narrowly scoped static frontend serving."""
+"""Preview API (local, or hosted for public live mode) and narrowly scoped static serving."""
 
 import sqlite3
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from airspace_monitor.bundles import ordered_bundles
@@ -16,8 +18,16 @@ def create_app(
     web_dir: Path,
     demos: list[Path] | None = None,
     live: LiveFeed | None = None,
+    cors_origins: list[str] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Hungarian Airspace — local preview", docs_url=None, redoc_url=None)
+    app.add_middleware(GZipMiddleware, minimum_size=2048)
+    if cors_origins:
+        # Only the named site may read the API from a browser; reads only, no cookies.
+        app.add_middleware(
+            CORSMiddleware, allow_origins=cors_origins, allow_methods=["GET"],
+            allow_credentials=False,
+        )
     # Bundles are validated once at startup and served as stored gzip bytes, by index only.
     bundles = [(summary, data) for _, summary, data in ordered_bundles(demos or [])]
 
@@ -31,6 +41,7 @@ def create_app(
         if live is None:
             raise HTTPException(404, "Live mode is off. Start the server with --live.")
         response.headers["Cache-Control"] = "no-store"
+        live.touch()
         return live.snapshot(after)
 
     @app.get("/api/preview")

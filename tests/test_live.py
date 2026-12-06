@@ -13,6 +13,7 @@ from airspace_monitor.demo import build_bundle
 from airspace_monitor.detector import RuleEngine
 from airspace_monitor.hybrid import HybridEngine
 from airspace_monitor.live import (
+    DemandGate,
     LiveCollector,
     LiveFeed,
     live_engine,
@@ -226,3 +227,69 @@ def test_serve_live_refuses_to_start_without_credentials(tmp_path, monkeypatch, 
         main()
     assert stopped.value.code == 1
     assert "Cannot start live mode" in capsys.readouterr().err
+
+
+def gated_collector(tmp_path, rows, gate, feed):
+    feed.interval_seconds = 0.01
+    client = FakeClient(rows)
+    collector = LiveCollector(client, tmp_path / "h.sqlite3", feed, duration_seconds=60, gate=gate)
+    return collector, client
+
+
+def test_hosted_mode_polls_only_while_someone_is_watching(tmp_path):
+    feed = feed_for(RuleEngine())
+    gate = DemandGate(idle_seconds=0.3, daily_poll_limit=1000, check_seconds=0.01)
+    rows = synthetic_recording(aircraft=2, polls=50)
+    collector, client = gated_collector(tmp_path, rows, gate, feed)
+    collector.start()
+    assert wait_until(lambda: feed.snapshot()["status"]["state"] == "waiting")
+    assert client.calls == 0 and feed.snapshot()["status"]["wait_reason"] == "no_viewers"
+    feed.touch()  # a viewer asks for data
+    assert wait_until(lambda: client.calls >= 2)
+    assert wait_until(lambda: feed.snapshot()["status"]["wait_reason"] == "no_viewers")
+    paused_at = client.calls
+    time.sleep(0.1)
+    assert client.calls == paused_at  # nobody watching: no credits spent
+    collector.stop()
+    assert feed.snapshot()["status"]["stop_reason"] == "stopped" and client.closed
+
+
+def test_hosted_mode_stops_polling_at_the_daily_limit_and_resets_next_utc_day():
+    now = [datetime(2026, 12, 6, 23, 59, tzinfo=timezone.utc).timestamp()]
+    feed = feed_for(RuleEngine(), clock=lambda: now[0])
+    gate = DemandGate(idle_seconds=600, daily_poll_limit=2)
+    feed.touch()
+    for attempt in synthetic_recording(aircraft=2, polls=2):
+        feed.ingest(attempt)
+    assert gate.blocked(feed) == "daily_limit"
+    now[0] += 120  # 00:01 UTC, a new day
+    feed.touch()
+    assert gate.blocked(feed) is None and feed.polls_today() == 0
+    now[0] += 601
+    assert gate.blocked(feed) == "no_viewers"
+    with pytest.raises(ValueError):
+        DemandGate(idle_seconds=60, daily_poll_limit=0)
+
+
+def test_cors_allows_only_the_named_site_and_live_requests_count_as_viewers(tmp_path):
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from airspace_monitor.app import create_app
+
+    public = tmp_path / "public"
+    public.mkdir()
+    (public / "index.html").write_text("<html></html>")
+    feed = feed_for(RuleEngine())
+    site = "https://airspace.example"
+    with TestClient(create_app(None, public, [], feed, [site])) as client:
+        assert feed.idle_for() == float("inf")
+        allowed = client.get("/api/live", headers={"Origin": site})
+        assert allowed.headers["access-control-allow-origin"] == site
+        assert feed.idle_for() < 5
+        other = client.get("/api/live", headers={"Origin": "https://elsewhere.example"})
+        assert "access-control-allow-origin" not in other.headers
+        preflight = client.options(
+            "/api/live", headers={"Origin": site, "Access-Control-Request-Method": "POST"}
+        )
+        assert preflight.status_code == 400  # reads only

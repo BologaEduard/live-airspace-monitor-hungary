@@ -12,6 +12,8 @@ const utc = (value, seconds = true) => finite(value) ? new Intl.DateTimeFormat('
 const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value * 1000));
 // The public static build has no server: it reads the bundled replays as plain files.
 const STATIC_SITE = import.meta.env.MODE === 'static';
+// Public live mode: the static site reads a hosted server's API (set at build time; empty = replay only).
+const LIVE_API = /^https:\/\/[^/]+$/.test(import.meta.env.VITE_LIVE_API ?? '') ? import.meta.env.VITE_LIVE_API : '';
 const state = { live: { available: false, seq: 0, status: null, offset: 0, failed: false }, replays: [], data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false, view: 'map' };
 const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
 const SEVERITY = { critical: 3, warning: 2, info: 1 };
@@ -353,6 +355,8 @@ function liveHealth() {
   if (state.live.failed) return { state: 'source_interrupted', label: 'Local server unreachable', notice: 'The local server does not answer. The last received frames stay on screen; live updates resume when it is back.' };
   const now = Date.now() / 1000 + state.live.offset;
   const last = status.last_poll;
+  if (status.state === 'waiting' && status.wait_reason === 'daily_limit') return { state: 'stopped', label: 'Live paused', notice: "Today's OpenSky budget for this public demo is used. Live polling resumes at 00:00 UTC; the recorded replays stay available." };
+  if (status.state === 'waiting' || status.state === 'starting') return { state: 'loading', label: 'Starting live feed', notice: status.polls ? 'Live polling was paused while nobody watched. The gap is shown as a source interval, not as aircraft disappearing.' : undefined };
   if (status.state === 'stopped') return { state: 'stopped', label: 'Live stopped', notice: `Live polling stopped because ${STOP_REASONS[status.stop_reason] ?? 'of an unknown reason'}. The frames received so far can still be replayed.` };
   if (last && last.outcome !== 'success') return { state: 'source_interrupted', label: 'Source unavailable', notice: `The last OpenSky poll failed (${last.http_status ? `HTTP ${last.http_status}` : last.outcome.replaceAll('_', ' ')}). This is a provider problem, not aircraft disappearing: contact-loss alerts are paused until polls succeed.` };
   if (status.last_success_completed_at && now - status.last_success_completed_at > 3 * status.interval_seconds) return { state: 'source_interrupted', label: 'Live feed delayed', notice: `No successful poll since ${utc(status.last_success_completed_at)} UTC. Positions on screen are stale.` };
@@ -455,7 +459,7 @@ function applyLive(body) {
 async function pollLive(initial = false) {
   if (!initial && state.data?.kind !== 'live') return;
   try {
-    const response = await fetch(`/api/live?after=${initial ? 0 : state.live.seq}`, { cache: 'no-store' });
+    const response = await fetch(`${LIVE_API}/api/live?after=${initial ? 0 : state.live.seq}`, { cache: 'no-store' });
     if (!response.ok) throw new Error('Live feed unavailable');
     const body = await response.json();
     if (!initial && state.data?.kind !== 'live') return; // switched to a replay meanwhile
@@ -475,9 +479,10 @@ async function loadLive() {
 window.setInterval(() => pollLive(), LIVE_POLL_MS);
 window.setInterval(() => { if (state.data?.kind === 'live') renderSource(); }, 1000);
 async function liveAvailable() {
-  if (STATIC_SITE) return false;
+  if (STATIC_SITE && !LIVE_API) return false;
   try {
-    const response = await fetch('/api/health', { cache: 'no-store' });
+    // A sleeping hosted server can take long to wake; the replays must not wait for it.
+    const response = await fetch(`${LIVE_API}/api/health`, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
     return response.ok && (await response.json()).live === true;
   } catch { return false; }
 }

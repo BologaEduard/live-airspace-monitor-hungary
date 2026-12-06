@@ -86,7 +86,9 @@ def main() -> None:
     site.add_argument(
         "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
     )
-    serve = commands.add_parser("serve", help="Open the local web preview on loopback only.")
+    serve = commands.add_parser(
+        "serve", help="Open the web preview (loopback by default; --host for a hosted demo)."
+    )
     serve.add_argument(
         "--db", type=Path, help="Recording to read; defaults to the newest local recording."
     )
@@ -101,6 +103,18 @@ def main() -> None:
     serve.add_argument("--live-minutes", type=positive_float, default=120)
     serve.add_argument("--interval-seconds", type=positive_float, default=15)
     serve.add_argument("--model-dir", type=Path, default=Path("artifacts/models"))
+    serve.add_argument("--host", default="127.0.0.1", help="Bind address (0.0.0.0 in a container).")
+    serve.add_argument(
+        "--cors-origin", action="append", default=[], help="Site allowed to read the API."
+    )
+    serve.add_argument(
+        "--idle-minutes", type=positive_float,
+        help="Hosted live mode: poll only while a viewer asked within this many minutes.",
+    )
+    serve.add_argument(
+        "--daily-poll-limit", type=positive_int, help="Hosted live mode: polls per UTC day."
+    )
+    serve.add_argument("--data-dir", type=Path, help="Where live raw recordings are stored.")
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
@@ -137,6 +151,7 @@ def main() -> None:
         if args.live:
             from airspace_monitor.config import BoundingBox
             from airspace_monitor.live import (
+                DemandGate,
                 LiveCollector,
                 LiveFeed,
                 live_engine,
@@ -148,7 +163,14 @@ def main() -> None:
             except ValueError as error:
                 parser.exit(1, f"Cannot start live mode: {error}\n")
             engine, model = live_engine(args.model_dir)
-            database = live_recording_path(root / "data" / "raw")
+            data_dir = args.data_dir or root / "data" / "raw"
+            data_dir.mkdir(parents=True, exist_ok=True)
+            database = live_recording_path(data_dir)
+            gate = None
+            if args.idle_minutes is not None or args.daily_poll_limit is not None:
+                gate = DemandGate(
+                    (args.idle_minutes or 2) * 60, args.daily_poll_limit or 2000
+                )
             bbox = BoundingBox()
             feed = LiveFeed(
                 engine,
@@ -162,20 +184,25 @@ def main() -> None:
                 database,
                 feed,
                 duration_seconds=args.live_minutes * 60,
+                gate=gate,
             )
             print(
                 f"Live mode: polling every {args.interval_seconds:g} s for up to "
                 f"{args.live_minutes:g} min into {database.name}"
                 + ("" if model else " (rules only: no trained model found)")
+                + (
+                    f"; only while viewed, at most {gate.daily_poll_limit} polls per UTC day"
+                    if gate else ""
+                )
             )
         try:
-            app = create_app(recording, web_dir, demos, feed)
+            app = create_app(recording, web_dir, demos, feed, args.cors_origin)
         except (OSError, ValueError):
             parser.exit(1, "Cannot load the replay bundle.\n")
         if collector is not None:
             collector.start()
         try:
-            uvicorn.run(app, host="127.0.0.1", port=args.port)
+            uvicorn.run(app, host=args.host, port=args.port)
         finally:
             if collector is not None:
                 collector.stop()

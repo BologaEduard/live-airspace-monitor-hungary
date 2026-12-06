@@ -63,7 +63,11 @@ class LiveFeed:
             "last_poll": None,
             "last_success_completed_at": None,
             "next_poll_at": None,
+            "wait_reason": None,
+            "polls_today": 0,
+            "day": None,
         }
+        self.last_viewer: float | None = None
 
     def ingest(self, attempt: dict) -> None:
         with self.lock:
@@ -79,6 +83,10 @@ class LiveFeed:
                 self.frames.append((self.seq, frame))
             status = self.status
             status["state"] = "running"
+            status["wait_reason"] = None
+            today = _utc_day(self.clock())
+            status["polls_today"] = status["polls_today"] + 1 if status["day"] == today else 1
+            status["day"] = today
             status["polls"] += 1
             status["failed_polls"] += attempt["outcome"] != "success"
             status["last_poll"] = {
@@ -95,6 +103,25 @@ class LiveFeed:
     def schedule(self, delay: float) -> None:
         with self.lock:
             self.status["next_poll_at"] = round(self.clock() + delay, 1)
+
+    def touch(self) -> None:
+        """A viewer asked for data; hosted mode polls only while someone is watching."""
+        with self.lock:
+            self.last_viewer = self.clock()
+
+    def polls_today(self) -> int:
+        with self.lock:
+            same_day = self.status["day"] == _utc_day(self.clock())
+            return self.status["polls_today"] if same_day else 0
+
+    def idle_for(self) -> float:
+        with self.lock:
+            return float("inf") if self.last_viewer is None else self.clock() - self.last_viewer
+
+    def wait(self, reason: str) -> None:
+        with self.lock:
+            if self.status["state"] != "stopped":
+                self.status.update(state="waiting", wait_reason=reason, next_poll_at=None)
 
     def stop(self, reason: str) -> None:
         with self.lock:
@@ -128,6 +155,10 @@ class LiveFeed:
             }
 
 
+def _utc_day(moment: float) -> str:
+    return datetime.fromtimestamp(moment, timezone.utc).date().isoformat()
+
+
 def _epoch(value: object) -> int | None:
     try:
         parsed = datetime.fromisoformat(value)  # type: ignore[arg-type]
@@ -154,6 +185,49 @@ class _FeedingStore:
         return row_id
 
 
+class _Stopped(Exception):
+    pass
+
+
+class DemandGate:
+    """Hosted mode: poll only while a viewer asked recently and today's budget is not used.
+
+    The engine treats the resulting gap like any long source interval (over 45 s): loss
+    baselines are cleared, so a pause never produces contact-loss alerts.
+    """
+
+    def __init__(self, idle_seconds: float, daily_poll_limit: int, check_seconds: float = 1):
+        if not idle_seconds > 0 or type(daily_poll_limit) is not int or daily_poll_limit < 1:
+            raise ValueError("Idle time and daily poll limit must be positive.")
+        self.idle_seconds, self.daily_poll_limit = idle_seconds, daily_poll_limit
+        self.check_seconds = check_seconds
+
+    def blocked(self, feed: LiveFeed) -> str | None:
+        if feed.polls_today() >= self.daily_poll_limit:
+            return "daily_limit"
+        if feed.idle_for() > self.idle_seconds:
+            return "no_viewers"
+        return None
+
+
+class _GatedClient:
+    def __init__(self, client, gate: DemandGate, feed: LiveFeed, stop: threading.Event):
+        self.client, self.gate, self.feed, self.stop = client, gate, feed, stop
+        self.bbox = client.bbox
+
+    def fetch_states(self) -> CollectionAttempt:
+        while (reason := self.gate.blocked(self.feed)) is not None:
+            self.feed.wait(reason)
+            if self.stop.wait(self.gate.check_seconds):
+                raise _Stopped
+        if self.stop.is_set():
+            raise _Stopped
+        return self.client.fetch_states()
+
+    def close(self) -> None:
+        self.client.close()
+
+
 class LiveCollector:
     """Runs `collect` in a daemon thread; `stop()` ends it at the next wait."""
 
@@ -165,10 +239,12 @@ class LiveCollector:
         *,
         duration_seconds: float,
         max_polls: int | None = None,
+        gate: DemandGate | None = None,
     ) -> None:
-        self.client, self.database, self.feed = client, database, feed
+        self.database, self.feed = database, feed
         self.duration_seconds, self.max_polls = duration_seconds, max_polls
         self._stop = threading.Event()
+        self.client = client if gate is None else _GatedClient(client, gate, feed, self._stop)
         self.thread = threading.Thread(target=self._run, name="live-collector", daemon=True)
         self.summary = None
 
@@ -201,6 +277,8 @@ class LiveCollector:
                     sleep=self._sleep,
                 )
             reason = "stopped" if self._stop.is_set() else self.summary.stop_reason
+        except _Stopped:
+            reason = "stopped"
         except Exception:  # noqa: BLE001 - the UI must see that live mode ended
             reason = "collector_error"
         finally:

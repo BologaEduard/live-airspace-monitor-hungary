@@ -34,6 +34,9 @@ jobs:
           python -m pip install .
           npm ci --prefix web
       - name: Build static site
+        env:
+          # Empty until public live mode is approved; then the hosted API's https origin.
+          VITE_LIVE_API: ${{ vars.LIVE_API_URL }}
         run: |
           npm --prefix web run build:static
           python -m airspace_monitor build-site --site-dir web/dist

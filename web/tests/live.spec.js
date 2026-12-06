@@ -76,3 +76,10 @@ test('a failed poll is shown as a provider problem and a stopped session says wh
   await expect(page.locator('#source-badge')).toHaveAttribute('data-state', 'stopped');
   await expect(page.locator('#notice')).toContainText('Live polling stopped');
 });
+
+test('a hosted demo that used its daily budget says so and when it resumes', async ({ page }) => {
+  const feed = { seq: 1, frames: [frame(0)], status: status(1, { state: 'waiting', wait_reason: 'daily_limit', next_poll_at: null }) };
+  await open(page, feed);
+  await expect(page.locator('#source-badge')).toHaveText('Live paused');
+  await expect(page.locator('#notice')).toContainText('resumes at 00:00 UTC');
+});
