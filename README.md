@@ -165,8 +165,10 @@ WCAG 2.1 AA checks (axe-core) of every view in both themes, label and layout che
 reference screenshots (`tests/visual.spec.js`, local baselines; refresh deliberately with
 `--update-snapshots`).
 
-`node web/scripts/demo-video.mjs` (from `web/`, with the local server running) records a
-scripted 1920×1080 tour with a caption per scene into `demo-video/` (ignored by Git).
+Demo video (3:00, output in `demo-video/`, ignored by Git): with `serve --live ... --port 8030`
+running, `node web/scripts/demo-video.mjs` records the scripted tour (live part, then the
+archive replay) and `node web/scripts/demo-cut.mjs <music file>` adds the 3 s opening and
+closing cards and background music. `DEMO_SKIP_LIVE=1` dry-runs the archive part without live.
 
 ## Collect airspace data
 

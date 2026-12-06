@@ -120,3 +120,4 @@ shaped the system most, in the order I used them.
   reset on ground contact, oversized integers guarded.
 - No manual code corrections by the author so far; decisions (English UI, Night atlas,
   order of work) were made by the author.
+| 12-06 | 3-minute demo video: live and archive tour, opening and closing cards, background music | AI checked the requirement in SPEC.md first (optional, about 3 minutes, live tracking, replay, alerts). Author started live mode with their own credentials (not seen by the AI) and chose the music (Pixabay). AI scripted the tour with a visible cursor, sparse captions and highlight rings, dry-ran the archive part, and fixed two weak shots from frame checks (zoomed-in map before layers, nearly empty alert log). |
