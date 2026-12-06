@@ -98,6 +98,9 @@ the selected trail as a ribbon at altitude ×8.
 **Traffic density** (Layers card, off by default) is a heatmap of positions from one poll per
 minute between the start of the recording and the current frame, never later; in live mode it
 grows with each poll.
+The Alerts view adds **Traffic**: aircraft in the observation box over time up to the current
+frame (later times hatched as not yet known, aircraft without altitude dashed) and the altitude
+bands of the current frame, with a table view.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

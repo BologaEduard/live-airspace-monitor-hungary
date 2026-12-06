@@ -549,6 +549,40 @@ p.strip-limits { padding-left: 0; }
 .chart-card.is-drawn .discord-dots i { animation: pop-in 320ms var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms + 150ms); }
 .chart-tip { position: fixed; z-index: 50; max-width: 300px; margin: 0; padding: 7px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 650; line-height: 1.4; pointer-events: none; box-shadow: var(--elevate); }
 .table-view { margin-top: 14px; }
+.traffic { margin-top: 28px; position: relative; }
+.traffic h2 { font-size: 15px; margin: 0 0 4px; }
+.traffic h3 { font-size: 13px; margin: 16px 0 6px; }
+.traffic-caption { margin: 0 0 8px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.traffic-chart { position: relative; }
+.traffic-svg, .histogram-svg { display: block; overflow: visible; }
+.traffic-svg .grid-line { stroke: var(--line); stroke-width: 1; }
+.traffic-svg .axis-label { fill: var(--muted); font-size: 10.5px; text-anchor: middle; }
+.traffic-svg .axis-label.is-y { text-anchor: end; }
+.traffic-svg .axis-label.is-start { text-anchor: start; }
+.traffic-svg .axis-label.is-end { text-anchor: end; }
+.traffic-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.traffic-line.is-unknown { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.traffic-now { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+.traffic .hover-line { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
+.chart-tip { position: absolute; top: -6px; width: 150px; padding: 4px 6px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 11px; line-height: 1.35; pointer-events: none; }
+.band-label { fill: var(--muted); font-size: 11.5px; text-anchor: end; }
+.bar-value { fill: var(--ink); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.histogram-bar[data-band='<1000'] { fill: #6aabf1; }
+.histogram-bar[data-band='1000-3000'] { fill: #338ced; }
+.histogram-bar[data-band='3000-6000'] { fill: #2370cd; }
+.histogram-bar[data-band='6000-9000'] { fill: #1757ac; }
+.histogram-bar[data-band='>=9000'] { fill: #0e3d7e; }
+.histogram-bar[data-band='unknown'] { fill: #7d8a93; }
+[data-theme='dark'] .histogram-bar[data-band='<1000'] { fill: #257de0; }
+[data-theme='dark'] .histogram-bar[data-band='1000-3000'] { fill: #519ced; }
+[data-theme='dark'] .histogram-bar[data-band='3000-6000'] { fill: #84b9f3; }
+[data-theme='dark'] .histogram-bar[data-band='6000-9000'] { fill: #b6d5f8; }
+[data-theme='dark'] .histogram-bar[data-band='>=9000'] { fill: #eef6ff; }
+[data-theme='dark'] .histogram-bar[data-band='unknown'] { fill: #93a1aa; }
+.traffic .table-view table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.traffic .table-view caption { text-align: left; font-weight: 650; padding: 4px 0; }
+.traffic .table-view th, .traffic .table-view td { text-align: right; padding: 2px 4px; border-bottom: 1px solid var(--line); }
+.traffic .table-view th:first-child, .traffic .table-view td:first-child { text-align: left; }
 .table-view summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--accent); }
 .limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .limits li { padding: 14px 16px; border-left: 3px solid var(--amber); border-radius: 0 10px 10px 0; background: var(--surface); font-size: 13px; line-height: 1.6; color: var(--muted); transition: transform 200ms var(--ease); }

@@ -196,3 +196,22 @@ test('density uses only frames up to now', async ({ page }) => {
   await page.locator('label', { has: page.locator('#layer-density') }).click();
   await expect(map).toHaveAttribute('data-density', '0');
 });
+
+test('traffic statistics stop at the current frame', async ({ page }) => {
+  await openRecorded(page);
+  await page.locator('#timeline').fill('100');
+  const mapTime = await page.locator('#map-time').textContent();
+  const visible = Number((await page.locator('#visible-count').textContent()).match(/\d+/)[0]);
+  await page.locator('#tab-alerts').click();
+  const traffic = page.locator('#traffic');
+  await expect(traffic).toBeVisible();
+  const last = traffic.locator('.traffic-now[data-t]');
+  await expect(last).toHaveCount(1);
+  const t = Number(await last.getAttribute('data-t'));
+  expect(new Date(t * 1000).toISOString().slice(11, 19) + ' UTC').toBe(mapTime);
+  await expect(traffic.locator('.future')).toHaveCount(1);
+  const counts = await traffic.locator('.histogram-bar').evaluateAll((bars) => bars.map((bar) => Number(bar.dataset.count)));
+  expect(counts).toHaveLength(6);
+  expect(counts.reduce((a, b) => a + b, 0)).toBe(visible);
+  await expect(traffic.locator('details.table-view table')).toHaveCount(2);
+});

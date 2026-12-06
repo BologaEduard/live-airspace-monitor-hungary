@@ -7,6 +7,7 @@ import { MethodView } from './method.js';
 import { features } from './features.js';
 import { ALTITUDE_BANDS, BAND_LABELS, BAND_SHORT } from './bands.js';
 import { createDensityCache } from './density.js';
+import { altitudeHistogram, renderTraffic, trafficSeries } from './traffic.js';
 import { profileSeries, renderProfile } from './profile.js';
 import { typeShape } from './aircraft-types.js';
 
@@ -381,6 +382,8 @@ function renderAlertLog(entering = false) {
   if (frame) rows.forEach((row) => { row.position = alertPosition(row.event.icao24, row.event, frame); });
   const activeCount = rows.filter((row) => row.active).length;
   $('alerts-summary').textContent = !frame ? 'No recording loaded.' : `${rows.length} alert${rows.length === 1 ? '' : 's'} opened up to ${utc(frame.time)} UTC${state.dataset ? `, ${activeCount} still active` : ''}. Later alerts appear as the timeline moves.`;
+  const allFrames = state.data?.frames ?? [];
+  renderTraffic($('traffic-body'), { series: frame ? trafficSeries(allFrames, state.index) : [], histogram: altitudeHistogram(frame), start: allFrames[0]?.time, end: allFrames.at(-1)?.time });
   board.render({
     frame, frames: state.data?.frames ?? [], rows, selected: state.selected,
     bbox: state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 },
