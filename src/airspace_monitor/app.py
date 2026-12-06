@@ -19,6 +19,7 @@ def create_app(
     demos: list[Path] | None = None,
     live: LiveFeed | None = None,
     cors_origins: list[str] | None = None,
+    aircraft: Path | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Hungarian Airspace — local preview", docs_url=None, redoc_url=None)
     app.add_middleware(GZipMiddleware, minimum_size=2048)
@@ -34,6 +35,16 @@ def create_app(
     @app.get("/api/health")
     def health() -> dict:
         return {"status": "ok", "mode": "local-preview", "live": live is not None}
+
+    aircraft_info = None
+    if aircraft is not None and aircraft.is_file():
+        aircraft_info = aircraft.read_text(encoding="utf-8")
+
+    @app.get("/api/aircraft")
+    def aircraft_details() -> Response:
+        # Type and registration for the bundled aircraft (OpenSky aircraft database subset).
+        body = aircraft_info or '{"source": null, "aircraft": {}}'
+        return Response(body, media_type="application/json", headers={"Cache-Control": "no-cache"})
 
     @app.get("/api/live")
     def live_feed(response: Response, after: int = Query(0, ge=0)) -> dict:

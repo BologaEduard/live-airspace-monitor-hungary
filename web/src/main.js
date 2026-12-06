@@ -6,6 +6,7 @@ import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
 import { features } from './features.js';
 import { profileSeries, renderProfile } from './profile.js';
+import { typeShape } from './aircraft-types.js';
 
 const $ = (id) => document.getElementById(id);
 const finite = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -119,6 +120,11 @@ function renderAircraft(aircraft) {
   renderMeasurement('selected-speed', finite(plane?.velocity) ? plane.velocity * 3.6 : null, 'km/h');
   renderMeasurement('selected-vertical', plane?.vertical_rate, 'm/s', 1);
   renderMeasurement('selected-track', plane?.true_track, 'deg');
+  const info = aircraftDetails(state.selected);
+  $('selected-type').textContent = info?.model || info?.typecode ? [info.model, info.typecode && `(${info.typecode})`].filter(Boolean).join(' ') : 'Unknown';
+  $('selected-type').dataset.shape = selectedShape();
+  $('selected-registration').textContent = info?.registration || 'Unknown';
+  $('selected-operator').textContent = info?.operator || 'Unknown';
   $('selected-country').textContent = plane?.registration_country || 'Unavailable';
   $('selected-geo-altitude').textContent = finite(plane?.geo_altitude) ? `${number(plane.geo_altitude)} m` : 'Unavailable';
   $('selected-squawk').textContent = plane?.squawk || 'Unavailable';
@@ -130,6 +136,20 @@ function renderAircraft(aircraft) {
   renderAircraftProfile(plane);
   $('trail-caption').textContent = plane ? `The amber trail shows where ${plane.callsign || plane.icao24} was observed up to this frame. It is not a predicted route.` : 'A trail shows observed positions, not a predicted route.';
 }
+
+// Type and registration (OpenSky aircraft database subset for the bundled aircraft).
+const aircraftInfo = { source: null, aircraft: {} };
+function aircraftDetails(icao) { return icao ? aircraftInfo.aircraft[icao] ?? null : null; }
+function selectedShape() { const info = aircraftDetails(state.selected); return typeShape(info?.typecode, info?.aircraft_class); }
+fetch(STATIC_SITE ? '/aircraft.json' : '/api/aircraft', { cache: 'no-cache' })
+  .then((response) => (response.ok ? response.json() : null))
+  .then((body) => {
+    if (!body || typeof body.aircraft !== 'object') return;
+    Object.assign(aircraftInfo, body);
+    if (body.source) $('aircraft-source').textContent = `Aircraft details: ${body.source}, crowdsourced, may be incomplete.`;
+    if (state.data) render();
+  })
+  .catch(() => { /* details stay Unknown */ });
 
 function renderAircraftProfile(plane) {
   const figure = $('profile');

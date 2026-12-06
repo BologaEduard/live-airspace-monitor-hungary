@@ -37,6 +37,14 @@ def ordered_bundles(paths: list[Path]) -> list[tuple[Path, dict, bytes]]:
     return loaded
 
 
+def publish_aircraft(aircraft: Path, site_dir: Path) -> None:
+    """Copy the aircraft details file (validated JSON object) next to the frontend."""
+    document = json.loads(aircraft.read_text(encoding="utf-8"))
+    if not isinstance(document, dict) or not isinstance(document.get("aircraft"), dict):
+        raise ValueError("Aircraft details file must hold an 'aircraft' object.")
+    (site_dir / "aircraft.json").write_text(json.dumps(document), encoding="utf-8")
+
+
 def build_static_site(demos: list[Path], site_dir: Path) -> list[dict]:
     """Copy validated bundles into a built frontend and write the replay manifest."""
     if not (site_dir / "index.html").is_file():

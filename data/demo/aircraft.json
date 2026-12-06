@@ -1,0 +1,4622 @@
+{
+ "source": "OpenSky aircraft database (aircraft-database-complete-2025-08.csv)",
+ "aircraft": {
+  "0101b7": {
+   "registration": "SU-GEG",
+   "manufacturer": "Boeing",
+   "model": "737NG 800/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "0101bb": {
+   "registration": "SU-GEK",
+   "manufacturer": "Boeing",
+   "model": "737NG 800/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "0101be": {
+   "registration": "SU-GEN",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "0101e0": {
+   "registration": "SU-GEW",
+   "manufacturer": "Boeing",
+   "model": "787-9",
+   "typecode": "B789",
+   "operator": "Egyptair",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "01023c": {
+   "registration": "SU-BUT",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "010245": {
+   "registration": "SU-GFU",
+   "manufacturer": "Airbus Industrie",
+   "model": "A321-251NX",
+   "typecode": "A21N",
+   "operator": "Egyptair",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "010262": {
+   "registration": "SU-GFX",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Egyptair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "010284": {
+   "registration": "SU-NMK",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "Nesma Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "02a1a3": {
+   "registration": "TS-IND",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "02a1ad": {
+   "registration": null,
+   "manufacturer": null,
+   "model": null,
+   "typecode": null,
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "06a069": {
+   "registration": "A7-BAE",
+   "manufacturer": "Boeing",
+   "model": "777 3DZER",
+   "typecode": "B77W",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a097": {
+   "registration": "A7-AHP",
+   "manufacturer": "Airbus",
+   "model": "A320 232SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a09a": {
+   "registration": "A7-AHS",
+   "manufacturer": "Airbus",
+   "model": "A320 232",
+   "typecode": "A320",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a0a8": {
+   "registration": "A7-BCD",
+   "manufacturer": "Boeing",
+   "model": "787 8",
+   "typecode": "B788",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a0ba": {
+   "registration": "A7-BCV",
+   "manufacturer": "Boeing",
+   "model": "787 8",
+   "typecode": "B788",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a0c0": {
+   "registration": "A7-BDB",
+   "manufacturer": "Boeing",
+   "model": "787 8",
+   "typecode": "B788",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a0e4": {
+   "registration": "A7-AME",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a107": {
+   "registration": "A7-ALS",
+   "manufacturer": "Airbus",
+   "model": "Airbus A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a111": {
+   "registration": "A7-AOC",
+   "manufacturer": null,
+   "model": "Airbus A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "06a123": {
+   "registration": "A7-ANG",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a124": {
+   "registration": "A7-ANH",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a126": {
+   "registration": "A7-ANJ",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a129": {
+   "registration": "A7-ANM",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a12b": {
+   "registration": "A7-ANO",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a12e": {
+   "registration": "A7-ANR",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a12f": {
+   "registration": "A7-ANS",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a148": {
+   "registration": "A7-APG",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "06a14a": {
+   "registration": "A7-API",
+   "manufacturer": "Airbus Industrie",
+   "model": "A380-800",
+   "typecode": "A388",
+   "operator": "Qatar Airways",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L4J"
+  },
+  "06a2af": {
+   "registration": "A7-BEK",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777 3DZER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2b5": {
+   "registration": "A7-BEQ",
+   "manufacturer": "Boeing",
+   "model": null,
+   "typecode": "B77W",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2c4": {
+   "registration": "A7-BEU",
+   "manufacturer": "Boeing",
+   "model": "777-3DZ(ER)",
+   "typecode": "B77W",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2ea": {
+   "registration": "A7-BHG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2ef": {
+   "registration": "A7-BHL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2f1": {
+   "registration": "A7-BHN",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2f3": {
+   "registration": "A7-BHP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "06a2f4": {
+   "registration": "A7-BHQ",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "06a2f6": {
+   "registration": "A7-BHS",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "06a2f7": {
+   "registration": "A7-BHT",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "06a2fa": {
+   "registration": "A7-BHW",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Qatar Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "3003af": {
+   "registration": "I-ADJO",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "300782": {
+   "registration": "I-ADJW",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "342091": {
+   "registration": "EC-ILS",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "34620d": {
+   "registration": "EC-NFK",
+   "manufacturer": "Airbus",
+   "model": "320-271N",
+   "typecode": "A20N",
+   "operator": "Vueling Airlines - S.a. - Spain",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "356342": {
+   "registration": "T.24-02",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A332",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3949e3": {
+   "registration": "F-GSPD",
+   "manufacturer": "Boeing",
+   "model": "777 228ER",
+   "typecode": "B772",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3965a3": {
+   "registration": "F-GZND",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-328(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "398563": {
+   "registration": "F-HBLD",
+   "manufacturer": "Embraer",
+   "model": "EMB-190 LR",
+   "typecode": "E190",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "39bdaf": {
+   "registration": "F-HPNP",
+   "manufacturer": null,
+   "model": "Airbus A220-300",
+   "typecode": "BCS3",
+   "operator": "Air France",
+   "category": null,
+   "aircraft_class": null
+  },
+  "39bdb2": {
+   "registration": "F-HPNS",
+   "manufacturer": null,
+   "model": "Airbus A220-300",
+   "typecode": "BCS3",
+   "operator": "Air France",
+   "category": null,
+   "aircraft_class": null
+  },
+  "39d2ad": {
+   "registration": "F-HUVN",
+   "manufacturer": null,
+   "model": "Airbus A350-941",
+   "typecode": "A359",
+   "operator": "Air France",
+   "category": null,
+   "aircraft_class": null
+  },
+  "3c0ac7": {
+   "registration": "D-ATCC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c458b": {
+   "registration": "D-AALK",
+   "manufacturer": "Boeing",
+   "model": "777-FBT",
+   "typecode": "B77L",
+   "operator": "Aerologic",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c4590": {
+   "registration": "D-AALP",
+   "manufacturer": "Boeing",
+   "model": "777-F",
+   "typecode": "B77L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c4599": {
+   "registration": "D-AALY",
+   "manufacturer": null,
+   "model": "Boeing 777-F",
+   "typecode": "B77L",
+   "operator": "DHL Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "3c54a1": {
+   "registration": "D-AEEA",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Eurowings",
+   "category": null,
+   "aircraft_class": null
+  },
+  "3c56ec": {
+   "registration": "D-AEWL",
+   "manufacturer": "Airbus",
+   "model": "A320 214SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c5ee9": {
+   "registration": "D-AGWI",
+   "manufacturer": "Airbus",
+   "model": "A319 132",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c5ef8": {
+   "registration": "D-AGWX",
+   "manufacturer": "Airbus",
+   "model": "A319 132",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c6449": {
+   "registration": "D-AIBI",
+   "manufacturer": "Airbus",
+   "model": "A319 112",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c64a5": {
+   "registration": "D-AIEE",
+   "manufacturer": "Airbus Industrie",
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Lufthansa",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c64a9": {
+   "registration": "D-AIEI",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c64f4": {
+   "registration": "D-AIGT",
+   "manufacturer": "Airbus",
+   "model": "A340 313X",
+   "typecode": "A343",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "3c65c2": {
+   "registration": "D-AINB",
+   "manufacturer": "Airbus",
+   "model": "A320 271NSL",
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c65d8": {
+   "registration": "D-AINX",
+   "manufacturer": "A320-271n",
+   "model": "Airbus A320-271N",
+   "typecode": "A20N",
+   "operator": "Lufthansa",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c6669": {
+   "registration": "D-AISI",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": "Lufthansa",
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "3c666a": {
+   "registration": "D-AISJ",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c666c": {
+   "registration": "D-AISL",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c66a8": {
+   "registration": "D-AIUH",
+   "manufacturer": "Airbus",
+   "model": "A320 214SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c66c4": {
+   "registration": "D-AIVD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c6748": {
+   "registration": "D-AIZH",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3c7879": {
+   "registration": "D-ANCY",
+   "manufacturer": null,
+   "model": "Airbus A320-271N",
+   "typecode": "A20N",
+   "operator": "Condor",
+   "category": null,
+   "aircraft_class": null
+  },
+  "3c7a49": {
+   "registration": "D-ANRI",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A339",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "3cea41": {
+   "registration": "D-CQAB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "LJ45",
+   "operator": "Quick Air Jet Charter",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4008b1": {
+   "registration": "G-EUPP",
+   "manufacturer": "Airbus Industrie",
+   "model": "AIRBUS A319-131",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "40665f": {
+   "registration": "G-TAWB",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 737-8K5",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "406752": {
+   "registration": "G-EZWA",
+   "manufacturer": "Airbus Sas",
+   "model": "AIRBUS A320-214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "40688e": {
+   "registration": "G-ZBJA",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 787-8 Dreamliner",
+   "typecode": "B788",
+   "operator": null,
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "406a9f": {
+   "registration": "G-ZBJH",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 787-8 Dreamliner",
+   "typecode": "B788",
+   "operator": null,
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "406add": {
+   "registration": "G-TCDD",
+   "manufacturer": "Airbus Sas",
+   "model": "AIRBUS A321-211",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "406b8b": {
+   "registration": "G-ODSS",
+   "manufacturer": "Cameron Balloons Ltd",
+   "model": "CAMERON G-RAIL-90",
+   "typecode": "BALL",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "406d7b": {
+   "registration": "G-ZBKE",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4070e4": {
+   "registration": "G-JZHP",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 737-800",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4071c7": {
+   "registration": "G-CLBA",
+   "manufacturer": "Boeing Company",
+   "model": "BOEING 747-428F",
+   "typecode": "B744",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "407798": {
+   "registration": "G-XWBB",
+   "manufacturer": "Airbus",
+   "model": "350-1041",
+   "typecode": "A35K",
+   "operator": "British Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4077ba": {
+   "registration": "G-DRTU",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4079e9": {
+   "registration": "G-GHSV",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "BE20",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "407b8b": {
+   "registration": "G-WUKP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "407bf4": {
+   "registration": "G-CLXU",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "EUPA",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L1P"
+  },
+  "407f64": {
+   "registration": "G-EJCD",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "easyJet",
+   "category": null,
+   "aircraft_class": null
+  },
+  "407fc2": {
+   "registration": "G-WUKV",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "407ff4": {
+   "registration": "G-WUKZ",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "408055": {
+   "registration": "G-DMCC",
+   "manufacturer": null,
+   "model": "Lange Antares 18T",
+   "typecode": "GLID",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "40805d": {
+   "registration": "G-WUND",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "42441f": {
+   "registration": "VQ-BBM",
+   "manufacturer": "Boeing",
+   "model": "747 83QF",
+   "typecode": "B748",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "4246a2": {
+   "registration": "VP-BMG",
+   "manufacturer": null,
+   "model": "Boeing 777-F",
+   "typecode": "B77L",
+   "operator": "Silk Way West Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "424725": {
+   "registration": "VP-CBC",
+   "manufacturer": null,
+   "model": "Embraer Legacy 650",
+   "typecode": "E35L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4247b9": {
+   "registration": "VP-CPF",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "CL35",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44001a": {
+   "registration": "OE-LBN",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44001e": {
+   "registration": "OE-LAY",
+   "manufacturer": "Boeing",
+   "model": "767 3Z9ER/W",
+   "typecode": "B763",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440050": {
+   "registration": "OE-LBR",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44006e": {
+   "registration": "OE-LBU",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44008f": {
+   "registration": "OE-9125",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "SF25",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L1P"
+  },
+  "4400dc": {
+   "registration": "OE-IDT",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44020a": {
+   "registration": "OE-LXA",
+   "manufacturer": "Airbus Industrie",
+   "model": "A320-216",
+   "typecode": "A320",
+   "operator": "Austrian Airlines",
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "44023c": {
+   "registration": "OE-FOA",
+   "manufacturer": "Cessna",
+   "model": "Cessna Citation CJ2+",
+   "typecode": "C25A",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440549": {
+   "registration": "OE-LBV",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440606": {
+   "registration": "OE-LZC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440607": {
+   "registration": "OE-LZB",
+   "manufacturer": "Airbus Industrie",
+   "model": "A320-214",
+   "typecode": "A320",
+   "operator": "Austrian Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440667": {
+   "registration": "OE-LBK",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440668": {
+   "registration": "OE-LBL",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440822": {
+   "registration": "OE-LWF",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440823": {
+   "registration": "OE-LWG",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "44082a": {
+   "registration": "OE-LWN",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440c8c": {
+   "registration": "OE-LBA",
+   "manufacturer": "Airbus",
+   "model": "A321 111",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440c8e": {
+   "registration": "OE-LBC",
+   "manufacturer": "Airbus",
+   "model": "A321 111",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "440d71": {
+   "registration": "OE-LZP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": "Austrian Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "451d85": {
+   "registration": "LZ-SOF",
+   "manufacturer": "Embraer",
+   "model": "EMB-190 AR",
+   "typecode": "E190",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "451d8c": {
+   "registration": "LZ-BUR",
+   "manufacturer": "Embraer",
+   "model": "EMB-190 100",
+   "typecode": "E190",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "452087": {
+   "registration": "LZ-BHM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4520aa": {
+   "registration": "LZ-FBG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "452124": {
+   "registration": "LZ-ROM",
+   "manufacturer": null,
+   "model": "Airbus A220-300",
+   "typecode": "BCS3",
+   "operator": "Bulgaria Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "45212f": {
+   "registration": "LZ-KPD",
+   "manufacturer": null,
+   "model": "Cessna 680A Citation Latitude",
+   "typecode": "C68A",
+   "operator": "Air Volta",
+   "category": null,
+   "aircraft_class": null
+  },
+  "452172": {
+   "registration": "LZ-EAK",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "Electra Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "45b423": {
+   "registration": "OY-MAC",
+   "manufacturer": null,
+   "model": "Boeing 777-F",
+   "typecode": "B77L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "45d962": {
+   "registration": "OY-VKB",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Sunclass Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "461f09": {
+   "registration": "OH-LTP",
+   "manufacturer": "Airbus",
+   "model": "A330 302E",
+   "typecode": "A333",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "461f31": {
+   "registration": "OH-LVD",
+   "manufacturer": "Airbus",
+   "model": "A319 112",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "461f69": {
+   "registration": "OH-LXH",
+   "manufacturer": "Airbus",
+   "model": "A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4691c5": {
+   "registration": "SX-DNE",
+   "manufacturer": "Airbus",
+   "model": "Airbus A320 232SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4692d8": {
+   "registration": "SX-DVX",
+   "manufacturer": "Airbus",
+   "model": "A320 232",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "469e45": {
+   "registration": "SX-GRE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "46a5e7": {
+   "registration": "SX-IOG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "46b82a": {
+   "registration": "SX-NAJ",
+   "manufacturer": "Airbus",
+   "model": "A321 271NXSL",
+   "typecode": "A21N",
+   "operator": "Aegean Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "46dca2": {
+   "registration": "SX-WEB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471daf": {
+   "registration": "HA-LGH",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471db0": {
+   "registration": "HA-LGI",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471db3": {
+   "registration": "HA-LGL",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471db7": {
+   "registration": "HA-LGP",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471db8": {
+   "registration": "HA-LGQ",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471dbe": {
+   "registration": "HA-LGW",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "471e26": {
+   "registration": "HA-LKW",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "FA8X",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L3J"
+  },
+  "471efb": {
+   "registration": "HA-LTB",
+   "manufacturer": null,
+   "model": "A321-231",
+   "typecode": "A321",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f31": {
+   "registration": "HA-LVD",
+   "manufacturer": null,
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f32": {
+   "registration": "HA-LVE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f36": {
+   "registration": "HA-LVI",
+   "manufacturer": null,
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f37": {
+   "registration": "HA-LVJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f3e": {
+   "registration": "HA-LVQ",
+   "manufacturer": null,
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f44": {
+   "registration": "HA-LVW",
+   "manufacturer": null,
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f55": {
+   "registration": "HA-LWN",
+   "manufacturer": "Airbus",
+   "model": "A320 232",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f63": {
+   "registration": "HA-LXB",
+   "manufacturer": "Airbus",
+   "model": "A321 231SL",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f6d": {
+   "registration": "HA-LXL",
+   "manufacturer": "Airbus",
+   "model": "A321 231SL",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471f9f": {
+   "registration": "HA-LZJ",
+   "manufacturer": null,
+   "model": "A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471fa3": {
+   "registration": "HA-LZN",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471fa7": {
+   "registration": "HA-LZR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471fac": {
+   "registration": "HA-LZW",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "471fad": {
+   "registration": "HA-LZX",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "47340e": {
+   "registration": "HA-LPN",
+   "manufacturer": "Airbus",
+   "model": "A320 232",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "477ff4": {
+   "registration": "604",
+   "manufacturer": "Airbus Industrie",
+   "model": "Airbus A319-112",
+   "typecode": "A319",
+   "operator": "Hungarian Air Force",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "477ff7": {
+   "registration": "607",
+   "manufacturer": "Dassault Aviation",
+   "model": "Falcon 7X",
+   "typecode": "FA7X",
+   "operator": "Hungarian Air Force",
+   "category": null,
+   "aircraft_class": "L3J"
+  },
+  "48418a": {
+   "registration": "PH-BXO",
+   "manufacturer": "Boeing",
+   "model": "737NG 9K2/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48418c": {
+   "registration": "PH-BXR",
+   "manufacturer": "Boeing",
+   "model": "737NG 9K2/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48455a": {
+   "registration": "PH-BGC",
+   "manufacturer": "Boeing",
+   "model": "737NG 8K2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48455e": {
+   "registration": "PH-BVA",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-306(ER)",
+   "typecode": "B77W",
+   "operator": "Klm",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4852f5": {
+   "registration": "PH-EXH",
+   "manufacturer": "Embraer",
+   "model": "EMB-175 200STD",
+   "typecode": "E75L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "485a35": {
+   "registration": "PH-BCL",
+   "manufacturer": "Airbus Industrie",
+   "model": "737-8K2",
+   "typecode": "B738",
+   "operator": "Klm",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4863dc": {
+   "registration": "PH-NXD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "E295",
+   "operator": "Klm",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4866de": {
+   "registration": "PH-YHY",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Transavia",
+   "category": null,
+   "aircraft_class": null
+  },
+  "486741": {
+   "registration": "PH-AXC",
+   "manufacturer": null,
+   "model": "Airbus A321-252NX",
+   "typecode": "A21N",
+   "operator": "KLM",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48683e": {
+   "registration": "PH-YHU",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Transavia",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4891a6": {
+   "registration": "SP-ENG",
+   "manufacturer": "Boeing",
+   "model": "737NG 8CX/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4891b4": {
+   "registration": "SP-ENW",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737NG 86J/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4891b6": {
+   "registration": "SP-ENX",
+   "manufacturer": "Boeing",
+   "model": "737NG 8Q8/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4892c4": {
+   "registration": "SP-EXE",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8",
+   "typecode": "B38M",
+   "operator": "Enter Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48ad86": {
+   "registration": "SP-MLG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "E190",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ad87": {
+   "registration": "SP-LMH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "E190",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ada0": {
+   "registration": "SP-LNA",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ada2": {
+   "registration": "SP-LNC",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ada4": {
+   "registration": "SP-LNE",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ada5": {
+   "registration": "SP-LNF",
+   "manufacturer": "Embraer",
+   "model": "EMB-195 LR",
+   "typecode": "E195",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48ada6": {
+   "registration": "SP-LNG",
+   "manufacturer": "Embraer",
+   "model": "ERJ-195",
+   "typecode": "E195",
+   "operator": "Lot Polish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48adab": {
+   "registration": "SP-LNL",
+   "manufacturer": "Embraer",
+   "model": "E195LR",
+   "typecode": "E195",
+   "operator": "Lot Polish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48af01": {
+   "registration": "SP-LVB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48af09": {
+   "registration": "SP-LVK",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8",
+   "typecode": "B38M",
+   "operator": "LOT",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48c124": {
+   "registration": "SP-RKE",
+   "manufacturer": "Boeing",
+   "model": "737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Ltd. - Ireland",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c128": {
+   "registration": "SP-RKI",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Ltd. - Ireland",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c12b": {
+   "registration": "SP-RKL",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Sun",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c12d": {
+   "registration": "SP-RKN",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Sun",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c139": {
+   "registration": "SP-RKQ",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Sun",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c1a5": {
+   "registration": "SP-RNF",
+   "manufacturer": null,
+   "model": "Boeing 737-8AS",
+   "typecode": "B738",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48c223": {
+   "registration": "SP-RSD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c227": {
+   "registration": "SP-RSH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c22b": {
+   "registration": "SP-RSL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c22c": {
+   "registration": "SP-RSM",
+   "manufacturer": null,
+   "model": "737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Sun",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c235": {
+   "registration": "SP-RSZ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c2a7": {
+   "registration": "SP-RZH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c2a9": {
+   "registration": "SP-RZK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "48c2ad": {
+   "registration": "SP-RZN",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48c2af": {
+   "registration": "SP-RZP",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Buzz",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48c2b3": {
+   "registration": "SP-RZU",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Buzz",
+   "category": null,
+   "aircraft_class": null
+  },
+  "48c2b9": {
+   "registration": "SP-RZQ",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "493289": {
+   "registration": "CS-LTI",
+   "manufacturer": "Textron Aviation",
+   "model": "680A Citation Latitude",
+   "typecode": "C68A",
+   "operator": "Netjets Europe",
+   "category": "Small (15500 to 75000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "49410b": {
+   "registration": "CS-PHK",
+   "manufacturer": null,
+   "model": "EMB-505 Phenom 300",
+   "typecode": "E55P",
+   "operator": "Netjets Europe",
+   "category": "Small (15500 to 75000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "49514e": {
+   "registration": "CS-TJN",
+   "manufacturer": "Airbus",
+   "model": "A321 251N",
+   "typecode": "A21N",
+   "operator": "Tap Portugal",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "49d232": {
+   "registration": "OK-TSE",
+   "manufacturer": "Boeing",
+   "model": "737NG 81D/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "49d2b7": {
+   "registration": "OK-TVW",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B737",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "49d403": {
+   "registration": "OK-TST",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "49d414": {
+   "registration": "OK-JNB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "L410",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "49d5b4": {
+   "registration": "OK-ELD",
+   "manufacturer": null,
+   "model": "Embraer Phenom 300",
+   "typecode": "E55P",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "49d617": {
+   "registration": "OK-PRJ",
+   "manufacturer": null,
+   "model": "Embraer Praetor 600",
+   "typecode": "E550",
+   "operator": "Atmospherica Aviation",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4a0481": {
+   "registration": "YR-ADA",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4a068a": {
+   "registration": "YR-ATJ",
+   "manufacturer": null,
+   "model": "ATR 72-600",
+   "typecode": "AT76",
+   "operator": "Tarom",
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4a068b": {
+   "registration": "YR-ATK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "AT76",
+   "operator": "Tarom",
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4a068c": {
+   "registration": "YR-ATL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "AT76",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4a08ec": {
+   "registration": "YR-BGL",
+   "manufacturer": "Boeing",
+   "model": "737-800",
+   "typecode": "B738",
+   "operator": "Tarom",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4a08ed": {
+   "registration": "YR-BGM",
+   "manufacturer": "Boeing",
+   "model": "737-800",
+   "typecode": "B738",
+   "operator": "Tarom",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4a2021": {
+   "registration": "YR-HAA",
+   "manufacturer": null,
+   "model": "Airbus A320-216",
+   "typecode": "A320",
+   "operator": "HelloJets",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4a3122": {
+   "registration": "YR-LIB",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "Flylili",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4aca63": {
+   "registration": "SE-RSC",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Scandinavian Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4aca83": {
+   "registration": "SE-RTC",
+   "manufacturer": null,
+   "model": "737 MAX 8",
+   "typecode": "B38M",
+   "operator": "Norwegian Air Sweden Aoc",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b028f": {
+   "registration": "HB-AZF",
+   "manufacturer": "Embraer",
+   "model": "E190-E2",
+   "typecode": "E290",
+   "operator": "Helvetic Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4b1880": {
+   "registration": "HB-JHG",
+   "manufacturer": "Airbus",
+   "model": "A330-343",
+   "typecode": "A333",
+   "operator": "Swiss International Air Lines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b1884": {
+   "registration": "HB-JHK",
+   "manufacturer": "Airbus",
+   "model": "A330-343",
+   "typecode": "A333",
+   "operator": "Swiss International Air Lines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b8533": {
+   "registration": "TC-AIS",
+   "manufacturer": "Boeing",
+   "model": "737NG 82R/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b8e04": {
+   "registration": "TC-CPD",
+   "manufacturer": "Boeing",
+   "model": "737NG 82R/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b8e45": {
+   "registration": "TC-CRE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b906c": {
+   "registration": "TC-DCL",
+   "manufacturer": "Airbus",
+   "model": "A320 214SL",
+   "typecode": "A320",
+   "operator": "Pegasus Airlines",
+   "category": "Large (75000 to 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "4b906d": {
+   "registration": "TC-DCM",
+   "manufacturer": "Airbus",
+   "model": "A320 214SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4b964d": {
+   "registration": "TC-ERM",
+   "manufacturer": null,
+   "model": "Bombardier Challenger 650",
+   "typecode": "CL60",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4b991a": {
+   "registration": "TC-FHZ",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "Freebird Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4ba901": {
+   "registration": "TC-JHA",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba902": {
+   "registration": "TC-JHB",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba90d": {
+   "registration": "TC-JHM",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba90e": {
+   "registration": "TC-JHN",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba945": {
+   "registration": "TC-JJE",
+   "manufacturer": "Boeing",
+   "model": "777 3F2ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba94e": {
+   "registration": "TC-JJN",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-3F2(ER)",
+   "typecode": "B77W",
+   "operator": "Turkish Airlines",
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "4ba94f": {
+   "registration": "TC-JJO",
+   "manufacturer": "Boeing",
+   "model": "777 3F2ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ba9c5": {
+   "registration": "TC-JNE",
+   "manufacturer": "Airbus",
+   "model": "A330 203",
+   "typecode": "A332",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa50": {
+   "registration": "TC-JRP",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa53": {
+   "registration": "TC-JRS",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa56": {
+   "registration": "TC-JRV",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa62": {
+   "registration": "TC-JSB",
+   "manufacturer": "Airbus",
+   "model": "A321 231",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa6e": {
+   "registration": "TC-JSN",
+   "manufacturer": "Airbus",
+   "model": "A321 231SL",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa8a": {
+   "registration": "TC-JTJ",
+   "manufacturer": "Airbus",
+   "model": "A321 231SL",
+   "typecode": "A321",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4baa93": {
+   "registration": "TC-JTS",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4baad9": {
+   "registration": "TC-JVY",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bab26": {
+   "registration": "TC-JYF",
+   "manufacturer": "Boeing",
+   "model": "737NG 9F2ER/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bab27": {
+   "registration": "TC-JYG",
+   "manufacturer": "Boeing",
+   "model": "737NG 9F2ER/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bab45": {
+   "registration": "TC-JZE",
+   "manufacturer": "Boeing",
+   "model": "737NG 8F2/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb062": {
+   "registration": "TC-LCB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb068": {
+   "registration": "TC-LCH",
+   "manufacturer": null,
+   "model": "737-8 MAX",
+   "typecode": "B38M",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb06c": {
+   "registration": "TC-LCL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb0e3": {
+   "registration": "TC-LGC",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb18a": {
+   "registration": "TC-LLJ",
+   "manufacturer": "Boeing",
+   "model": "Boeing 787-9",
+   "typecode": "B789",
+   "operator": "Thy Turkish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb204": {
+   "registration": "TC-LPD",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb207": {
+   "registration": "TC-LPG",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb209": {
+   "registration": "TC-LPI",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb210": {
+   "registration": "TC-LPP",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb264": {
+   "registration": "TC-LSD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb26a": {
+   "registration": "TC-LSJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb26b": {
+   "registration": "TC-LSK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb272": {
+   "registration": "TC-LSR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb282": {
+   "registration": "TC-LTB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb285": {
+   "registration": "TC-LTE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb287": {
+   "registration": "TC-LTG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb288": {
+   "registration": "TC-LTH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb28b": {
+   "registration": "TC-LTK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb28c": {
+   "registration": "TC-LTL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb28e": {
+   "registration": "TC-LTN",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb290": {
+   "registration": "TC-LTP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb292": {
+   "registration": "TC-LTR",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb299": {
+   "registration": "TC-LTY",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "AJet",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb29a": {
+   "registration": "TC-LTZ",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "AJet",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb2a1": {
+   "registration": "TC-LUA",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb2a5": {
+   "registration": "TC-LUE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb2aa": {
+   "registration": "TC-LUJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb2ad": {
+   "registration": "TC-LUM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb2b0": {
+   "registration": "TC-LUP",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb321": {
+   "registration": "TC-LYA",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B39M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb324": {
+   "registration": "TC-LYD",
+   "manufacturer": "Boeing",
+   "model": "737-9 MAX",
+   "typecode": "B39M",
+   "operator": "Turkish Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb46f": {
+   "registration": "TC-MCO",
+   "manufacturer": null,
+   "model": "Airbus A330-343(P2F)",
+   "typecode": "A333",
+   "operator": "MNG Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bb849": {
+   "registration": "TC-NBI",
+   "manufacturer": "Airbus",
+   "model": "A320 251NSL",
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb868": {
+   "registration": "TC-NCH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb86c": {
+   "registration": "TC-NCL",
+   "manufacturer": null,
+   "model": "A320-251N",
+   "typecode": "A20N",
+   "operator": "Pegasus Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb870": {
+   "registration": "TC-NCP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bb872": {
+   "registration": "TC-NCR",
+   "manufacturer": null,
+   "model": "A320-251N",
+   "typecode": "A20N",
+   "operator": "Pegasus Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc845": {
+   "registration": "TC-RBE",
+   "manufacturer": null,
+   "model": "A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc846": {
+   "registration": "TC-RBF",
+   "manufacturer": "Airbus Industries",
+   "model": "A-321neo",
+   "typecode": "A21N",
+   "operator": "Pegasus Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc848": {
+   "registration": "TC-RBH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc849": {
+   "registration": "TC-RBI",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc84a": {
+   "registration": "TC-RBJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc84c": {
+   "registration": "TC-RBL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc84f": {
+   "registration": "TC-RBO",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc850": {
+   "registration": "TC-RBP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc852": {
+   "registration": "TC-RBR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc854": {
+   "registration": "TC-RBT",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc85a": {
+   "registration": "TC-RBZ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc882": {
+   "registration": "TC-RDB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bc88c": {
+   "registration": "TC-RDL",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc88e": {
+   "registration": "TC-RDN",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc890": {
+   "registration": "TC-RDP",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc894": {
+   "registration": "TC-RDT",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc895": {
+   "registration": "TC-RDU",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc896": {
+   "registration": "TC-RDV",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc8c1": {
+   "registration": "TC-RFA",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc8c7": {
+   "registration": "TC-RFG",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bc8c8": {
+   "registration": "TC-RFH",
+   "manufacturer": null,
+   "model": "Airbus A321-251NX",
+   "typecode": "A21N",
+   "operator": "Pegasus",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bccae": {
+   "registration": "TC-SEN",
+   "manufacturer": "Boeing",
+   "model": "737NG 8HC/W",
+   "typecode": "B738",
+   "operator": "SunExpress",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcda1": {
+   "registration": "TC-SMA",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcda5": {
+   "registration": "TC-SME",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcdac": {
+   "registration": "TC-SML",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8",
+   "typecode": "B38M",
+   "operator": "SunExpress",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bcdae": {
+   "registration": "TC-SMN",
+   "manufacturer": "Piper",
+   "model": "PA-18 150 Super Cub",
+   "typecode": "PA18",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L1P"
+  },
+  "4bcdb3": {
+   "registration": "TC-SMS",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8",
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bcdb4": {
+   "registration": "TC-SMT",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8",
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4bcde8": {
+   "registration": "TC-SOH",
+   "manufacturer": "Boeing",
+   "model": "737NG 800/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcdeb": {
+   "registration": "TC-SOK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcded": {
+   "registration": "TC-SOM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bcdf2": {
+   "registration": "TC-SOR",
+   "manufacturer": "Boeing",
+   "model": "737-8AS",
+   "typecode": "B738",
+   "operator": "Sunexpress",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4bce01": {
+   "registration": "TC-SPA",
+   "manufacturer": "Boeing",
+   "model": "737-8HX",
+   "typecode": "B738",
+   "operator": "Sunexpress",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4c0177": {
+   "registration": "YU-ALX",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "AT76",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4c0178": {
+   "registration": "YU-ALY",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "AT76",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4c0179": {
+   "registration": "YU-ALZ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "AT76",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4c01e2": {
+   "registration": "YU-APC",
+   "manufacturer": "Airbus",
+   "model": "A319 131",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4c01eb": {
+   "registration": "YU-APL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4c01ec": {
+   "registration": "YU-APM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4c01ed": {
+   "registration": "YU-APN",
+   "manufacturer": "Airbus",
+   "model": "A319-132",
+   "typecode": "A319",
+   "operator": "Air Serbia",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4c01f2": {
+   "registration": "YU-APS",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "AirSERBIA",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4ca564": {
+   "registration": "EI-DPY",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca61d": {
+   "registration": "EI-DWP",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca6fb": {
+   "registration": "EI-DYX",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca7b5": {
+   "registration": "EI-EFZ",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": "Ryanair",
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "4ca7c6": {
+   "registration": "EI-KGK",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Air Astana",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4ca912": {
+   "registration": "EI-EPD",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca9a9": {
+   "registration": "EI-HAX",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca9d0": {
+   "registration": "EI-EVH",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4ca9ea": {
+   "registration": "EI-EVM",
+   "manufacturer": "The Boeing Company",
+   "model": "BOEING 737-8AS",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4cac88": {
+   "registration": "EI-IFR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4cad2a": {
+   "registration": "EI-HEV",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4cad3e": {
+   "registration": "EI-HMW",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4cad87": {
+   "registration": "EI-SIS",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4cadbc": {
+   "registration": "EI-IGJ",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae4b": {
+   "registration": "EI-IHY",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae52": {
+   "registration": "EI-IJB",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae56": {
+   "registration": "EI-IJF",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae61": {
+   "registration": "EI-IJL",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae66": {
+   "registration": "EI-IJR",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4cae8c": {
+   "registration": "EI-IKJ",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4caf82": {
+   "registration": "EI-SIF",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": "Sas Ireland",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d00d4": {
+   "registration": "LX-LGN",
+   "manufacturer": "Bombardier",
+   "model": "DHC-8 402 NG",
+   "typecode": "DH8D",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4d00d8": {
+   "registration": "LX-LQD",
+   "manufacturer": "Bombardier",
+   "model": "DHC-8 402 NG",
+   "typecode": "DH8D",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4d0131": {
+   "registration": "LX-NCL",
+   "manufacturer": "Beoing",
+   "model": "Boeing 747-4EVER(F)",
+   "typecode": "B744",
+   "operator": "Cargolux",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "4d200c": {
+   "registration": "9H-WNL",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d200d": {
+   "registration": "9H-WNM",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d200e": {
+   "registration": "9H-WNN",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d200f": {
+   "registration": "9H-WNO",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2013": {
+   "registration": "9H-EUO",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "Eurowings",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d201d": {
+   "registration": "9H-WNP",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d201f": {
+   "registration": "9H-AEI",
+   "manufacturer": "Airbus",
+   "model": "Airbus A320 214",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2020": {
+   "registration": "9H-AEJ",
+   "manufacturer": "Airbus",
+   "model": "A319 112",
+   "typecode": "A319",
+   "operator": "Air Malta",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d203b": {
+   "registration": "9H-ISM",
+   "manufacturer": null,
+   "model": "Boeing 737-8BK",
+   "typecode": "B738",
+   "operator": "Bluebird Airways",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2090": {
+   "registration": "9H-WII",
+   "manufacturer": "Cessna",
+   "model": "Cessna Citation VII",
+   "typecode": "C650",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d213e": {
+   "registration": "9H-MAJ",
+   "manufacturer": "Bombardier",
+   "model": "Challenger 604",
+   "typecode": "CL64",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2146": {
+   "registration": "9H-IJK",
+   "manufacturer": "Canadair",
+   "model": "Canadair Challenger 601",
+   "typecode": "CL60",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d215a": {
+   "registration": "9H-CBB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "C340",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2P"
+  },
+  "4d215d": {
+   "registration": "9H-AHR",
+   "manufacturer": "Airbus",
+   "model": "Airbus A320 232",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d216a": {
+   "registration": "9H-RMD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "C56X",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2239": {
+   "registration": "9H-QBI",
+   "manufacturer": "Boeing",
+   "model": "Boeing 737-8AS (W)",
+   "typecode": "B738",
+   "operator": "Ryanair Ltd. - Ireland",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2259": {
+   "registration": "9H-QBB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d226e": {
+   "registration": "9H-QCZ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d22ad": {
+   "registration": "9H-LMG",
+   "manufacturer": "Airbus",
+   "model": "A320-232",
+   "typecode": "A320",
+   "operator": "Lauda Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d22b8": {
+   "registration": "9H-LOM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d22bc": {
+   "registration": "9H-LMC",
+   "manufacturer": "Airbus",
+   "model": "A320-200",
+   "typecode": "A320",
+   "operator": "Lauda Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d22bf": {
+   "registration": "9H-IHD",
+   "manufacturer": "Airbus",
+   "model": "A320-232",
+   "typecode": "A320",
+   "operator": "Lauda Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d22c1": {
+   "registration": "9H-LOS",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2329": {
+   "registration": "9H-EVA",
+   "manufacturer": null,
+   "model": "DHC-8-402Q Dash 8",
+   "typecode": "DH8D",
+   "operator": "Luxwing",
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "4d234b": {
+   "registration": "9H-VUL",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d234d": {
+   "registration": "9H-VUN",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2382": {
+   "registration": "9H-VVA",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B38M",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2402": {
+   "registration": "9H-WAD",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2418": {
+   "registration": "9H-EWH",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d241c": {
+   "registration": "9H-WAG",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2423": {
+   "registration": "9H-WAO",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2426": {
+   "registration": "9H-WBR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d2429": {
+   "registration": "9H-WAU",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d245b": {
+   "registration": "9H-WBQ",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2475": {
+   "registration": "9H-KAR",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "4d247b": {
+   "registration": "9H-WBX",
+   "manufacturer": null,
+   "model": "Airbus A320-271N",
+   "typecode": "A20N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2493": {
+   "registration": "9H-WDM",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d24ac": {
+   "registration": "9H-WDO",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d24d4": {
+   "registration": "9H-WDV",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d24d7": {
+   "registration": "9H-WDY",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2500": {
+   "registration": "9H-VVN",
+   "manufacturer": null,
+   "model": "Boeing 737 MAX 8-200",
+   "typecode": "B38M",
+   "operator": "Ryanair",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d250b": {
+   "registration": "9H-WZQ",
+   "manufacturer": null,
+   "model": "Airbus A320-232",
+   "typecode": "A320",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d252a": {
+   "registration": "9H-WND",
+   "manufacturer": null,
+   "model": "Airbus A321-271NX",
+   "typecode": "A21N",
+   "operator": "Wizz Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "4d2536": {
+   "registration": "9HWNJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "501c0f": {
+   "registration": "9A-JET",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "C25A",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "502cce": {
+   "registration": "YL-CSE",
+   "manufacturer": "Bombardier",
+   "model": "C Series 300",
+   "typecode": "BCS3",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "503d4d": {
+   "registration": "LY-MAU",
+   "manufacturer": null,
+   "model": "Airbus A320-214",
+   "typecode": "A320",
+   "operator": "Heston Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "506ca3": {
+   "registration": "S5-BBC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "C56X",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "507c55": {
+   "registration": "UK-78705",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B788",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "5082ef": {
+   "registration": "UR-PSK",
+   "manufacturer": "Boeing",
+   "model": "737NG 94XER",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "50840a": {
+   "registration": "UR-AZE",
+   "manufacturer": null,
+   "model": "Boeing 737-8K5",
+   "typecode": "B738",
+   "operator": "Azur Air Ukraine",
+   "category": null,
+   "aircraft_class": null
+  },
+  "5084e2": {
+   "registration": "UR-SLH",
+   "manufacturer": null,
+   "model": "Boeing 737-8AS",
+   "typecode": "B738",
+   "operator": "SkyLine Express",
+   "category": null,
+   "aircraft_class": null
+  },
+  "511187": {
+   "registration": "ES-MBD",
+   "manufacturer": null,
+   "model": "Airbus A320-271N",
+   "typecode": "A20N",
+   "operator": "Marabu",
+   "category": null,
+   "aircraft_class": null
+  },
+  "5140c2": {
+   "registration": "4L-NIK",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B737",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "600803": {
+   "registration": "4K-AZ03",
+   "manufacturer": "Airbus",
+   "model": "A319 111",
+   "typecode": "A319",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "70605d": {
+   "registration": "9K-AOK",
+   "manufacturer": "Boeing",
+   "model": "777 300ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "710110": {
+   "registration": "HZ-AK38",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-300(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "738050": {
+   "registration": "4X-EHA",
+   "manufacturer": "Boeing",
+   "model": "737NG 958ER/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "738056": {
+   "registration": "4X-EHH",
+   "manufacturer": "Boeing",
+   "model": "737NG 958ER/W",
+   "typecode": "B739",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "73805c": {
+   "registration": "4X-EKZ",
+   "manufacturer": null,
+   "model": "Boeing 737-86N(BCF)",
+   "typecode": "B738",
+   "operator": "El Al",
+   "category": null,
+   "aircraft_class": null
+  },
+  "738060": {
+   "registration": "4X-EKM",
+   "manufacturer": "Boeing",
+   "model": "737NG 804/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "738065": {
+   "registration": "4X-EKC",
+   "manufacturer": "Boeing",
+   "model": "737NG 858/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "73806a": {
+   "registration": "4X-EKP",
+   "manufacturer": "Boeing",
+   "model": "737NG 8Q8/W",
+   "typecode": "B738",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "738285": {
+   "registration": "4X-ABG",
+   "manufacturer": "Airbus",
+   "model": "A320 232",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "740827": {
+   "registration": "JY-BAG",
+   "manufacturer": "Boeing",
+   "model": "787 8",
+   "typecode": "B788",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "740828": {
+   "registration": "JY-BAH",
+   "manufacturer": "Boeing",
+   "model": "B787-8",
+   "typecode": "B788",
+   "operator": "Royal Jordanian",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "75044c": {
+   "registration": "9M-MAE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "75054c": {
+   "registration": "9M-MAH",
+   "manufacturer": null,
+   "model": "Airbus A350-941",
+   "typecode": "A359",
+   "operator": "Malaysia Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "76cccd": {
+   "registration": "9V-SFM",
+   "manufacturer": "Boeing",
+   "model": "747 412F",
+   "typecode": "B744",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "76cce3": {
+   "registration": "9V-SGC",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Singapore Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cd41": {
+   "registration": "9V-SJA",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Singapore Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cd47": {
+   "registration": "9V-SJG",
+   "manufacturer": null,
+   "model": "Airbus A350-941",
+   "typecode": "A359",
+   "operator": "Singapore Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "76cd75": {
+   "registration": "9V-SKU",
+   "manufacturer": "Airbus",
+   "model": "A380 841",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "76cda5": {
+   "registration": "9V-SME",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cdae": {
+   "registration": "9V-SMN",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cdb9": {
+   "registration": "9V-SMY",
+   "manufacturer": "Airbus Industrie",
+   "model": "A350-900",
+   "typecode": "A359",
+   "operator": "Singapore Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cdc1": {
+   "registration": "9V-SNA",
+   "manufacturer": "Boeing",
+   "model": "777 312ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cdc3": {
+   "registration": "9V-SNC",
+   "manufacturer": "Boeing",
+   "model": "777 312ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76ceeb": {
+   "registration": "9V-SWK",
+   "manufacturer": "Boeing",
+   "model": "777 312ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "76cefa": {
+   "registration": "9V-SWZ",
+   "manufacturer": "Boeing",
+   "model": "777 312ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "780201": {
+   "registration": "B-KPA",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-367(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "78023d": {
+   "registration": "B-KPQ",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-367(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "780aa5": {
+   "registration": "B-LRE",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "780ab7": {
+   "registration": "B-LRL",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "78149f": {
+   "registration": "B-1169",
+   "manufacturer": null,
+   "model": "Boeing 787-9",
+   "typecode": "B789",
+   "operator": "China Southern Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "781986": {
+   "registration": "B-20EV",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Shanghai Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "789219": {
+   "registration": "B-LXG",
+   "manufacturer": "Airbus Industrie",
+   "model": "A350 1041",
+   "typecode": "A35K",
+   "operator": "Cathay Pacific",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "789241": {
+   "registration": "B-LQD",
+   "manufacturer": null,
+   "model": "A350-941",
+   "typecode": "A359",
+   "operator": "Cathay Pacific",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "7c806d": {
+   "registration": "VH-ZNJ",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "7c8070": {
+   "registration": "VH-ZNM",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8004dd": {
+   "registration": "VT-ALO",
+   "manufacturer": "Boeing",
+   "model": "777 337ER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "800d00": {
+   "registration": "VT-IVY",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A20N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "80158c": {
+   "registration": "VT-TSP",
+   "manufacturer": null,
+   "model": "Boeing 787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Vistara",
+   "category": null,
+   "aircraft_class": null
+  },
+  "801659": {
+   "registration": "VT-JRF",
+   "manufacturer": null,
+   "model": "Airbus A350-941",
+   "typecode": "A359",
+   "operator": "Air India",
+   "category": null,
+   "aircraft_class": null
+  },
+  "841c48": {
+   "registration": "JA07WJ",
+   "manufacturer": null,
+   "model": "Airbus A350-1041",
+   "typecode": "A35K",
+   "operator": "Japan Airlines",
+   "category": null,
+   "aircraft_class": null
+  },
+  "86d266": {
+   "registration": "JA814A",
+   "manufacturer": "Boeing",
+   "model": "787 8",
+   "typecode": "B788",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "86e7bc": {
+   "registration": "JA873A",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "86e844": {
+   "registration": "JA877A",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "86eaea": {
+   "registration": "JA880A",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8880df": {
+   "registration": "VN-A861",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8880e1": {
+   "registration": "VN-A863",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8880e6": {
+   "registration": "VN-A888",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "88812b": {
+   "registration": "VN-A871",
+   "manufacturer": "Boeing",
+   "model": "787 9",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89408d": {
+   "registration": "A9C-FC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "894097": {
+   "registration": "A9C-FF",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8940a4": {
+   "registration": "A9C-ND",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8940c9": {
+   "registration": "A9C-NG",
+   "manufacturer": null,
+   "model": "Airbus A321-253NX",
+   "typecode": "A21N",
+   "operator": "Gulf Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "8940ca": {
+   "registration": "A9C-NH",
+   "manufacturer": null,
+   "model": "Airbus A321-253NX",
+   "typecode": "A21N",
+   "operator": "Gulf Air",
+   "category": null,
+   "aircraft_class": null
+  },
+  "896012": {
+   "registration": "A6-AAM",
+   "manufacturer": "Airbus",
+   "model": "ACJ318 112 Elite",
+   "typecode": "A318",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8960f0": {
+   "registration": "A6-EDO",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "89610d": {
+   "registration": "A6-ECF",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-31H(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "89611d": {
+   "registration": "A6-ECV",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-31H(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "No ADS-B Emitter Category Information",
+   "aircraft_class": "L2J"
+  },
+  "89611f": {
+   "registration": "A6-ECX",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896176": {
+   "registration": "A6-EWD",
+   "manufacturer": "Boeing",
+   "model": "777 21HLR",
+   "typecode": "B77L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896194": {
+   "registration": "A6-EEU",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "89620e": {
+   "registration": "A6-EGM",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896212": {
+   "registration": "A6-EGQ",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8962e5": {
+   "registration": "A6-ETG",
+   "manufacturer": "Boeing",
+   "model": "777 3FXER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896315": {
+   "registration": "A6-ENS",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896319": {
+   "registration": "A6-ENW",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89639c": {
+   "registration": "A6-EOC",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "8963d3": {
+   "registration": "A6-EPD",
+   "manufacturer": "Boeing",
+   "model": "777 31HER",
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8963ed": {
+   "registration": "A6-EOP",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "8963f7": {
+   "registration": "A6-EOZ",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896406": {
+   "registration": "A6-APC",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "89644d": {
+   "registration": "A6-EPX",
+   "manufacturer": "The Boeing Co.",
+   "model": "777-31H(ER)",
+   "typecode": "B77W",
+   "operator": "Emirates Airlines",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "896456": {
+   "registration": "A6-EUA",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896462": {
+   "registration": "A6-APG",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896465": {
+   "registration": "A6-BLG",
+   "manufacturer": "The Boeing Co.",
+   "model": "787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Etihad Airways",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "896472": {
+   "registration": "A6-EUH",
+   "manufacturer": "Airbus",
+   "model": "A380 861",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896483": {
+   "registration": "A6-EUY",
+   "manufacturer": "Airbus",
+   "model": "A380 842",
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896486": {
+   "registration": "A6-AOO",
+   "manufacturer": "Airbus",
+   "model": "A320 214SL",
+   "typecode": "A320",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8964a0": {
+   "registration": "A6-EQH",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-300(ER)",
+   "typecode": "B77W",
+   "operator": null,
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "8964a4": {
+   "registration": "A6-EQL",
+   "manufacturer": null,
+   "model": "B777-300(ER)",
+   "typecode": "B77W",
+   "operator": "Emirates Airlines",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "8964a8": {
+   "registration": "A6-EQP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B77W",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "8964b4": {
+   "registration": "A6-EVF",
+   "manufacturer": null,
+   "model": "A380-842",
+   "typecode": "A388",
+   "operator": "Emirates Airlines",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "8964bd": {
+   "registration": "A6-BLM",
+   "manufacturer": "The Boeing Co.",
+   "model": "787-9 Dreamliner",
+   "typecode": "B789",
+   "operator": "Etihad Airways",
+   "category": "Heavy (> 300000 lbs)",
+   "aircraft_class": "L2J"
+  },
+  "8964fe": {
+   "registration": "A6-BMC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B78X",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896539": {
+   "registration": "A6-BNB",
+   "manufacturer": "Boeing Company",
+   "model": "B787-9",
+   "typecode": "B789",
+   "operator": "Etihad Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89653a": {
+   "registration": "A6-BNC",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89653d": {
+   "registration": "A6-BMF",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "B78X",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89655a": {
+   "registration": "A6-EVN",
+   "manufacturer": "Airbus",
+   "model": "A380-800",
+   "typecode": "A388",
+   "operator": "Emirates Airlines",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "89655c": {
+   "registration": "A6-EVP",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A388",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "896596": {
+   "registration": "A6-XWA",
+   "manufacturer": null,
+   "model": "A350-1041",
+   "typecode": "A35K",
+   "operator": "Etihad Airways",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "896597": {
+   "registration": "A6-XWB",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A35K",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89659b": {
+   "registration": "A6-XWE",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A35K",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "89659d": {
+   "registration": "A6-ATF",
+   "manufacturer": null,
+   "model": null,
+   "typecode": "A21N",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "899013": {
+   "registration": "B-18903",
+   "manufacturer": "Airbus",
+   "model": "A350 941",
+   "typecode": "A359",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "899037": {
+   "registration": "B-16732",
+   "manufacturer": "Boeing",
+   "model": "Boeing 777-300(ER)",
+   "typecode": "B77W",
+   "operator": "Eva Air",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "899145": {
+   "registration": "B-17010",
+   "manufacturer": "Avions De Transport Regional",
+   "model": "ATR 72 600",
+   "typecode": "AT76",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2T"
+  },
+  "a0a54a": {
+   "registration": "N14016",
+   "manufacturer": "Boeing",
+   "model": "787-10",
+   "typecode": "B78X",
+   "operator": "United Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "a0f427": {
+   "registration": "N16008",
+   "manufacturer": "Boeing",
+   "model": "787-10",
+   "typecode": "B78X",
+   "operator": "United Airlines",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "a15f85": {
+   "registration": "N188MP",
+   "manufacturer": "Cessna",
+   "model": "525A",
+   "typecode": "C25A",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "a2a2df": {
+   "registration": "N26902",
+   "manufacturer": "Boeing",
+   "model": "787-8",
+   "typecode": "B788",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "a38503": {
+   "registration": "N326EE",
+   "manufacturer": null,
+   "model": "Embraer Phenom 300",
+   "typecode": "E55P",
+   "operator": null,
+   "category": null,
+   "aircraft_class": null
+  },
+  "a72170": {
+   "registration": "N559G",
+   "manufacturer": "Gulfstream Aerospace",
+   "model": "GV-SP (G550)",
+   "typecode": "GLF5",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "a7fbb3": {
+   "registration": "N613UP",
+   "manufacturer": "Boeing",
+   "model": "747-8F",
+   "typecode": "B748",
+   "operator": "United Parcel Service",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "a80a8f": {
+   "registration": "N617UP",
+   "manufacturer": "Boeing",
+   "model": "747-8F",
+   "typecode": "B748",
+   "operator": "United Parcel Service",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "a80e46": {
+   "registration": "N618UP",
+   "manufacturer": "Boeing",
+   "model": "747-8F",
+   "typecode": "B748",
+   "operator": "United Parcel Service Company (ups) - United States Of America",
+   "category": null,
+   "aircraft_class": "L4J"
+  },
+  "ab9e12": {
+   "registration": "N848FD",
+   "manufacturer": "Boeing",
+   "model": "777F",
+   "typecode": "B77L",
+   "operator": "Federal Express",
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "ac4d43": {
+   "registration": "N892FD",
+   "manufacturer": "Boeing Co",
+   "model": "777-FS2",
+   "typecode": "B77L",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "c02ee9": {
+   "registration": "C-FRTW",
+   "manufacturer": "The Boeing Company",
+   "model": "787-9 (Boeing)",
+   "typecode": "B789",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  },
+  "c07440": {
+   "registration": "C-GSAP",
+   "manufacturer": "Bombardier Inc.",
+   "model": "BD-700-1A10 (Bombardier)",
+   "typecode": "GLEX",
+   "operator": null,
+   "category": null,
+   "aircraft_class": "L2J"
+  }
+ }
+}

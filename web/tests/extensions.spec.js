@@ -94,3 +94,22 @@ test('sidebar alert offers show on map and a manual pick clears the evidence', a
   await page.locator('#aircraft-select').selectOption({ index: 1 });
   await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', '0');
 });
+
+test('card shows type and registration when known, Unknown otherwise', async ({ page }) => {
+  await page.route('**/api/aircraft', (route) => route.fulfill({ json: { source: 'OpenSky aircraft database (test)', aircraft: {
+    abc123: { registration: 'HA-ABC', manufacturer: 'Airbus', model: 'A320 214', typecode: 'A320', operator: null, category: null, aircraft_class: 'L2J' },
+  } } }));
+  await openPreview(page);
+  await expect(page.locator('#selected-type')).toHaveText('A320 214 (A320)');
+  await expect(page.locator('#selected-registration')).toHaveText('HA-ABC');
+  await expect(page.locator('#selected-operator')).toHaveText('Unknown');
+  await expect(page.locator('#aircraft-source')).toContainText('OpenSky aircraft database');
+  await expect(page.locator('#selected-type')).toHaveAttribute('data-shape', 'narrowbody');
+});
+
+test('aircraft without database entry shows Unknown details', async ({ page }) => {
+  await page.route('**/api/aircraft', (route) => route.fulfill({ json: { source: null, aircraft: {} } }));
+  await openPreview(page);
+  await expect(page.locator('#selected-type')).toHaveText('Unknown');
+  await expect(page.locator('#selected-registration')).toHaveText('Unknown');
+});

@@ -138,12 +138,16 @@
               <details class="table-view"><summary>Show values as a table</summary><table><thead><tr><th>UTC</th><th>Altitude (m)</th><th>Speed (km/h)</th><th>Vertical (m/s)</th></tr></thead><tbody id="profile-table"></tbody></table></details>
             </details>
             <dl class="flight-facts">
+              <div><dt>Type</dt><dd id="selected-type">Unknown</dd></div>
+              <div><dt>Registration</dt><dd id="selected-registration">Unknown</dd></div>
+              <div><dt>Operator</dt><dd id="selected-operator">Unknown</dd></div>
               <div><dt>Registration country</dt><dd id="selected-country">Unavailable</dd></div>
               <div><dt>Geometric altitude</dt><dd id="selected-geo-altitude">Unavailable</dd></div>
               <div><dt>Squawk</dt><dd id="selected-squawk">Unavailable</dd></div>
               <div><dt>Position received</dt><dd id="selected-position-time">Unavailable</dd></div>
             </dl>
             <p class="quality-note" id="quality-note"><span class="icon" data-icon="info" aria-hidden="true"></span><span>Values come from the selected recorded frame.</span></p>
+            <p class="side-footnote" id="aircraft-source">Aircraft details: OpenSky aircraft database, crowdsourced, may be incomplete.</p>
             <p class="side-footnote" id="trail-caption">A trail shows observed positions, not a predicted route.</p>
           </section>
         </aside>

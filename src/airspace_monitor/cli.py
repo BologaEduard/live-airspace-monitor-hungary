@@ -86,6 +86,14 @@ def main() -> None:
     site.add_argument(
         "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
     )
+    info = commands.add_parser(
+        "aircraft-info", help="Write type and registration for the bundled aircraft (offline)."
+    )
+    info.add_argument("--csv", type=Path, required=True, help="OpenSky aircraft database CSV.")
+    info.add_argument(
+        "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
+    )
+    info.add_argument("--out", type=Path, default=Path("data/demo/aircraft.json"))
     serve = commands.add_parser(
         "serve", help="Open the web preview (loopback by default; --host for a hosted demo)."
     )
@@ -119,12 +127,25 @@ def main() -> None:
     if args.command is None:
         parser.print_help()
         return
+    if args.command == "aircraft-info":
+        from airspace_monitor.aircraft_info import write_aircraft_file
+
+        demos = args.demo if args.demo is not None else sorted(Path("data/demo").glob("*.json.gz"))
+        try:
+            document = write_aircraft_file(args.csv, demos, args.out)
+        except (OSError, ValueError, KeyError):
+            parser.exit(1, "Cannot build aircraft details; check the CSV and the bundles.\n")
+        print(f"{len(document['aircraft'])} aircraft written to {args.out}")
+        return
     if args.command == "build-site":
-        from airspace_monitor.bundles import build_static_site
+        from airspace_monitor.bundles import build_static_site, publish_aircraft
 
         demos = args.demo if args.demo is not None else sorted(Path("data/demo").glob("*.json.gz"))
         try:
             manifest = build_static_site(demos, args.site_dir)
+            aircraft = Path("data/demo/aircraft.json")
+            if aircraft.is_file():
+                publish_aircraft(aircraft, args.site_dir)
         except (OSError, ValueError) as error:
             parser.exit(1, f"Cannot build the static site: {error}\n")
         print(json.dumps(manifest, indent=2))
@@ -196,7 +217,10 @@ def main() -> None:
                 )
             )
         try:
-            app = create_app(recording, web_dir, demos, feed, args.cors_origin)
+            app = create_app(
+                recording, web_dir, demos, feed, args.cors_origin,
+                aircraft=root / "data" / "demo" / "aircraft.json",
+            )
         except (OSError, ValueError):
             parser.exit(1, "Cannot load the replay bundle.\n")
         if collector is not None:
