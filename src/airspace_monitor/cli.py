@@ -60,6 +60,12 @@ def main() -> None:
     detector = commands.add_parser("detect", help="Run rule-based screening on recorded polls.")
     detector.add_argument("--db", type=Path, required=True)
     detector.add_argument("--output-dir", type=Path, default=Path("data/processed"))
+    train = commands.add_parser("train", help="Fit the Isolation Forest on feature windows.")
+    train.add_argument("--features", type=Path, required=True)
+    train.add_argument("--output-dir", type=Path, default=Path("artifacts/models"))
+    train.add_argument("--n-estimators", type=positive_int, default=200)
+    train.add_argument("--random-state", type=int, default=0)
+    train.add_argument("--validation-quantile", type=positive_float, default=0.99)
     serve = commands.add_parser("serve", help="Open the local web preview on loopback only.")
     serve.add_argument(
         "--db", type=Path, help="Recording to read; defaults to the newest local recording."
@@ -85,6 +91,34 @@ def main() -> None:
             parser.exit(1, "Frontend build missing. Run npm.cmd --prefix web run build.\n")
         recording = args.db if args.db is not None else latest_recording(root / "data" / "raw")
         uvicorn.run(create_app(recording, web_dir), host="127.0.0.1", port=args.port)
+        return
+    if args.command == "train":
+        try:
+            from airspace_monitor.anomaly_detector import ModelConfig, train_model_file
+        except ImportError:
+            parser.exit(1, 'Install the ML extra first: python -m pip install -e ".[ml]"\n')
+        try:
+            model_config = ModelConfig(
+                n_estimators=args.n_estimators,
+                random_state=args.random_state,
+                validation_quantile=args.validation_quantile,
+            )
+        except ValueError as error:
+            parser.error(str(error))
+        try:
+            report = train_model_file(args.features, args.output_dir, model_config)
+        except (OSError, ValueError):
+            parser.exit(1, "Cannot train model; check the feature file and output directory.\n")
+        training = report["training"]
+        summary = {
+            "threshold": report["threshold"],
+            "windows_by_split": training["windows_by_split"],
+            "aircraft_by_split": training["aircraft_by_split"],
+            "skipped_windows": training["skipped_windows"],
+            "validation_flag_rate": training["validation_flag_rate"],
+            "outputs": report["outputs"],
+        }
+        print(json.dumps(summary, indent=2))
         return
     if args.command == "features":
         try:

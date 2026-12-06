@@ -12,10 +12,10 @@ BME MSc – AI in Practice (2026) Homework Assignment #1.
 Implemented: an OAuth2 OpenSky client, bounded data collection, append-only SQLite
 recordings, causal telemetry auditing, incremental trajectory segmentation,
 sliding-window kinematic features, rule-based recording analysis, evidence-backed
-alert lifecycles, derived JSONL exports, an initial local map/replay interface,
-and offline tests.
+alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer,
+an initial local map/replay interface, and offline tests.
 The existing access-check script is also available.
-ML training/evaluation, full-session replay, and a public deployment are planned.
+The synthetic benchmark/evaluation, full-session replay, and a public deployment are planned.
 The current website is a local foundation, not the complete specified application.
 See [SPEC.md](SPEC.md) for the specification.
 
@@ -37,9 +37,8 @@ sample_hungary_states.json  Existing single-snapshot sample, not a replay datase
 
 The Python package currently contains `config`, `opensky_client`, `collector`,
 `storage`, `recordings`, `exports`, `preprocess`, `trajectories`, `geo`, `features`,
-`airspace`, `rules`, `alerts`, `continuity`, `detector`, `preview`, `app`, and `cli`.
-Planned modules:
-`anomaly_detector`, `benchmark`, and `evaluate`.
+`airspace`, `rules`, `alerts`, `continuity`, `detector`, `anomaly_detector`, `preview`,
+`app`, and `cli`. Planned modules: `benchmark` and `evaluate`.
 
 ## Local setup (PowerShell)
 
@@ -437,6 +436,31 @@ The offline exporter processes a read-only bounded prefix while collection can c
 rerun it at the end for the complete recording. A negative/empty alert result is a
 screening output with data-quality context, not an ML evaluation or ground-truth label.
 
+## Train the Isolation Forest (offline)
+
+```powershell
+.\.venv\Scripts\python.exe -m airspace_monitor train --features data/processed/<recording>.features.jsonl
+```
+
+Input: the five-feature `ml_vector` of `ml_eligible` windows (see above). Output:
+`artifacts/models/isolation_forest.joblib` and `.json` (threshold, split counts, config,
+training percentiles, library versions). Requires the `ml` extra (included in `dev`).
+
+- **Split by aircraft.** A SHA-256 hash of the ICAO24 assigns every aircraft to
+  train (60%), validation (20%) or test (20%). Overlapping windows of one aircraft never
+  cross splits. Test windows are only counted; they are reserved for the benchmark.
+- **Fit / threshold.** The model (200 trees, 256 samples per tree, seed 0) is fitted on
+  train windows. The alert threshold is the 0.99 quantile of validation scores, i.e.
+  about 1% of ordinary validation windows are flagged by design.
+- **Score.** `IsolationForestScorer.score()` returns a score in (0, 1] (higher = easier to
+  isolate), the threshold, and each input's percentile in the training data as evidence.
+  Incomplete windows get no score; nothing is imputed.
+
+First run on the 2026-11-26 recording: 22,435 train / 7,266 validation / 7,296 test
+windows from 284 / 93 / 96 aircraft; threshold 0.695; validation flag rate 1.0%.
+An outlier score means "unusual for recorded traffic", not a verified anomaly; training
+data are unlabelled. Quantitative evaluation follows with the synthetic benchmark.
+
 ## Development checks
 
 ```powershell
@@ -454,7 +478,7 @@ window readiness, surface geometry, numerical overflow, evidence-backed rules, a
 lifecycle, source outages/recovery, cached/stale clocks, mass disappearances, border exits,
 airport context, and recorded-poll replay causality.
 See [AGENTS.md](AGENTS.md) for development conventions and
-[the development log](docs/DEVELOPMENT_LOG.md) for AI-assisted work.
+[the AI development log](docs/AI_LOG.md) for AI-assisted work.
 
 ## Implementation order
 
