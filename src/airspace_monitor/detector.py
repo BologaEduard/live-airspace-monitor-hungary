@@ -66,6 +66,12 @@ class RuleEngine:
         self.last_api_time = None
         return self.tracker.close_all(clock, reason)
 
+    def extra_candidates(
+        self, api_time: int, source_attempt_id: int, fresh_airborne: set[str]
+    ) -> list[AlertCandidate]:
+        """Hook for additional causal scorers; uses only this poll's feature windows."""
+        return []
+
     def _unavailable(self, attempt: dict, reason: str, clock: int | None) -> DetectionBatch:
         return DetectionBatch(
             self._reset(clock, reason), [self._source_event(attempt, reason, clock)]
@@ -218,6 +224,7 @@ class RuleEngine:
                 fresh_airborne_count=len(fresh_airborne),
             )
         )
+        candidates.extend(self.extra_candidates(api_time, attempt["id"], fresh_airborne))
         alerts.extend(self.tracker.reconcile(candidates, clock, fresh_contacts))
         self.last_api_time = api_time
         self.previous_fresh = fresh_airborne

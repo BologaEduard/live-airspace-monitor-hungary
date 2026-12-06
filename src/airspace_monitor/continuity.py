@@ -102,6 +102,8 @@ class ContinuityRules:
                 "last_contact": state.latest_contact,
                 "contact_gap_seconds": gap,
                 "last_position_time": obs.time_position,
+                "last_latitude_deg": obs.latitude,
+                "last_longitude_deg": obs.longitude,
                 "last_position_age_seconds": position_age,
                 "last_baro_altitude_m": obs.baro_altitude,
                 "last_velocity_mps": obs.velocity,

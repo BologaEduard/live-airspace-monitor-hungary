@@ -202,3 +202,26 @@ h1 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.2; font-weight: 750; le
   .country-label:not(.is-hungary) { display: none; }
   .city-label { font-size: 12px; }
 }
+
+/* Alerts: coral marks screening candidates; selection stays amber. */
+.aircraft-marker.has-alert { box-shadow: 0 0 0 2px var(--coral), 0 0 0 5px #b45e4233; }
+.aircraft-marker.has-alert.alert-info { box-shadow: 0 0 0 1.5px var(--coral); }
+.signal-ghost { width: 22px; height: 22px; border-radius: 50%; border: 2px dashed var(--coral); background: #b45e421f; padding: 0; cursor: pointer; }
+.signal-ghost:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+.map-legend .legend-alert { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--coral); background: transparent; }
+.alert-chip { position: absolute; left: 23px; bottom: 54px; z-index: 2; border: 0; border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 650; color: #fff; background: #b45e42e6; cursor: pointer; font-variant-numeric: tabular-nums; }
+.alert-chip:hover { background: var(--coral); }
+.evidence-group { font-size: 13px; font-weight: 700; color: #526879; text-transform: uppercase; letter-spacing: .04em; margin: 18px 0 2px; }
+.evidence-entry.is-active[data-severity="critical"] .candidate-symbol, .evidence-entry.is-active[data-severity="warning"] .candidate-symbol { color: var(--coral); }
+.evidence-entry.is-active[data-severity="info"] .candidate-symbol { color: #8a6a3c; }
+.evidence-entry:not(.is-active) .candidate-symbol { color: #8fa3b0; }
+.show-aircraft { font-size: 13px; padding: 6px 8px; margin-left: -8px; }
+@media (max-width: 500px) { .alert-chip { left: 16px; bottom: 64px; } }
+
+.dataset-picker { margin-left: auto; margin-right: 10px; }
+.dataset-picker select { font: inherit; font-size: 13px; color: var(--ink, #182d40); background: #fafcfc; border: 1px solid #dce4e8; border-radius: 6px; padding: 6px 10px; }
+.source-badge[data-state="synthetic"] span { background: var(--coral); }
+.answer-key { margin: 14px 0 4px; padding: 10px 12px; background: #f6efe9; border-radius: 6px; font-size: 13px; color: #5a4a3f; }
+.answer-key summary { cursor: pointer; font-weight: 650; }
+.answer-key p { margin: 8px 0 4px; line-height: 1.6; }
+.answer-key ul { margin: 4px 0 0; padding-left: 18px; line-height: 1.7; font-variant-numeric: tabular-nums; }

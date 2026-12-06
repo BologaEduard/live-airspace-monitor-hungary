@@ -25,6 +25,7 @@ function fixture() {
   };
 }
 async function open(page, data = fixture()) {
+  await page.route('**/api/replays', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/preview', (route) => route.fulfill({ json: data }));
   await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?\/)/, (route) => route.abort());
   await page.goto('/');
@@ -92,6 +93,7 @@ test('an empty recording never asserts normal traffic', async ({ page }) => {
 });
 
 test('a source failure has a visible recovery action', async ({ page }) => {
+  await page.route('**/api/replays', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/preview', (route) => route.fulfill({ status: 503 }));
   await page.goto('/');
   await expect(page.locator('#notice')).toContainText('Latest frame');
@@ -107,3 +109,66 @@ for (const width of [320, 390, 768, 1440]) {
     await page.getByRole('button', { name: 'Fit Hungary', exact: true }).click();
   });
 }
+
+// ---- bundled replay: full timeline, lifecycle alerts, synthetic labelling
+const columns = ['icao24', 'callsign', 'registration_country', 'longitude', 'latitude', 'baro_altitude', 'velocity', 'true_track', 'vertical_rate', 'geo_altitude', 'squawk', 'time_position', 'last_contact'];
+const row = (id, at, lat) => [id, id === 'abc123' ? 'TEST ONE' : 'TEST TWO', 'Hungary', 19 + (at - start) / 500, lat, 9000, 230, 90, null, 9050, '1000', at, at];
+function bundle(kind = 'recorded_replay') {
+  const times = [0, 15, 30, 45].map((offset) => start + offset);
+  const descent = { alert_id: 'run:abc123:unusual_descent:1', alert_type: 'unusual_descent', severity: 'warning', icao24: 'abc123', physical_evidence: 'Synthetic evidence: descent rate -25 m/s.', limitations: ['Synthetic test candidate.'], evidence: {} };
+  const loss = { alert_id: 'run:def456:signal_loss:1', alert_type: 'signal_loss', severity: 'warning', icao24: 'def456', physical_evidence: 'No fresh contact for 60 s.', limitations: ['A contact gap does not establish transponder failure.'], evidence: { last_latitude_deg: 47.7, last_longitude_deg: 19.1 } };
+  return {
+    schema_version: 1, kind, bbox: { lamin: 45.7, lomin: 16.1, lamax: 48.6, lomax: 22.9 }, airports: [],
+    source: { first_api_time: times[0], last_api_time: times[3] }, columns,
+    frames: times.map((time, index) => ({ time, completed_at: time + 1, attempt_id: index + 1, aircraft: index < 2 ? [row('abc123', time, 47.2), row('def456', time, 47.7)] : [row('abc123', time, 47.2)] })),
+    alerts: [
+      { ...descent, event: 'opened', source_api_time: times[1], event_time: times[1] + 1 },
+      { ...descent, event: 'closed', source_api_time: times[1], event_time: times[3] + 1, close_reason: 'condition_no_longer_observed' },
+      { ...loss, event: 'opened', source_api_time: times[3], event_time: times[3] + 1 },
+    ],
+    injected: kind === 'synthetic_scenario' ? [{ label: 'holding_pattern', icao24: 'abc123', start_api_time: times[1], params: {} }] : undefined,
+  };
+}
+async function openReplay(page, replays = [{ id: 0, kind: 'recorded_replay', first_api_time: start }]) {
+  await page.route('**/api/replays', (route) => route.fulfill({ json: replays }));
+  await page.route('**/api/replay/0', (route) => route.fulfill({ json: bundle() }));
+  await page.route('**/api/replay/1', (route) => route.fulfill({ json: bundle('synthetic_scenario') }));
+  await page.route('**/api/preview', (route) => route.abort());
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1(?::\d+)?\/)/, (route) => route.abort());
+  await page.goto('/');
+  await expect(page.locator('#source-badge')).toHaveText('Recorded replay');
+}
+
+test('bundled replay shows only alerts active at the current frame', async ({ page }) => {
+  await openReplay(page);
+  await expect(page.locator('#follow-latest')).toBeHidden();
+  await expect(page.locator('#alert-chip')).toHaveText('0 active alerts');
+  await page.locator('#timeline').fill('1');
+  await expect(page.locator('#alert-chip')).toHaveText('1 active alert');
+  await expect(page.locator('.aircraft-marker.has-alert')).toHaveCount(1);
+  await page.locator('#alert-chip').click();
+  await expect(page.locator('.evidence-entry.is-active')).toHaveCount(1);
+  await page.locator('.evidence-entry.is-active summary').click();
+  await expect(page.locator('.evidence-entry.is-active .candidate-body')).toContainText('descent rate -25 m/s');
+  await page.locator('#timeline').fill('3');
+  // The descent closed and the contact loss is drawn at its last known position.
+  await expect(page.locator('.signal-ghost')).toHaveCount(1);
+  await expect(page.locator('.evidence-entry.is-active')).toContainText('Contact gap');
+  await expect(page.locator('#evidence-list')).toContainText('Earlier in this recording');
+  await page.locator('#timeline').fill('0');
+  await expect(page.locator('.signal-ghost')).toHaveCount(0);
+  await expect(page.locator('#evidence-list')).toContainText('No active alerts at this frame');
+});
+
+test('synthetic scenario is labelled and exposes its answer key', async ({ page }) => {
+  await openReplay(page, [{ id: 0, kind: 'recorded_replay', first_api_time: start }, { id: 1, kind: 'synthetic_scenario', first_api_time: start }]);
+  await expect(page.locator('#dataset-picker')).toBeVisible();
+  await page.locator('#dataset-select').selectOption('1');
+  await expect(page.locator('#source-badge')).toHaveText('Synthetic scenario');
+  await expect(page.locator('#source-caption')).toContainText('injected anomalies');
+  await page.getByRole('tab', { name: /Evidence/ }).click();
+  await page.locator('.answer-key summary').click();
+  await expect(page.locator('.answer-key')).toContainText('not yet started');
+  await page.locator('#timeline').fill('2');
+  await expect(page.locator('.answer-key')).not.toContainText('not yet started');
+});

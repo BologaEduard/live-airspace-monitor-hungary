@@ -71,11 +71,22 @@ def main() -> None:
     bench.add_argument("--model-dir", type=Path, default=Path("artifacts/models"))
     bench.add_argument("--output-dir", type=Path, default=Path("artifacts/evaluation"))
     bench.add_argument("--seeds", type=positive_int, default=30)
+    demo = commands.add_parser("export-demo", help="Export a replay bundle with hybrid alerts.")
+    demo.add_argument("--db", type=Path, required=True)
+    demo.add_argument("--model-dir", type=Path, default=Path("artifacts/models"))
+    demo.add_argument("--output", type=Path, required=True)
+    demo.add_argument("--persistence", type=positive_int, default=8)
+    demo.add_argument(
+        "--scenario", action="store_true", help="Inject the documented synthetic scenario."
+    )
     serve = commands.add_parser("serve", help="Open the local web preview on loopback only.")
     serve.add_argument(
         "--db", type=Path, help="Recording to read; defaults to the newest local recording."
     )
     serve.add_argument("--port", type=positive_int, default=8000)
+    serve.add_argument(
+        "--demo", type=Path, nargs="*", help="Replay bundles; default: all data/demo/*.json.gz."
+    )
     args = parser.parse_args()
     if args.command is None:
         parser.print_help()
@@ -95,7 +106,14 @@ def main() -> None:
         if not (web_dir / "index.html").is_file():
             parser.exit(1, "Frontend build missing. Run npm.cmd --prefix web run build.\n")
         recording = args.db if args.db is not None else latest_recording(root / "data" / "raw")
-        uvicorn.run(create_app(recording, web_dir), host="127.0.0.1", port=args.port)
+        demos = args.demo if args.demo is not None else sorted(
+            (root / "data" / "demo").glob("*.json.gz")
+        )
+        try:
+            app = create_app(recording, web_dir, demos)
+        except (OSError, ValueError):
+            parser.exit(1, "Cannot load the replay bundle.\n")
+        uvicorn.run(app, host="127.0.0.1", port=args.port)
         return
     if args.command == "train":
         try:
@@ -123,6 +141,19 @@ def main() -> None:
             "validation_flag_rate": training["validation_flag_rate"],
             "outputs": report["outputs"],
         }
+        print(json.dumps(summary, indent=2))
+        return
+    if args.command == "export-demo":
+        try:
+            from airspace_monitor.demo import export_demo
+        except ImportError:
+            parser.exit(1, 'Install the ML extra first: python -m pip install -e ".[ml]"\n')
+        try:
+            summary = export_demo(
+                args.db, args.model_dir, args.output, args.persistence, scenario=args.scenario
+            )
+        except (OSError, sqlite3.Error, ValueError):
+            parser.exit(1, "Cannot export the replay bundle.\n")
         print(json.dumps(summary, indent=2))
         return
     if args.command == "benchmark":

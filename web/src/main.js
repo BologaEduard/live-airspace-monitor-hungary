@@ -7,7 +7,10 @@ const finite = (value) => typeof value === 'number' && Number.isFinite(value);
 const number = (value, digits = 0) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: digits }).format(value);
 const utc = (value, seconds = true) => finite(value) ? new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', hour: '2-digit', minute: '2-digit', ...(seconds ? { second: '2-digit' } : {}) }).format(new Date(value * 1000)) : 'Unavailable';
 const dateUtc = (value) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value * 1000));
-const state = { data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null };
+const state = { data: null, index: 0, selected: null, selectedLabel: '', query: '', mode: 'latest', playing: false, timer: null, dataset: false };
+const TRAIL_FRAMES = 40; // about ten minutes of recorded positions
+const SEVERITY = { critical: 3, warning: 2, info: 1 };
+const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code', kinematic_outlier: 'Unusual kinematics (Isolation Forest)' };
 
 document.querySelectorAll('[data-icon]').forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
 $('search-icon').innerHTML = icon('search');
@@ -56,34 +59,98 @@ function renderAircraft(aircraft) {
   quality.querySelector('p').textContent = !plane ? 'Choose an available aircraft or move the recording timeline.' : plane.position_stale ? `Position is ${number(plane.position_age_seconds)} seconds older than this frame. Treat it as stale.` : missing ? `${missing} telemetry field${missing === 1 ? ' is' : 's are'} unavailable. Missing values are not treated as zero.` : 'Telemetry is present for this recorded frame. This is not a model assessment.';
 }
 
+// ---- alerts: lifecycle events become intervals; visibility never uses later frames
+function buildAlerts(events) {
+  const alerts = new Map();
+  for (const event of events ?? []) {
+    if (!event.alert_id) continue;
+    const entry = alerts.get(event.alert_id) ?? { id: event.alert_id, opened: null, updates: [], closed: null };
+    if (event.event === 'opened') entry.opened = event;
+    else if (event.event === 'updated') entry.updates.push(event);
+    else if (event.event === 'closed') entry.closed = event;
+    alerts.set(event.alert_id, entry);
+  }
+  return [...alerts.values()].filter((entry) => entry.opened);
+}
+function visibleAt(event, frame) { return event.source_api_time <= frame.time && event.event_time <= frame.completed_at; }
+function activeAlerts(frame) {
+  if (!frame || !state.data?.alerts) return [];
+  return state.data.alerts.filter((entry) => visibleAt(entry.opened, frame) && !(entry.closed && entry.closed.event_time <= frame.completed_at))
+    .map((entry) => entry.updates.filter((update) => visibleAt(update, frame)).at(-1) ?? entry.opened);
+}
+function topActive(frame) {
+  // One entry per aircraft (highest severity, newest), capped to a working-memory budget.
+  const best = new Map();
+  for (const alert of activeAlerts(frame)) {
+    const current = best.get(alert.icao24);
+    if (!current || SEVERITY[alert.severity] > SEVERITY[current.severity] || (alert.severity === current.severity && alert.source_api_time > current.source_api_time)) best.set(alert.icao24, alert);
+  }
+  return [...best.values()].sort((a, b) => SEVERITY[b.severity] - SEVERITY[a.severity] || b.source_api_time - a.source_api_time).slice(0, 5);
+}
+function earlierCandidates(frame) {
+  if (!frame) return [];
+  if (state.dataset) {
+    return state.data.alerts.filter((entry) => visibleAt(entry.opened, frame) && entry.closed && entry.closed.event_time <= frame.completed_at).map((entry) => entry.opened).reverse();
+  }
+  const analysis = state.data?.analysis;
+  return (analysis?.events ?? []).filter((event) => event.source_api_time <= frame.time && event.event_time <= frame.completed_at && event.source_attempt_id <= frame.attempt_id).reverse();
+}
+
+function evidenceEntry(event, active) {
+  const details = document.createElement('details'); details.className = `evidence-entry${active ? ' is-active' : ''}`;
+  details.dataset.severity = event.severity ?? 'info';
+  const summary = document.createElement('summary');
+  const symbol = document.createElement('span'); symbol.className = 'candidate-symbol'; symbol.innerHTML = icon('warning');
+  const heading = document.createElement('span'); heading.className = 'candidate-heading'; heading.append(document.createTextNode(`${TITLES[event.alert_type] || 'Recorded observation'} candidate`));
+  const metadata = document.createElement('small'); metadata.textContent = `${event.icao24} / ${utc(event.source_api_time)} UTC${event.severity ? ` / ${event.severity}` : ''}`; heading.append(metadata);
+  const chevron = document.createElement('span'); chevron.className = 'candidate-chevron'; chevron.innerHTML = icon('chevron');
+  summary.append(symbol, heading, chevron);
+  const body = document.createElement('div'); body.className = 'candidate-body';
+  const evidence = document.createElement('p'); evidence.textContent = event.physical_evidence; body.append(evidence);
+  const limitation = document.createElement('p'); limitation.textContent = event.limitations?.[0] || 'This screening candidate is not a verified incident.'; body.append(limitation);
+  const show = document.createElement('button'); show.type = 'button'; show.className = 'quiet-button show-aircraft'; show.textContent = 'Select aircraft';
+  show.addEventListener('click', () => { selectAircraft(event.icao24); setTab('flight'); });
+  body.append(show);
+  details.append(summary, body);
+  return details;
+}
+function emptyBox(title, text) {
+  const box = document.createElement('div'); box.className = 'empty-evidence';
+  const strong = document.createElement('strong'); strong.textContent = title;
+  const description = document.createElement('p'); description.textContent = text;
+  box.append(strong, description); return box;
+}
 function renderEvidence() {
   const frame = currentFrame();
-  const analysis = state.data?.analysis;
-  const events = (analysis?.events ?? []).filter((event) => frame && event.source_api_time <= frame.time && event.event_time <= frame.completed_at && event.source_attempt_id <= frame.attempt_id).reverse();
-  $('candidate-count').textContent = analysis?.available ? String(events.length) : '—';
-  $('analysis-caption').textContent = analysis?.available ? `Recent history from analysis through ${utc(analysis.as_of_time)} UTC.` : 'Rule analysis has not been loaded for this recording.';
   const list = $('evidence-list');
   list.replaceChildren();
-  if (!events.length) {
-    const box = document.createElement('div'); box.className = 'empty-evidence';
-    const title = document.createElement('strong'); title.textContent = analysis?.available ? 'No earlier candidates loaded' : 'Evidence is not available yet';
-    const description = document.createElement('p'); description.textContent = analysis?.available ? 'There are no candidates in the loaded history before this frame. This does not establish that the airspace was normal.' : 'Recorded candidates will appear here after rule analysis is available. Aircraft measurements can still be inspected.';
-    box.append(title, description); list.append(box); return;
+  if (state.dataset) {
+    const active = topActive(frame);
+    const total = new Set(activeAlerts(frame).map((alert) => alert.icao24)).size;
+    $('candidate-count').textContent = String(total);
+    $('analysis-caption').textContent = `Rules + Isolation Forest, computed poll by poll. Alerts appear only once their evidence existed at this frame.`;
+    const heading = document.createElement('h3'); heading.className = 'evidence-group'; heading.textContent = total > active.length ? `Top ${active.length} of ${total} active alerts` : 'Active alerts';
+    list.append(heading);
+    if (active.length) active.forEach((event) => list.append(evidenceEntry(event, true)));
+    else list.append(emptyBox('No active alerts at this frame', 'No screening rule or model alert is active. This does not establish that the airspace was normal.'));
+    if (state.data.kind === 'synthetic_scenario') list.append(answerKey(frame));
+    const earlier = earlierCandidates(frame);
+    if (earlier.length) {
+      const past = document.createElement('h3'); past.className = 'evidence-group'; past.textContent = 'Earlier in this recording';
+      list.append(past);
+      earlier.slice(0, 6).forEach((event) => list.append(evidenceEntry(event, false)));
+    }
+    return;
   }
-  const titles = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap', holding_pattern: 'Holding-like movement', emergency_squawk: 'Emergency code' };
-  events.slice(0, 6).forEach((event) => {
-    const details = document.createElement('details'); details.className = 'evidence-entry';
-    const summary = document.createElement('summary');
-    const symbol = document.createElement('span'); symbol.className = 'candidate-symbol'; symbol.innerHTML = icon('warning');
-    const heading = document.createElement('span'); heading.className = 'candidate-heading'; heading.append(document.createTextNode(`${titles[event.alert_type] || 'Recorded observation'} candidate`));
-    const metadata = document.createElement('small'); metadata.textContent = `${event.icao24} / ${utc(event.source_api_time)} UTC`; heading.append(metadata);
-    const chevron = document.createElement('span'); chevron.className = 'candidate-chevron'; chevron.innerHTML = icon('chevron');
-    summary.append(symbol, heading, chevron);
-    const body = document.createElement('div'); body.className = 'candidate-body';
-    const evidence = document.createElement('p'); evidence.textContent = event.physical_evidence; body.append(evidence);
-    const limitation = document.createElement('p'); limitation.textContent = event.limitations?.[0] || 'This screening candidate is not a verified incident.'; body.append(limitation);
-    details.append(summary, body); list.append(details);
-  });
+  const analysis = state.data?.analysis;
+  const events = earlierCandidates(frame);
+  $('candidate-count').textContent = analysis?.available ? String(events.length) : '—';
+  $('analysis-caption').textContent = analysis?.available ? `Recent history from analysis through ${utc(analysis.as_of_time)} UTC.` : 'Rule analysis has not been loaded for this recording.';
+  if (!events.length) {
+    list.append(emptyBox(analysis?.available ? 'No earlier candidates loaded' : 'Evidence is not available yet', analysis?.available ? 'There are no candidates in the loaded history before this frame. This does not establish that the airspace was normal.' : 'Recorded candidates will appear here after rule analysis is available. Aircraft measurements can still be inspected.'));
+    return;
+  }
+  events.slice(0, 6).forEach((event) => list.append(evidenceEntry(event, false)));
 }
 
 function render() {
@@ -91,17 +158,31 @@ function render() {
   const aircraft = visibleAircraft();
   if (!state.selected && aircraft.length) { state.selected = aircraft[0].icao24; state.selectedLabel = aircraft[0].callsign || aircraft[0].icao24; }
   const trails = new Map();
-  (state.data?.frames ?? []).slice(0, state.index + 1).forEach((past) => past.aircraft.forEach((plane) => {
+  const first = state.dataset ? Math.max(0, state.index - TRAIL_FRAMES) : 0;
+  const seen = new Map();
+  (state.data?.frames ?? []).slice(first, state.index + 1).forEach((past) => past.aircraft.forEach((plane) => {
     if (plane.position_stale) return;
-    const positions = trails.get(plane.icao24) ?? [];
+    // A gap of more than two minutes starts a new trail instead of joining distant points.
+    let positions = trails.get(plane.icao24) ?? [];
+    if (seen.has(plane.icao24) && plane.time_position - seen.get(plane.icao24) > 120) positions = [];
+    seen.set(plane.icao24, plane.time_position);
     const last = positions.at(-1);
     if (!last || last[0] !== plane.longitude || last[1] !== plane.latitude) positions.push([plane.longitude, plane.latitude]);
     trails.set(plane.icao24, positions);
   }));
-  map.update(aircraft, trails, state.selected, state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 }, state.data?.airports ?? []);
+  const active = state.dataset ? activeAlerts(frame) : [];
+  const flagged = new Map();
+  active.forEach((alert) => { if (!flagged.has(alert.icao24) || SEVERITY[alert.severity] > SEVERITY[flagged.get(alert.icao24)]) flagged.set(alert.icao24, alert.severity); });
+  const present = new Set((frame?.aircraft ?? []).map((plane) => plane.icao24));
+  const ghosts = active.filter((alert) => alert.alert_type === 'signal_loss' && !present.has(alert.icao24) && finite(alert.evidence?.last_latitude_deg))
+    .map((alert) => ({ icao24: alert.icao24, latitude: alert.evidence.last_latitude_deg, longitude: alert.evidence.last_longitude_deg }));
+  map.update(aircraft, trails, state.selected, state.data?.bbox ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 }, state.data?.airports ?? [], flagged, ghosts);
   $('visible-count').textContent = frame ? `${aircraft.length} mapped aircraft` : 'Positions unavailable';
   $('map-empty').hidden = aircraft.length > 0 || !state.data;
   $('map-time').textContent = frame ? `${utc(frame.time)} UTC / recorded positions` : 'Recorded positions unavailable';
+  const alertChip = $('alert-chip');
+  alertChip.hidden = !state.dataset;
+  alertChip.textContent = `${flagged.size} active alert${flagged.size === 1 ? '' : 's'}`;
   $('trail-caption').textContent = state.selected ? `${state.selectedLabel || state.selected} / observed trail, up to this frame` : 'Select an aircraft to inspect its recorded trail.';
   const frames = state.data?.frames ?? [];
   $('timeline').max = String(Math.max(0, frames.length - 1));
@@ -116,7 +197,8 @@ function render() {
   $('selected-time').title = frame ? new Date(frame.time * 1000).toISOString() : '';
   $('timeline-start').textContent = frames.length ? utc(frames[0].time, false) : '--:--';
   $('timeline-end').textContent = frames.length ? utc(frames.at(-1).time, false) : '--:--';
-  $('timeline-window').textContent = frames.length > 1 ? `${Math.round((frames.at(-1).time - frames[0].time) / 60)} min loaded` : 'Recent frames';
+  $('timeline-window').textContent = frames.length > 1 ? `${Math.round((frames.at(-1).time - frames[0].time) / 60)} min ${state.dataset ? 'recorded' : 'loaded'}` : 'Recent frames';
+  $('follow-latest').hidden = state.dataset;
   $('follow-latest').classList.toggle('is-active', state.mode === 'latest');
   $('follow-latest').setAttribute('aria-pressed', String(state.mode === 'latest'));
   renderSource(); renderAircraft(aircraft); renderEvidence();
@@ -126,10 +208,68 @@ function renderSource() {
   const source = state.data?.source;
   const badge = $('source-badge');
   const labels = { fresh_recording: 'Recording updates', saved_recording: 'Saved recording', source_interrupted: 'Source interrupted', source_clock_unknown: 'Source time uncertain', no_recording: 'No recording loaded', no_usable_frames: 'No usable frames' };
-  const label = state.mode === 'replay' ? 'Recording replay' : labels[source?.status] || 'Loading recording';
+  const label = state.dataset ? (state.data.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded replay') : state.mode === 'replay' ? 'Recording replay' : labels[source?.status] || 'Loading recording';
   badge.replaceChildren(document.createElement('span'), document.createTextNode(label));
-  badge.dataset.state = state.mode === 'replay' ? 'replay' : source?.status ?? 'loading';
-  $('source-caption').textContent = currentFrame() ? `Captured ${dateUtc(currentFrame().time)} UTC` : 'The preview needs a local recording.';
+  badge.dataset.state = state.data?.kind === 'synthetic_scenario' ? 'synthetic' : state.mode === 'replay' ? 'replay' : source?.status ?? 'loading';
+  const frames = state.data?.frames ?? [];
+  $('source-caption').textContent = state.dataset && frames.length
+    ? `${state.data.kind === 'synthetic_scenario' ? 'Recording with injected anomalies' : 'Bundled recording'}, ${dateUtc(frames[0].time)}–${utc(frames.at(-1).time, false)} UTC`
+    : currentFrame() ? `Captured ${dateUtc(currentFrame().time)} UTC` : 'The preview needs a local recording.';
+}
+
+function expandBundle(bundle) {
+  const columns = bundle.columns;
+  const frames = bundle.frames.map((frame) => ({
+    ...frame,
+    aircraft: frame.aircraft.map((values) => {
+      const plane = Object.fromEntries(columns.map((name, index) => [name, values[index]]));
+      plane.position_age_seconds = frame.time - plane.time_position;
+      plane.position_stale = plane.position_age_seconds > 30;
+      return plane;
+    }),
+  }));
+  return { ...bundle, frames, source: { ...bundle.source, status: 'bundled_replay' }, alerts: buildAlerts(bundle.alerts) };
+}
+
+async function loadBundle(id) {
+  pause();
+  const response = await fetch(`/api/replay/${id}`, { cache: 'no-cache' });
+  if (!response.ok) throw new Error('Replay bundle unavailable');
+  state.data = expandBundle(await response.json());
+  state.dataset = true; state.mode = 'replay'; state.index = 0; state.selected = null;
+  $('notice').hidden = true;
+  render();
+}
+async function loadReplays() {
+  try {
+    const response = await fetch('/api/replays', { cache: 'no-cache' });
+    const replays = response.ok ? await response.json() : [];
+    if (!Array.isArray(replays) || !replays.length) return false;
+    const picker = $('dataset-select');
+    picker.replaceChildren(...replays.map((item) => new Option(`${item.kind === 'synthetic_scenario' ? 'Synthetic scenario' : 'Recorded'} · ${dateUtc(item.first_api_time)}`, String(item.id))));
+    $('dataset-picker').hidden = replays.length < 2;
+    await loadBundle(replays[0].id);
+    return true;
+  } catch {
+    $('notice').hidden = false;
+    $('notice').textContent = 'The bundled replay could not be loaded. Showing the local recording preview instead.';
+    return false;
+  }
+}
+function answerKey(frame) {
+  const details = document.createElement('details'); details.className = 'answer-key';
+  const summary = document.createElement('summary'); summary.textContent = 'Injected anomalies (answer key)';
+  const list = document.createElement('ul');
+  const names = { holding_pattern: 'Holding orbit', unusual_descent: 'Rapid descent', signal_loss: 'Contact loss' };
+  for (const item of state.data.injected ?? []) {
+    const entry = document.createElement('li');
+    const started = frame && item.start_api_time <= frame.time;
+    entry.textContent = `${names[item.label] ?? item.label} on ${item.icao24} from ${utc(item.start_api_time)} UTC${started ? '' : ' (not yet started)'}`;
+    list.append(entry);
+  }
+  const note = document.createElement('p'); note.textContent = 'Synthetic anomalies injected into the real recording for demonstration; all other traffic is recorded.';
+  details.append(summary, note, list);
+  return details;
 }
 
 async function refresh() {
@@ -176,6 +316,8 @@ $('flight-search').addEventListener('input', (event) => {
   render();
 });
 $('fit-region').addEventListener('click', () => map.fitRegion());
+$('alert-chip').addEventListener('click', () => setTab('evidence'));
+$('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
 $('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });
 $('play-toggle').addEventListener('click', () => {
   if (state.playing) { pause(); render(); return; }
@@ -197,5 +339,5 @@ document.addEventListener('keydown', (event) => {
 });
 function updateClock() { $('wall-clock').textContent = `${utc(Date.now() / 1000)} UTC`; }
 updateClock(); window.setInterval(updateClock, 1000);
-window.setInterval(() => { if (state.mode === 'latest') refresh(); }, 15000);
-refresh();
+window.setInterval(() => { if (state.mode === 'latest' && !state.dataset) refresh(); }, 15000);
+loadReplays().then((loaded) => { if (!loaded) refresh(); });

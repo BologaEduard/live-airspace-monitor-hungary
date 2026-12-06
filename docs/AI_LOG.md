@@ -31,6 +31,7 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 | 11-26 | Read-only preview API + Night atlas web UI | 229 tests, 9 Playwright browser tests |
 | 12-06 | Isolation Forest scorer, aircraft-level split | 244 tests; probe: test-split leakage caught |
 | 12-06 | Synthetic benchmark + evaluation (rules vs hybrid, McNemar) | 270 tests; probes: test-based tuning, pre-anchor edits, edits to normal episodes |
+| 12-06 | Hybrid alert engine, 3 h replay bundles, Top-5 alerts UI | 279 tests, 11 Playwright tests, screenshots checked |
 
 ## Adversarial edge cases (examples)
 
@@ -50,6 +51,9 @@ Short record of how AI assistants were used. Facts only; counts are from the act
 - Benchmark artifact check first mixed two things: consistency residuals (a real artifact
   test) and manoeuvre size (the anomaly itself). Split into residuals vs. real data and
   manoeuvres vs. physical limits; holding deceleration lowered to a realistic 0.5 m/s².
+- On the full airspace the IF flagged 37 aircraft, mostly terminal-area turns: unusual for
+  cruise-heavy training data, not anomalies. The IF now abstains outside the domain the
+  benchmark evaluated (≥ 4,000 m, away from airports and the scope edge).
 - Review fixes: future API time rejected, regressing clocks detected, descent confirmation
   reset on ground contact, oversized integers guarded.
 - No manual code corrections by the author so far; decisions (English UI, Night atlas,

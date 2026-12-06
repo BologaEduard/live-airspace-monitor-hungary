@@ -12,6 +12,7 @@ export class AirspaceMap {
   constructor(onSelect) {
     this.onSelect = onSelect;
     this.markers = new Map();
+    this.ghosts = new Map();
     this.loaded = false;
     this.scene = null;
     try {
@@ -87,8 +88,8 @@ export class AirspaceMap {
     this.map.fitBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 65, bottom: 45, left: 30, right: 30 }, duration: animate && !reducedMotion ? 650 : 0 });
   }
 
-  update(aircraft, trails, selectedId, bbox, airports = []) {
-    this.scene = [aircraft, trails, selectedId, bbox, airports];
+  update(aircraft, trails, selectedId, bbox, airports = [], flagged = new Map(), ghosts = []) {
+    this.scene = [aircraft, trails, selectedId, bbox, airports, flagged, ghosts];
     if (!this.loaded) return;
     const visible = new Set(aircraft.map((plane) => plane.icao24));
     for (const [id, marker] of this.markers) {
@@ -104,13 +105,31 @@ export class AirspaceMap {
         this.markers.set(plane.icao24, marker);
       }
       const element = marker.getElement();
-      element.className = `maplibregl-marker aircraft-marker${plane.baro_altitude === null ? ' altitude-unknown' : plane.baro_altitude < 9000 ? ' low' : ''}${plane.position_stale ? ' stale' : ''}${plane.icao24 === selectedId ? ' is-selected' : ''}`;
+      element.className = `maplibregl-marker aircraft-marker${plane.baro_altitude === null ? ' altitude-unknown' : plane.baro_altitude < 9000 ? ' low' : ''}${plane.position_stale ? ' stale' : ''}${plane.icao24 === selectedId ? ' is-selected' : ''}${flagged.has(plane.icao24) ? ` has-alert alert-${flagged.get(plane.icao24)}` : ''}`;
       element.innerHTML = plane.true_track === null ? unknownTrackIcon : planeIcon;
       element.setAttribute('aria-label', `Select ${plane.callsign || plane.icao24}`);
       element.setAttribute('aria-pressed', String(plane.icao24 === selectedId));
-      element.title = `${plane.callsign || plane.icao24}${plane.baro_altitude === null ? ' — altitude unavailable' : ''}${plane.position_stale ? ' — stale position' : ''}`;
+      element.title = `${plane.callsign || plane.icao24}${plane.baro_altitude === null ? ' — altitude unavailable' : ''}${plane.position_stale ? ' — stale position' : ''}${flagged.has(plane.icao24) ? ' — active alert' : ''}`;
       marker.setLngLat([plane.longitude, plane.latitude]);
       marker.setRotation(plane.true_track === null ? 0 : plane.true_track);
+    }
+    const ghostIds = new Set(ghosts.map((ghost) => ghost.icao24));
+    for (const [id, marker] of this.ghosts) {
+      if (!ghostIds.has(id)) { marker.remove(); this.ghosts.delete(id); }
+    }
+    for (const ghost of ghosts) {
+      let marker = this.ghosts.get(ghost.icao24);
+      if (!marker) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.className = 'maplibregl-marker signal-ghost';
+        element.setAttribute('aria-label', `Last known position of ${ghost.icao24}, contact lost`);
+        element.title = `${ghost.icao24} — last known position, no fresh contact`;
+        element.addEventListener('click', (event) => { event.stopPropagation(); this.onSelect(ghost.icao24); });
+        marker = new maplibregl.Marker({ element }).setLngLat([ghost.longitude, ghost.latitude]).addTo(this.map);
+        this.ghosts.set(ghost.icao24, marker);
+      }
+      marker.setLngLat([ghost.longitude, ghost.latitude]);
     }
     const allTrails = [], selected = [];
     for (const [id, coordinates] of trails) {

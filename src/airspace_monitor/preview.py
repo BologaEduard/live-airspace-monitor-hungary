@@ -17,7 +17,7 @@ def latest_recording(directory: Path) -> Path | None:
     return max(recordings, key=lambda path: path.stat().st_mtime) if recordings else None
 
 
-def _aircraft(row: object, api_time: int) -> dict | None:
+def aircraft_record(row: object, api_time: int) -> dict | None:
     if not isinstance(row, list) or len(row) < 17 or row[8] is not False:
         return None
     if not isinstance(row[0], str) or re.fullmatch(r"[0-9a-fA-F]{6}", row[0]) is None:
@@ -163,7 +163,7 @@ def read_preview(recording: Path | None, *, max_frames: int = 48, now: float | N
             except (ValueError, KeyError, TypeError, OverflowError):
                 continue
             aircraft = [
-                plane for state in states if (plane := _aircraft(state, api_time)) is not None
+                plane for state in states if (plane := aircraft_record(state, api_time)) is not None
             ]
             result["frames"].append(
                 {

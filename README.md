@@ -13,10 +13,10 @@ Implemented: an OAuth2 OpenSky client, bounded data collection, append-only SQLi
 recordings, causal telemetry auditing, incremental trajectory segmentation,
 sliding-window kinematic features, rule-based recording analysis, evidence-backed
 alert lifecycles, derived JSONL exports, an unsupervised Isolation Forest scorer,
-a synthetic anomaly benchmark with statistical evaluation, an initial local
-map/replay interface, and offline tests.
+a synthetic anomaly benchmark with statistical evaluation, a hybrid (rules + IF)
+alert engine, bundled 3-hour replay data, a local map/replay interface, and offline tests.
 The existing access-check script is also available.
-Full-session replay and a public deployment are planned.
+Live mode in the web UI and a public deployment are planned.
 The current website is a local foundation, not the complete specified application.
 See [SPEC.md](SPEC.md) for the specification.
 
@@ -28,7 +28,7 @@ tests/                 Automated tests and small synthetic fixtures
 web/                   Local map, recent replay controls, and evidence inspector
 data/raw/              Local original recordings (ignored by Git)
 data/processed/        Local cleaned trajectories and features (ignored by Git)
-data/demo/             Deliberately selected replay datasets (currently empty)
+data/demo/             Deliberately selected replay bundles (see data/demo/README.md)
 artifacts/models/      Generated models and metadata (ignored by Git)
 artifacts/evaluation/  Generated metrics and reports (ignored by Git)
 docs/                  Development log and future technical documentation
@@ -57,10 +57,12 @@ An installed console entry point, `airspace-monitor`, is also available inside t
 
 ## Local website preview
 
-The English **Night atlas** interface reads existing SQLite recordings. It includes
-an offline regional map, aircraft search and selection, telemetry, recent-frame
-playback at 1×/5×/20×, and available historical rule candidates with evidence.
-It makes no OpenSky requests and can run alongside the independent collector.
+The English **Night atlas** interface replays the bundled 3-hour recording (and the
+labelled synthetic scenario) from `data/demo/`, or, without bundles, the newest local
+SQLite recording. It includes an offline regional map, aircraft search and selection,
+telemetry, playback at 1×/5×/20×/60×, a **Top active alerts** panel (max. five, one per
+aircraft, severity-ranked) with evidence, coral rings on alerted aircraft and a dashed
+marker at the last known position of a lost contact. It makes no OpenSky requests.
 
 Requires Node.js 22.12+ (or a compatible Vite-supported version) and Python 3.11+.
 Run from the repository root:
@@ -84,7 +86,9 @@ No recording produces an explicit empty state. The initial API returns at most
 48 recent successful polls from the newest successful run, about 12 minutes at
 15-second intervals. Scrubbing freezes this window; **Latest frame** resumes
 15-second refreshes. Trails and candidate visibility never use frames later than
-the selected recording time. Full-session replay and live inference are future work.
+the selected recording time. With bundles, `/api/replays` lists them (real recording
+first) and `/api/replay/<n>` serves one; a selector switches between them.
+`serve --demo <file> ...` pins bundles. Live inference in the UI is future work.
 
 The API keeps UTC timestamps and SI telemetry; the browser displays ground speed
 in km/h. Missing telemetry is **Unavailable**, stale positions are flagged, and source
@@ -527,6 +531,26 @@ position-vs-speed and altitude-vs-vertical-rate residuals stay within real track
 **Limitations.** Synthetic anomalies follow a chosen distribution; unmodified episodes are
 unlabelled real traffic assumed normal; seeds reuse 67 test segments, so episodes are not
 independent and CIs/p-values are optimistic; prevalence (13%) is fixed by design.
+
+## Hybrid alerts and replay bundles (offline)
+
+```powershell
+.\.venv\Scripts\python.exe -m airspace_monitor export-demo --db data/raw/<recording>.sqlite3 --output data/demo/<name>.json.gz
+```
+
+`HybridEngine` extends the causal `RuleEngine`: each poll's feature windows are scored by
+the Isolation Forest; *k* = 8 consecutive outlier windows (chosen on validation) open a
+`kinematic_outlier` alert (severity `info`) with score, threshold and input percentiles.
+An incomplete window or one outside the evaluated domain (below 4,000 m, within 25 km of
+LHBP/LHDC/LHSM or 30 km of the scope edge) is an abstention and breaks the run. Rule and
+IF candidates share one alert lifecycle; source outages close them and reset the runs.
+
+On the 2026-11-26 recording the engine opens 24 alerts (17 descent, 7 contact gap) and no
+IF alert inside the domain. Outside it, the IF mostly flagged terminal-area turns and
+climbs (unusual for cruise-dominated training data, not anomalies), which is why it
+abstains there. `--scenario` injects a documented slow holding, rapid descent and contact
+loss into test aircraft: the IF alone catches the holding (after 207 s), rules catch the
+descent (34 s) and the loss (77 s). See [data/demo/README.md](data/demo/README.md).
 
 ## Development checks
 

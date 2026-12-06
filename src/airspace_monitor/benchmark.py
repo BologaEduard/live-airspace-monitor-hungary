@@ -25,6 +25,11 @@ from airspace_monitor.evaluate import CLASSES, classification_report, markdown_t
 from airspace_monitor.exports import atomic_text, write_json_line, write_report
 from airspace_monitor.features import heading_delta_degrees
 from airspace_monitor.geo import haversine_distance_m
+from airspace_monitor.hybrid import (
+    DOMAIN_MIN_AIRPORT_DISTANCE_M,
+    DOMAIN_MIN_ALTITUDE_M,
+    DOMAIN_MIN_BOUNDARY_DISTANCE_M,
+)
 from airspace_monitor.preprocess import Observation, TelemetryAudit
 from airspace_monitor.recordings import RecordingReader
 from airspace_monitor.trajectories import TrajectoryBuilder
@@ -43,9 +48,9 @@ class BenchmarkConfig:
     horizon_seconds: int = 480
     warmup_seconds: int = 300
     anomaly_fraction: float = 0.05
-    min_altitude_m: float = 4000
-    min_boundary_distance_m: float = 30_000
-    min_airport_distance_m: float = 25_000
+    min_altitude_m: float = DOMAIN_MIN_ALTITUDE_M
+    min_boundary_distance_m: float = DOMAIN_MIN_BOUNDARY_DISTANCE_M
+    min_airport_distance_m: float = DOMAIN_MIN_AIRPORT_DISTANCE_M
     persistence_candidates: tuple[int, ...] = (1, 2, 3, 4, 6, 8)
 
     def __post_init__(self) -> None:
