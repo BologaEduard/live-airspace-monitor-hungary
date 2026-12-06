@@ -140,6 +140,23 @@ The current web expression has a maximum shell width of 1860px, with fluid horiz
 
 The chart height is `clamp(390px, 51vh, 620px)` on desktop, 450px at the stacked breakpoint, and 300px at the narrow breakpoint. Compact chart annotations use opaque chart-colored bands so paths do not compete with text. Secondary geographic labels are reduced on compact screens.
 
+## Themes, 3D and motion (2026-12-06)
+
+Two themes share one semantic palette (tokens in `web/src/styles.css`): **Day chart** (pale
+aeronautical-chart paper, light map) and **Night chart** (deep blue chrome and map). The
+cartography palette lives in `web/src/map.js` and switches with the theme; the choice is
+saved in `localStorage` and defaults to the system preference. Amber stays selection,
+coral stays alert in both.
+
+The single bold element is the **3D altitude** view: a 52° pitch with fill-extrusion
+columns of barometric altitude ×8. Missing altitude draws no column.
+
+Motion: one arrival sequence (camera settles from a 48° oblique approach; panels rise in
+order), aircraft glide between frames during playback, a circular view-transition reveal
+on theme change, a one-off ping when an alert opens. Everything else answers a user
+action. `prefers-reduced-motion` removes all of it. Older notes below describe the
+original Night atlas build.
+
 ## Elevation & Depth
 
 White surfaces against cool paper and the dark chart provide structural depth. Thin borders separate panels. Shadows are limited to the chart control group (`0 3px 10px #05121c2b`), the data disclosure (`0 8px 32px #122d4121`), and aircraft icon drop shadows (`0 2px 2px #071724a0`).

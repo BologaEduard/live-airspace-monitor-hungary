@@ -7,24 +7,52 @@ maplibregl.setWorkerUrl(workerUrl);
 const empty = () => ({ type: 'FeatureCollection', features: [] });
 const line = (coordinates, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DEFAULT_BBOX = { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 };
+// Columns in the 3D view: height is barometric altitude, exaggerated so 10 km reads at country scale.
+export const ALTITUDE_EXAGGERATION = 8;
+const COLUMN_HALF = [0.009, 0.006]; // degrees lon/lat, about 1.4 km across
+const GLIDE_MAX_JUMP_DEG = 0.5;
+
+// Day chart and Night chart: the cartography follows the interface theme.
+const PALETTES = {
+  light: {
+    background: '#d7e4ea', land: '#eef2ef', hungary: '#fbfcfa', graticule: '#9fb3bf', graticuleOpacity: .35,
+    outline: '#a9b8c0', hungaryOutline: '#23637f', lake: '#9ac6da', lakeOpacity: 1, river: '#7fb3cb',
+    edge: '#4f7f95', trail: '#3c7d98', trailOpacity: .38, selected: '#b97910',
+    columnHigh: '#173f56', columnLow: '#3b87a5', alert: '#b4513a',
+  },
+  dark: {
+    background: '#132a3a', land: '#1c3445', hungary: '#244658', graticule: '#3a5365', graticuleOpacity: .3,
+    outline: '#526f80', hungaryOutline: '#8bb5c6', lake: '#507689', lakeOpacity: .6, river: '#587f91',
+    edge: '#7ba6b7', trail: '#82b9cf', trailOpacity: .32, selected: '#e9bb68',
+    columnHigh: '#dceff6', columnLow: '#7fbcd2', alert: '#e98266',
+  },
+};
+
+function shortestTurn(from, to) { return ((to - from + 540) % 360) - 180; }
 
 export class AirspaceMap {
-  constructor(onSelect) {
+  constructor(onSelect, theme = 'light') {
     this.onSelect = onSelect;
     this.markers = new Map();
     this.ghosts = new Map();
     this.loaded = false;
     this.scene = null;
+    this.theme = PALETTES[theme] ? theme : 'light';
+    this.is3d = false;
+    this.glideMs = 0;
+    this.glides = new Map();
+    this.frameRequest = null;
     try {
       this.map = new maplibregl.Map({
         container: 'airspace-map', center: [19.3, 47.1], zoom: 6.1,
-        minZoom: 5, maxZoom: 11, maxBounds: [[12, 42], [27, 53]],
+        minZoom: 5, maxZoom: 11, maxBounds: [[12, 42], [27, 53]], maxPitch: 60,
         renderWorldCopies: false, pitchWithRotate: false, dragRotate: false,
-        style: { version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#152b3b' } }] },
+        style: { version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': PALETTES[this.theme].background } }] },
         attributionControl: false,
       });
       this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-      this.map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: 'Natural Earth · public domain' }), 'bottom-right');
+      this.map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: 'Natural Earth / public domain' }), 'bottom-right');
       this.map.on('load', () => this.loadGeography());
       new ResizeObserver(() => this.map.resize()).observe(document.getElementById('map-viewport'));
     } catch {
@@ -47,18 +75,23 @@ export class AirspaceMap {
       for (let lon = 12; lon <= 27; lon += 1) graticule.push(line([[lon, 42], [lon, 53]]));
       for (let lat = 42; lat <= 53; lat += 1) graticule.push(line([[12, lat], [27, lat]]));
       this.map.addSource('graticule', { type: 'geojson', data: { type: 'FeatureCollection', features: graticule } });
-      this.map.addLayer({ id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': ['case', ['==', ['get', 'code'], 'HUN'], '#244658', '#1c3445'] } });
-      this.map.addLayer({ id: 'graticule-lines', type: 'line', source: 'graticule', paint: { 'line-color': '#3a5365', 'line-opacity': .3, 'line-width': .65 } });
-      this.map.addLayer({ id: 'countries-outline', type: 'line', source: 'countries', paint: { 'line-color': '#526f80', 'line-width': .8, 'line-opacity': .7 } });
-      this.map.addLayer({ id: 'hungary-outline', type: 'line', source: 'countries', filter: ['==', ['get', 'code'], 'HUN'], paint: { 'line-color': '#8bb5c6', 'line-width': 1.25 } });
-      this.map.addLayer({ id: 'lake-water', type: 'fill', source: 'lakes', paint: { 'fill-color': '#507689', 'fill-opacity': .6 } });
-      this.map.addLayer({ id: 'river-water', type: 'line', source: 'rivers', paint: { 'line-color': '#587f91', 'line-width': 1.2, 'line-opacity': .75 } });
+      this.map.addLayer({ id: 'countries-fill', type: 'fill', source: 'countries' });
+      this.map.addLayer({ id: 'graticule-lines', type: 'line', source: 'graticule', paint: { 'line-width': .65 } });
+      this.map.addLayer({ id: 'countries-outline', type: 'line', source: 'countries', paint: { 'line-width': .8, 'line-opacity': .7 } });
+      this.map.addLayer({ id: 'hungary-outline', type: 'line', source: 'countries', filter: ['==', ['get', 'code'], 'HUN'], paint: { 'line-width': 1.4 } });
+      this.map.addLayer({ id: 'lake-water', type: 'fill', source: 'lakes' });
+      this.map.addLayer({ id: 'river-water', type: 'line', source: 'rivers', paint: { 'line-width': 1.2, 'line-opacity': .75 } });
       this.map.addSource('observation-bounds', { type: 'geojson', data: empty() });
-      this.map.addLayer({ id: 'observation-edge', type: 'line', source: 'observation-bounds', paint: { 'line-color': '#7ba6b7', 'line-opacity': .45, 'line-width': .8, 'line-dasharray': [4, 5] } });
+      this.map.addLayer({ id: 'observation-edge', type: 'line', source: 'observation-bounds', paint: { 'line-opacity': .5, 'line-width': .9, 'line-dasharray': [4, 5] } });
       this.map.addSource('flight-trails', { type: 'geojson', data: empty() });
-      this.map.addLayer({ id: 'trails', type: 'line', source: 'flight-trails', paint: { 'line-color': '#82b9cf', 'line-width': 1, 'line-opacity': .32 } });
+      this.map.addLayer({ id: 'trails', type: 'line', source: 'flight-trails', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 1 } });
       this.map.addSource('selected-trail', { type: 'geojson', data: empty() });
-      this.map.addLayer({ id: 'selected-trail-line', type: 'line', source: 'selected-trail', paint: { 'line-color': '#e5b664', 'line-width': 2.1, 'line-opacity': .95 } });
+      this.map.addLayer({ id: 'selected-trail-line', type: 'line', source: 'selected-trail', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 2.4, 'line-opacity': .95 } });
+      this.map.addSource('altitude-columns', { type: 'geojson', data: empty() });
+      this.map.addLayer({
+        id: 'altitude-columns', type: 'fill-extrusion', source: 'altitude-columns', layout: { visibility: 'none' },
+        paint: { 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': .82 },
+      });
       const labelCodes = new Set(['HUN', 'AUT', 'SVK', 'ROU', 'SRB', 'HRV', 'SVN', 'UKR']);
       for (const feature of data[0].features) {
         const p = feature.properties;
@@ -74,45 +107,157 @@ export class AirspaceMap {
         element.textContent = feature.properties.name;
         new maplibregl.Marker({ element, anchor: 'left', offset: [5, 0] }).setLngLat(feature.geometry.coordinates).addTo(this.map);
       }
+      this.applyPalette();
       this.loaded = true;
-      this.fitRegion(false);
+      this.arrive();
       if (this.scene) this.update(...this.scene);
     } catch {
       this.showError();
     }
   }
 
+  applyPalette() {
+    const c = PALETTES[this.theme];
+    const set = (layer, property, value) => { if (this.map.getLayer(layer)) this.map.setPaintProperty(layer, property, value); };
+    set('background', 'background-color', c.background);
+    set('countries-fill', 'fill-color', ['case', ['==', ['get', 'code'], 'HUN'], c.hungary, c.land]);
+    set('graticule-lines', 'line-color', c.graticule);
+    set('graticule-lines', 'line-opacity', c.graticuleOpacity);
+    set('countries-outline', 'line-color', c.outline);
+    set('hungary-outline', 'line-color', c.hungaryOutline);
+    set('lake-water', 'fill-color', c.lake);
+    set('lake-water', 'fill-opacity', c.lakeOpacity);
+    set('river-water', 'line-color', c.river);
+    set('observation-edge', 'line-color', c.edge);
+    set('trails', 'line-color', c.trail);
+    set('selected-trail-line', 'line-color', c.selected);
+    set('altitude-columns', 'fill-extrusion-color', ['match', ['get', 'band'], 'selected', c.selected, 'alert', c.alert, 'high', c.columnHigh, c.columnLow]);
+    this.setTrailOpacity();
+  }
+
+  setTrailOpacity() {
+    if (!this.map.getLayer('trails')) return;
+    const compact = window.matchMedia('(max-width: 780px)').matches;
+    this.map.setPaintProperty('trails', 'line-opacity', compact ? .12 : PALETTES[this.theme].trailOpacity);
+  }
+
+  /** Switch cartography; resolves once the new palette has been drawn (or soon after). */
+  setTheme(theme) {
+    this.theme = PALETTES[theme] ? theme : 'light';
+    if (!this.map) return Promise.resolve();
+    this.applyPalette();
+    return new Promise((resolve) => { this.map.once('render', resolve); window.setTimeout(resolve, 160); });
+  }
+
+  camera() {
+    const bbox = this.scene?.[3] ?? DEFAULT_BBOX;
+    return this.map.cameraForBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 70, bottom: 50, left: 30, right: 30 } });
+  }
+
+  // The one orchestrated arrival: the camera settles from an oblique approach onto the chart.
+  arrive() {
+    const target = this.camera();
+    if (!target) return;
+    if (reducedMotion) { this.map.jumpTo({ ...target, pitch: 0, bearing: 0 }); return; }
+    this.map.jumpTo({ ...target, zoom: target.zoom - .7, pitch: 48, bearing: -18 });
+    this.map.easeTo({ ...target, pitch: 0, bearing: 0, duration: 2200, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  }
+
   fitRegion(animate = true) {
     if (!this.map) return;
-    const bbox = this.scene?.[3] ?? { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 };
-    this.map.fitBounds([[bbox.lomin - .35, bbox.lamin - .25], [bbox.lomax + .35, bbox.lamax + .25]], { padding: { top: 65, bottom: 45, left: 30, right: 30 }, duration: animate && !reducedMotion ? 650 : 0 });
+    const target = this.camera();
+    if (!target) return;
+    const view = this.is3d ? { pitch: 52, bearing: -14 } : { pitch: 0, bearing: 0 };
+    this.map.easeTo({ ...target, ...view, duration: animate && !reducedMotion ? 800 : 0 });
+  }
+
+  set3D(on) {
+    this.is3d = on;
+    document.getElementById('map-viewport').classList.toggle('is-3d', on);
+    if (!this.map) return;
+    if (on) this.map.dragRotate.enable(); else this.map.dragRotate.disable();
+    if (this.map.getLayer('altitude-columns')) this.map.setLayoutProperty('altitude-columns', 'visibility', on ? 'visible' : 'none');
+    if (this.scene) this.update(...this.scene);
+    this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 1100, easing: (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+  }
+
+  /** Ask the next update to glide aircraft to their new positions over `ms`. */
+  glideNext(ms) { this.glideMs = reducedMotion ? 0 : ms; }
+
+  runGlides() {
+    if (this.frameRequest) return;
+    const step = (now) => {
+      for (const [id, glide] of this.glides) {
+        const marker = this.markers.get(id);
+        if (!marker) { this.glides.delete(id); continue; }
+        const t = Math.min(1, (now - glide.start) / glide.duration);
+        const k = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        marker.setLngLat([glide.from[0] + (glide.to[0] - glide.from[0]) * k, glide.from[1] + (glide.to[1] - glide.from[1]) * k]);
+        marker.setRotation(glide.fromRotation + glide.turn * k);
+        if (t >= 1) this.glides.delete(id);
+      }
+      this.frameRequest = this.glides.size ? window.requestAnimationFrame(step) : null;
+    };
+    this.frameRequest = window.requestAnimationFrame(step);
+  }
+
+  columns(aircraft, selectedId, flagged) {
+    const features = [];
+    for (const plane of aircraft) {
+      // Missing altitude gets no column: an absent value is never drawn as zero height.
+      if (!Number.isFinite(plane.baro_altitude) || plane.baro_altitude <= 0) continue;
+      const [dx, dy] = COLUMN_HALF;
+      const { longitude: x, latitude: y } = plane;
+      const band = plane.icao24 === selectedId ? 'selected' : flagged.has(plane.icao24) ? 'alert' : plane.baro_altitude >= 9000 ? 'high' : 'low';
+      features.push({
+        type: 'Feature', properties: { band, height: plane.baro_altitude * ALTITUDE_EXAGGERATION },
+        geometry: { type: 'Polygon', coordinates: [[[x - dx, y - dy], [x + dx, y - dy], [x + dx, y + dy], [x - dx, y + dy], [x - dx, y - dy]]] },
+      });
+    }
+    return { type: 'FeatureCollection', features };
   }
 
   update(aircraft, trails, selectedId, bbox, airports = [], flagged = new Map(), ghosts = []) {
     this.scene = [aircraft, trails, selectedId, bbox, airports, flagged, ghosts];
     if (!this.loaded) return;
+    const glideMs = this.glideMs;
+    this.glideMs = 0;
+    const now = performance.now();
     const visible = new Set(aircraft.map((plane) => plane.icao24));
     for (const [id, marker] of this.markers) {
-      if (!visible.has(id)) { marker.remove(); this.markers.delete(id); }
+      if (!visible.has(id)) { marker.remove(); this.markers.delete(id); this.glides.delete(id); }
     }
     for (const plane of aircraft) {
       let marker = this.markers.get(plane.icao24);
+      const rotation = plane.true_track === null ? 0 : plane.true_track;
       if (!marker) {
         const element = document.createElement('button');
         element.type = 'button';
         element.addEventListener('click', (event) => { event.stopPropagation(); this.onSelect(plane.icao24); });
-        marker = new maplibregl.Marker({ element, rotationAlignment: 'map' }).setLngLat([plane.longitude, plane.latitude]).addTo(this.map);
+        marker = new maplibregl.Marker({ element, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([plane.longitude, plane.latitude]).setRotation(rotation).addTo(this.map);
         this.markers.set(plane.icao24, marker);
       }
       const element = marker.getElement();
       element.className = `maplibregl-marker aircraft-marker${plane.baro_altitude === null ? ' altitude-unknown' : plane.baro_altitude < 9000 ? ' low' : ''}${plane.position_stale ? ' stale' : ''}${plane.icao24 === selectedId ? ' is-selected' : ''}${flagged.has(plane.icao24) ? ` has-alert alert-${flagged.get(plane.icao24)}` : ''}`;
-      element.innerHTML = plane.true_track === null ? unknownTrackIcon : planeIcon;
+      const symbol = plane.true_track === null ? unknownTrackIcon : planeIcon;
+      if (element.dataset.symbol !== symbol) { element.innerHTML = symbol; element.dataset.symbol = symbol; }
       element.setAttribute('aria-label', `Select ${plane.callsign || plane.icao24}`);
       element.setAttribute('aria-pressed', String(plane.icao24 === selectedId));
       element.title = `${plane.callsign || plane.icao24}${plane.baro_altitude === null ? ' — altitude unavailable' : ''}${plane.position_stale ? ' — stale position' : ''}${flagged.has(plane.icao24) ? ' — active alert' : ''}`;
-      marker.setLngLat([plane.longitude, plane.latitude]);
-      marker.setRotation(plane.true_track === null ? 0 : plane.true_track);
+      const from = marker.getLngLat();
+      const to = [plane.longitude, plane.latitude];
+      const jump = Math.hypot(to[0] - from.lng, to[1] - from.lat);
+      if (glideMs > 0 && jump > 0 && jump < GLIDE_MAX_JUMP_DEG) {
+        // Motion between recorded frames is display interpolation only; values shown stay recorded.
+        const fromRotation = marker.getRotation();
+        this.glides.set(plane.icao24, { from: [from.lng, from.lat], to, fromRotation, turn: shortestTurn(fromRotation, rotation), start: now, duration: glideMs });
+      } else {
+        this.glides.delete(plane.icao24);
+        marker.setLngLat(to);
+        marker.setRotation(rotation);
+      }
     }
+    if (this.glides.size) this.runGlides();
     const ghostIds = new Set(ghosts.map((ghost) => ghost.icao24));
     for (const [id, marker] of this.ghosts) {
       if (!ghostIds.has(id)) { marker.remove(); this.ghosts.delete(id); }
@@ -137,9 +282,10 @@ export class AirspaceMap {
       const feature = line(coordinates, { icao24: id });
       (id === selectedId ? selected : allTrails).push(feature);
     }
-    this.map.setPaintProperty('trails', 'line-opacity', window.matchMedia('(max-width: 780px)').matches ? .1 : .32);
+    this.setTrailOpacity();
     this.map.getSource('flight-trails').setData({ type: 'FeatureCollection', features: allTrails });
     this.map.getSource('selected-trail').setData({ type: 'FeatureCollection', features: selected });
+    this.map.getSource('altitude-columns').setData(this.is3d ? this.columns(aircraft, selectedId, flagged) : empty());
     this.map.getSource('observation-bounds').setData({ type: 'FeatureCollection', features: [line([[bbox.lomin, bbox.lamin], [bbox.lomax, bbox.lamin], [bbox.lomax, bbox.lamax], [bbox.lomin, bbox.lamax], [bbox.lomin, bbox.lamin]])] });
     if (!this.airportsAdded) {
       airports.forEach((airport) => {

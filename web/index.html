@@ -3,7 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#152b3b" />
+    <meta name="theme-color" content="#eaf0f2" />
+    <script>
+      // Apply the saved or system theme before first paint, so the page never flashes.
+      try {
+        const saved = localStorage.getItem('airspace-theme');
+        const theme = saved === 'light' || saved === 'dark' ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
     <meta name="description" content="An evidence-led replay of recorded Hungarian airspace with explainable anomaly alerts." />
     <title>Airspace / Hungary</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -12,35 +20,36 @@
     <a class="skip-link" href="#workspace">Skip to airspace</a>
     <header class="app-header">
       <a class="brand" href="/" aria-label="Airspace Hungary home">
-        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M6 27C13 27 14 13 21 13h13M6 20c9 0 10-14 19-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m25 24 8 5-10 4 2-9Z" fill="currentColor"/></svg>
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path class="brand-wake" d="M6 27C13 27 14 13 21 13h13M6 20c9 0 10-14 19-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m25 24 8 5-10 4 2-9Z" fill="currentColor"/></svg>
         <span>Airspace<span class="brand-country">/ Hungary</span></span>
       </a>
       <nav class="primary-nav" aria-label="Main navigation"><a href="#workspace" aria-current="page">Workspace</a><a href="#evidence">Evidence</a></nav>
-      <div class="header-end"><time id="wall-clock" class="wall-clock">UTC</time><span class="local-tag">Local preview</span></div>
+      <div class="header-end"><time id="wall-clock" class="wall-clock">UTC</time><span class="local-tag">Local preview</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"></button></div>
     </header>
 
     <main class="app-shell">
-      <section class="page-intro" aria-labelledby="page-title">
+      <section class="page-intro reveal" style="--order: 0" aria-labelledby="page-title">
         <div><h1 id="page-title">Hungarian airspace</h1><p>Follow the movement. Inspect the evidence.</p></div>
         <div class="source-summary"><span class="source-badge" id="source-badge"><span></span>Loading recording</span><p id="source-caption">Loading the airspace recording.</p></div>
       </section>
 
       <div class="notice" id="notice" role="status" hidden></div>
       <section id="workspace" class="workspace" aria-label="Airspace workspace">
-        <div class="map-workspace">
+        <div class="map-workspace reveal" style="--order: 1">
           <div class="map-toolbar">
             <label class="search-field"><span class="icon" id="search-icon" aria-hidden="true"></span><input id="flight-search" type="search" placeholder="Find a callsign or ICAO24" aria-label="Find a callsign or ICAO24" autocomplete="off" /><kbd>/</kbd></label>
             <span class="visible-count" id="visible-count">Loading positions</span>
+            <button class="quiet-button view-toggle" id="view-3d" type="button" aria-pressed="false" aria-label="Show altitude in 3D"><span class="icon" data-icon="cube" aria-hidden="true"></span><span>3D altitude</span></button>
             <button class="quiet-button fit-button" id="fit-region" type="button" aria-label="Fit Hungary"><span class="icon" data-icon="expand" aria-hidden="true"></span><span>Fit Hungary</span></button>
           </div>
-          <div class="map-viewport" id="map-viewport">
+          <div class="map-viewport reveal" style="--order: 2" id="map-viewport">
             <div id="airspace-map" role="region" aria-label="Map of recorded aircraft over Hungary"></div>
-            <div class="map-heading"><span class="map-location">Hungary &amp; border region</span><span class="map-time" id="map-time">Recorded positions</span></div>
-            <div class="map-legend" aria-label="Altitude legend"><span><i class="legend-high"></i>9,000 m and above</span><span><i class="legend-low"></i>Below 9,000 m</span><span><i class="legend-unknown"></i>Altitude unavailable</span><span><i class="legend-selected"></i>Selected</span><span class="legend-alert-row" id="legend-alert"><i class="legend-alert"></i>Active alert</span></div>
+            <div class="map-heading map-glass"><span class="map-location">Hungary &amp; border region</span><span class="map-time" id="map-time">Recorded positions</span></div>
+            <div class="map-legend map-glass" aria-label="Altitude legend"><span><i class="legend-high"></i>9,000 m and above</span><span><i class="legend-low"></i>Below 9,000 m</span><span><i class="legend-unknown"></i>Altitude unavailable</span><span><i class="legend-selected"></i>Selected</span><span class="legend-alert-row" id="legend-alert"><i class="legend-alert"></i>Active alert</span><span class="legend-columns" id="legend-columns" hidden><i class="legend-column"></i>Column height: altitude ×8</span></div>
             <button class="alert-chip" id="alert-chip" type="button" hidden>0 active alerts</button>
             <div class="map-empty" id="map-empty" hidden><strong>No positions to display</strong><span>Try another frame or clear the search.</span></div>
             <div class="map-error" id="map-error" role="alert" hidden><strong>The map could not start.</strong><span>Enable WebGL in your browser. Flight details remain available.</span></div>
-            <div class="map-caption"><span class="caption-line"></span><span id="trail-caption">Select an aircraft to inspect its recorded trail.</span></div>
+            <div class="map-caption map-glass"><span class="caption-line"></span><span id="trail-caption">Select an aircraft to inspect its recorded trail.</span></div>
           </div>
           <div class="playback">
             <div class="playback-top"><span class="playback-title">Recording timeline</span><label class="dataset-picker" id="dataset-picker" hidden><span class="sr-only">Replay dataset</span><select id="dataset-select" aria-label="Replay dataset"></select></label><button class="follow-button is-active" id="follow-latest" type="button" aria-pressed="true"><span class="icon" data-icon="record" aria-hidden="true"></span>Latest frame</button></div>
@@ -53,7 +62,7 @@
           </div>
         </div>
 
-        <aside class="inspector" aria-label="Flight inspector">
+        <aside class="inspector reveal" style="--order: 3" aria-label="Flight inspector">
           <div class="inspector-tabs" role="tablist" aria-label="Inspector view"><button id="flight-tab" type="button" role="tab" aria-selected="true" aria-controls="flight-panel">Aircraft</button><button id="evidence-tab" type="button" role="tab" aria-selected="false" aria-controls="evidence-panel">Evidence<span class="tab-count" id="candidate-count">—</span></button></div>
           <section id="flight-panel" class="inspector-panel" role="tabpanel" aria-labelledby="flight-tab">
             <div class="flight-heading"><span class="selected-plane-icon" id="selected-plane-icon" aria-hidden="true"></span><div><h2 id="selected-callsign">Select an aircraft</h2><p id="selected-identity">Choose a marker on the map.</p></div></div>
@@ -66,7 +75,7 @@
           <section id="evidence-panel" class="inspector-panel" role="tabpanel" aria-labelledby="evidence-tab" hidden><h2 id="evidence">Recorded candidates</h2><p class="evidence-intro">Rule and model alerts with physical evidence. These are not verified incidents.</p><p class="analysis-caption" id="analysis-caption">Checking available analysis.</p><div id="evidence-list"></div></section>
         </aside>
       </section>
-      <footer class="page-footer"><span>OpenSky Network data <span class="footer-divider">/</span> UTC throughout</span><details class="about-data"><summary>About this preview</summary><div><strong>A replay of recorded airspace.</strong><p>The map replays recorded OpenSky data without making OpenSky requests. Alerts come from deterministic rules and an Isolation Forest, computed poll by poll; they are screening candidates, not verified incidents.</p><p>Cartography: Natural Earth, public domain. No external map tiles are requested.</p></div></details><span>BME <span class="footer-divider">/</span> AI in Practice</span></footer>
+      <footer class="page-footer reveal" style="--order: 4"><span>OpenSky Network data <span class="footer-divider">/</span> UTC throughout</span><details class="about-data"><summary>About this preview</summary><div><strong>A replay of recorded airspace.</strong><p>The map replays recorded OpenSky data without making OpenSky requests. Alerts come from deterministic rules and an Isolation Forest, computed poll by poll; they are screening candidates, not verified incidents.</p><p>Cartography: Natural Earth, public domain. No external map tiles are requested.</p></div></details><span>BME <span class="footer-divider">/</span> AI in Practice</span></footer>
       <div id="announcer" class="sr-only" aria-live="polite"></div>
     </main>
     <script type="module" src="/src/main.js"></script>

@@ -63,6 +63,10 @@ SQLite recording. It includes an offline regional map, aircraft search and selec
 telemetry, playback at 1×/5×/20×/60×, a **Top active alerts** panel (max. five, one per
 aircraft, severity-ranked) with evidence, coral rings on alerted aircraft and a dashed
 marker at the last known position of a lost contact. It makes no OpenSky requests.
+A light **Day chart** and dark **Night chart** theme (saved per browser) restyle the map as
+well. **3D altitude** tilts the map and draws each aircraft's barometric altitude as a
+column (×8); aircraft without altitude get no column. During playback aircraft glide
+between recorded frames (display only); reduced-motion settings disable all motion.
 
 Requires Node.js 22.12+ (or a compatible Vite-supported version) and Python 3.11+.
 Run from the repository root:

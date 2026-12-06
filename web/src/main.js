@@ -17,13 +17,19 @@ const TITLES = { unusual_descent: 'Descent profile', signal_loss: 'Contact gap',
 document.querySelectorAll('[data-icon]').forEach((element) => { element.innerHTML = icon(element.dataset.icon); });
 $('search-icon').innerHTML = icon('search');
 $('selected-plane-icon').innerHTML = planeIcon;
-const map = new AirspaceMap(selectAircraft);
+const theme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+const map = new AirspaceMap(selectAircraft, theme());
 
 function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
+function replay(element, className) {
+  // Restart a one-shot CSS animation that answers a user action.
+  element.classList.remove(className); void element.offsetWidth; element.classList.add(className);
+}
 function selectAircraft(id) {
+  if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
   state.selected = id;
   const plane = currentFrame()?.aircraft.find((item) => item.icao24 === id);
   state.selectedLabel = plane?.callsign || id;
@@ -45,6 +51,7 @@ function renderAircraft(aircraft) {
   if (!plane) picker.add(new Option(state.selected ? 'Aircraft not in this frame' : 'Choose an aircraft', ''));
   [...aircraft].sort((a, b) => (a.callsign || a.icao24).localeCompare(b.callsign || b.icao24)).forEach((item) => picker.add(new Option(`${item.callsign || item.icao24} / ${item.icao24}`, item.icao24)));
   picker.value = plane ? plane.icao24 : '';
+  $('selected-plane-icon').style.setProperty('--heading', `${finite(plane?.true_track) ? plane.true_track : 0}deg`);
   $('selected-callsign').textContent = plane?.callsign || (plane ? plane.icao24 : state.selectedLabel || 'Select an aircraft');
   $('selected-identity').textContent = plane ? plane.icao24 : state.selected ? 'No position in this frame' : 'Choose a marker on the map.';
   renderMeasurement('selected-altitude', plane?.baro_altitude, 'm');
@@ -184,11 +191,14 @@ function render() {
   $('map-time').textContent = frame ? `${utc(frame.time)} UTC / recorded positions` : 'Recorded positions unavailable';
   const alertChip = $('alert-chip');
   alertChip.hidden = !state.dataset;
+  if (state.dataset && flagged.size > (state.lastAlertCount ?? 0) && state.playing) replay(alertChip, 'is-bumped');
+  state.lastAlertCount = flagged.size;
   alertChip.textContent = `${flagged.size} active alert${flagged.size === 1 ? '' : 's'}`;
   $('trail-caption').textContent = state.selected ? `${state.selectedLabel || state.selected} / observed trail, up to this frame` : 'Select an aircraft to inspect its recorded trail.';
   const frames = state.data?.frames ?? [];
   $('timeline').max = String(Math.max(0, frames.length - 1));
   $('timeline').value = String(state.index);
+  $('timeline').style.setProperty('--progress', `${frames.length > 1 ? (state.index / (frames.length - 1)) * 100 : 0}%`);
   $('timeline').disabled = frames.length < 2;
   $('timeline').setAttribute('aria-valuetext', frame ? `${utc(frame.time)} UTC` : 'No frames');
   $('play-toggle').disabled = frames.length < 2;
@@ -310,7 +320,7 @@ function scheduleNext() {
   const frames = state.data?.frames ?? [];
   if (state.index >= frames.length - 1) { pause(); render(); return; }
   const delay = Math.max(50, ((frames[state.index + 1].time - frames[state.index].time) * 1000) / Number($('playback-speed').value));
-  state.timer = window.setTimeout(() => { state.index += 1; render(); scheduleNext(); }, delay);
+  state.timer = window.setTimeout(() => { map.glideNext(Math.min(delay * .92, 1400)); state.index += 1; render(); scheduleNext(); }, delay);
 }
 function setTab(name, focus = false) {
   ['flight', 'evidence'].forEach((tab) => {
@@ -330,6 +340,36 @@ $('flight-search').addEventListener('input', (event) => {
   render();
 });
 $('fit-region').addEventListener('click', () => map.fitRegion());
+$('view-3d').addEventListener('click', () => {
+  const on = $('view-3d').getAttribute('aria-pressed') !== 'true';
+  $('view-3d').setAttribute('aria-pressed', String(on));
+  $('view-3d').setAttribute('aria-label', on ? 'Show flat map' : 'Show altitude in 3D');
+  $('legend-columns').hidden = !on;
+  map.set3D(on);
+  $('announcer').textContent = on ? 'Altitude columns shown in a tilted view' : 'Flat map view';
+});
+function syncThemeControl() {
+  const dark = theme() === 'dark';
+  $('theme-toggle').setAttribute('aria-pressed', String(dark));
+  $('theme-toggle').setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0b1923' : '#eaf0f2');
+}
+$('theme-toggle').addEventListener('click', (event) => {
+  const next = theme() === 'dark' ? 'light' : 'dark';
+  const apply = () => {
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('airspace-theme', next); } catch { /* storage may be unavailable */ }
+    syncThemeControl();
+    return map.setTheme(next);
+  };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) { apply(); return; }
+  const box = event.currentTarget.getBoundingClientRect();
+  document.documentElement.style.setProperty('--theme-x', `${box.left + box.width / 2}px`);
+  document.documentElement.style.setProperty('--theme-y', `${box.top + box.height / 2}px`);
+  document.startViewTransition(apply);
+});
+syncThemeControl();
 $('alert-chip').addEventListener('click', () => setTab('evidence'));
 $('dataset-select').addEventListener('change', (event) => { loadBundle(event.target.value).catch(() => { $('notice').hidden = false; $('notice').textContent = 'This replay could not be loaded.'; }); });
 $('timeline').addEventListener('input', (event) => { pause(); state.mode = 'replay'; state.index = Number(event.target.value); render(); });

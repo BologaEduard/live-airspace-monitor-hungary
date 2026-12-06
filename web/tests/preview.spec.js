@@ -175,3 +175,24 @@ test('synthetic scenario is labelled and exposes its answer key', async ({ page 
   await page.locator('#timeline').fill('2');
   await expect(page.locator('.answer-key')).not.toContainText('not yet started');
 });
+
+test('theme switch persists and the 3D altitude view is reversible', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await open(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#theme-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-ready', 'true');
+  await page.getByRole('button', { name: 'Show altitude in 3D' }).click();
+  await expect(page.locator('#map-viewport')).toHaveClass(/is-3d/);
+  await expect(page.locator('#legend-columns')).toBeVisible();
+  await page.getByRole('button', { name: 'Show flat map' }).click();
+  await expect(page.locator('#map-viewport')).not.toHaveClass(/is-3d/);
+  await expect(page.locator('#legend-columns')).toBeHidden();
+  expect(errors).toEqual([]);
+});
