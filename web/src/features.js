@@ -1,5 +1,5 @@
 // Optional map features: one place for every on/off switch, its default and its listeners.
-export const FEATURES = { profile: true, model3d: false, altcolour: false, airspace: false, density: false };
+export const FEATURES = { profile: true, model3d: false, altcolour: false, density: false };
 
 const values = { ...FEATURES };
 const listeners = [];
