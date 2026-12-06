@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+/** Opens the Layers menu if it is closed, then flips one switch in it. */
+async function layerSwitch(page, id) {
+  if (await page.locator('#layers-card').getAttribute('open') === null) await page.locator('#layers-toggle').click();
+  await page.locator('label', { has: page.locator(`#${id}`) }).click();
+}
+
 // Live mode against a mocked /api/live; no OpenSky request and no credentials are involved.
 test.skip(Boolean(process.env.STATIC_SITE), 'Live mode needs the local server.');
 
@@ -88,7 +94,7 @@ test('traffic density grows when a new poll arrives', async ({ page }) => {
   const feed = { seq: 3, frames: [0, 1, 2].map(frame), status: status(3) };
   await open(page, feed);
   await expect(page.locator('#timeline')).toHaveAttribute('max', '2');
-  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await layerSwitch(page, 'layer-density');
   const map = page.locator('#airspace-map');
   await expect(map).toHaveAttribute('data-density', '1'); // every 4th poll: only the first so far
   feed.seq = 5; feed.frames.push(frame(3), frame(4)); feed.status = status(5);
@@ -100,7 +106,7 @@ test('traffic density grows when a new poll arrives', async ({ page }) => {
 test('live density keeps growing after the frame window is full', async ({ page }) => {
   const feed = { seq: 482, frames: Array.from({ length: 482 }, (_, i) => frame(i)), status: status(482) };
   await open(page, feed);
-  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await layerSwitch(page, 'layer-density');
   const map = page.locator('#airspace-map');
   await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(0);
   const before = Number(await map.getAttribute('data-density'));

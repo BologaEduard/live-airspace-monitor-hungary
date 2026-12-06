@@ -92,9 +92,9 @@ Each is off by default (except the profile) and can be switched on and off:
   type class, not the exact aircraft, in the card and (3D view) at its altitude ×8 and track.
 - **Follow**: the camera stays on the selected aircraft (heading-up and tilted in 3D view, where
   the map rotates freely); stops when you move the map or the aircraft leaves.
-- **Altitude colours** (Layers card): trail segments banded by mean barometric altitude on one
+- **Altitude colours** (Layers menu): trail segments banded by mean barometric altitude on one
   blue ramp, missing altitude dashed grey; in 3D view the selected trail is raised as a ribbon.
-- **Traffic density** (Layers card): heatmap of positions from one poll per minute between the
+- **Traffic density** (Layers menu): heatmap of positions from one poll per minute between the
   start and the current frame, never later; grows with each live poll.
 - **Traffic** (Alerts view): aircraft count over time up to the current frame (later times
   hatched), aircraft without altitude dashed, altitude bands of the current frame, table view.
@@ -103,7 +103,7 @@ Each is off by default (except the profile) and can be switched on and off:
   it; malformed parts are ignored, `t` is ignored in live mode.
 - Not built: airspace outlines (openAIP); its export now needs an account or a billed cloud project.
 
-**Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
+**Weather** (in the Layers menu, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.
 Each layer shows the latest 15-minute slot complete at the map time (clouds: slot ending
 before it; model temperature: slot not after it), so replay and real time use the same

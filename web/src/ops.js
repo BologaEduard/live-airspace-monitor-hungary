@@ -190,9 +190,11 @@ export class AlertsBoard {
   // ---- timeline ------------------------------------------------------------------
   drawTimeline({ frames, frame, rows }) {
     const box = this.timeline;
+    // Measure before emptying: a layout of the empty box would shorten the page and drop the scroll.
+    const width = Math.max(280, box.clientWidth);
     box.replaceChildren();
     if (!frames?.length || !frame) return;
-    const width = Math.max(280, box.clientWidth), laneH = 20, top = 6, left = 92, right = 10;
+    const laneH = 20, top = 6, left = 92, right = 10;
     const height = top + LANES.length * laneH + 22;
     const t0 = frames[0].time, t1 = frames.at(-1).time, now = frame.time;
     const x = (t) => left + ((t - t0) / Math.max(1, t1 - t0)) * (width - left - right);

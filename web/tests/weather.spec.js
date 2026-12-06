@@ -30,7 +30,10 @@ function temperatures() {
   return Array.from({ length: 192 }, (_, i) => point(i));
 }
 
-const toggle = (page, id) => page.locator('label.weather-switch', { has: page.locator(`#${id}`) }).click();
+async function toggle(page, id) {
+  if (await page.locator('#layers-card').getAttribute('open') === null) await page.locator('#layers-toggle').click();
+  await page.locator('label.weather-switch', { has: page.locator(`#${id}`) }).click();
+}
 
 async function open(page, { cloudStatus = 200, temperatureStatus = 200 } = {}) {
   const requests = { clouds: [], temperature: [] };
@@ -64,7 +67,8 @@ test('weather is off by default and follows the causal 15-minute slot', async ({
   expect(requests.clouds).toEqual([]);
   expect(requests.temperature).toEqual([]);
 
-  // The card is always visible; switches are real switches with their state as text.
+  // The Layers menu opens from its button; switches are real switches with their state as text.
+  await page.locator('#layers-toggle').click();
   await expect(page.getByRole('switch', { name: /Satellite clouds/ })).toBeVisible();
   await expect(page.locator('#weather-hint')).toBeVisible();
   await toggle(page, 'weather-clouds');

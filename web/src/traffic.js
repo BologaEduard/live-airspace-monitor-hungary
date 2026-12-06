@@ -100,9 +100,10 @@ function histogramChart(histogram, width) {
 
 /** Count over time with the future hatched, altitude histogram, and a table view of both. */
 export function renderTraffic(container, { series, histogram, start, end }) {
+  // Measure before emptying: a layout of the empty box would shorten the page and drop the scroll.
+  const width = Math.max(260, container.clientWidth || 320);
   container.replaceChildren();
   if (!series.length) { container.textContent = 'No recorded positions yet.'; return; }
-  const width = Math.max(260, container.clientWidth || 320);
   const now = series.at(-1);
   const heading = document.createElement('p'); heading.className = 'traffic-caption';
   heading.textContent = `${now.airborne} aircraft in the observation box at ${hhmmss(now.t)} UTC, ${now.unknownAltitude} without altitude (dashed line).`;

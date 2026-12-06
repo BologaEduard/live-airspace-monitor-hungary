@@ -53,9 +53,11 @@
             <div class="map-empty" id="map-empty" hidden><strong>No positions to display</strong><span>Move the timeline or clear the search.</span></div>
             <div class="map-error" id="map-error" role="alert" hidden><strong>The map could not start.</strong><span>Enable WebGL in your browser. Aircraft details remain available.</span></div>
 
-            <!-- Layers: always visible next to the map; details open only for layers that are on. -->
-            <section class="weather-card reveal" style="--order: 3" id="layers-card" aria-labelledby="layers-title">
-              <header class="weather-head"><h2 id="layers-title">Layers</h2><span id="weather-time">at map time</span></header>
+            <!-- Layers: a closed menu by default so the map stays clear; the button says how many are on. -->
+            <details class="weather-card reveal" style="--order: 3" id="layers-card">
+              <summary class="layers-toggle" id="layers-toggle"><span class="icon" data-icon="layers" aria-hidden="true"></span><h2 id="layers-title">Layers</h2><span class="layers-on" id="layers-on"></span><span class="icon layers-chevron" data-icon="chevron" aria-hidden="true"></span></summary>
+              <div class="layers-body">
+              <p class="layers-time" id="weather-time">at map time</p>
               <h3 class="layers-group">Weather</h3>
               <div class="weather-layer layer-clouds">
                 <label class="weather-switch"><input type="checkbox" role="switch" id="weather-clouds" aria-describedby="clouds-status" /><span class="weather-icon" data-icon="cloud" aria-hidden="true"></span><span class="weather-name">Satellite clouds<small id="clouds-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
@@ -92,7 +94,8 @@
                 <label class="weather-switch"><input type="checkbox" role="switch" id="layer-density" data-feature="density" aria-describedby="layer-density-status" /><span class="weather-icon" data-icon="density" aria-hidden="true"></span><span class="weather-name">Traffic density<small id="layer-density-status">Off</small></span><span class="switch-track" aria-hidden="true"></span></label>
                 <div class="weather-detail" id="density-detail" hidden></div>
               </div>
-            </section>
+              </div>
+            </details>
             <div class="dock reveal" style="--order: 2" role="toolbar" aria-label="Playback and view">
               <button class="play-button" id="play-toggle" type="button" aria-label="Play recording" disabled><span class="icon" data-icon="play" aria-hidden="true"></span></button>
               <time class="dock-time" id="selected-time">--:--:-- <small>UTC</small></time>

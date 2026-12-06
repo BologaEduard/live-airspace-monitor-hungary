@@ -6,6 +6,7 @@ const paths = {
   pause: '<path d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v6m0-10v.5"/>',
   route: '<path d="M5 18c0-7 14-5 14-12M3 18h4m10-12h4"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   warning: '<path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3v.5"/>',
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',

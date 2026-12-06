@@ -92,6 +92,7 @@ shaped the system most, in the order I used them.
 | 12-06 | Task 12: final pass and docs for the optional map features | pytest 298 passed, ruff clean, server Playwright 35 passed, static build test passed; smoke test against the public site after deploy |
 | 12-06 | Final review of the map extensions by a separate AI reviewer | Found: alert evidence drawn before its alert when scrubbing back (causality), live density freezing after 480 polls, unknown aircraft in a link not ignored, missing live tests. Each fixed with a failing test first; suite 39/39 + static |
 | 12-06 | Deferred review minors fixed | Link keys checked with `Object.hasOwn`, link time outside the recording ignored, traffic table sampled by UTC time, accurate Follow stop message, chase camera uses the current glide, no empty 3D canvas, density reuses its collection; 4 Node unit tests + 1 Playwright test (each seen failing first), suite 44/44 + static |
+| 12-06 | Layers card turned into a closed menu; Alerts view scroll jump fixed | Author reported the card covering the map and the Alerts view jumping to the top while only a few alerts existed. AI traced the jump to two charts measuring their width after emptying themselves (forced layout of a short page clamps the scroll); width is now measured first. 2 new Playwright tests (scroll test seen failing on the old code), suite 46/46 + static, screenshots desktop/mobile/dark |
 
 ## Adversarial edge cases (examples)
 

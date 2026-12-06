@@ -857,6 +857,18 @@ $('weather-temperature').addEventListener('change', (event) => { weather.setEnab
 document.querySelectorAll('#layers-card [data-feature]').forEach((input) => {
   input.addEventListener('change', () => features.set(input.dataset.feature, input.checked));
 });
+// Layers menu: closed by default; the button counts the layers that are on.
+const layersCard = $('layers-card');
+function syncLayersCount() {
+  const on = layersCard.querySelectorAll('input[type="checkbox"]:checked').length;
+  $('layers-on').textContent = on ? `${on} on` : '';
+}
+layersCard.addEventListener('change', syncLayersCount);
+features.onChange(() => syncLayersCount());
+layersCard.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !layersCard.open) return;
+  layersCard.open = false; $('layers-toggle').focus();
+});
 function renderDensity() {
   const frame = currentFrame();
   if (!features.get('density') || !frame) { map.showDensity(null); return; }

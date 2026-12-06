@@ -191,8 +191,9 @@ the countdown to the next poll and remaining credits. The follow button reads
 
 ## Optional map features (2026-12-06)
 
-- **Layers card** (top right of the map): groups *Weather* and *Traffic* switches in the same
-  switch row style; a switched-on layer opens its detail (legend, source time, caveat) below.
+- **Layers menu** (top right of the map): closed by default so the map stays clear; the button
+  shows how many layers are on and Esc closes it. Inside, *Weather* and *Traffic* switches share
+  one row style; a switched-on layer opens its detail (legend, source time, caveat) below.
 - **Altitude colours**: one blue ordinal ramp, five bands, validated for both themes (light
   `#6aabf1→#0e3d7e`, dark `#257de0→#eef6ff`); missing altitude is grey and dashed, never a band.
   The selected trail keeps its amber selection colour.

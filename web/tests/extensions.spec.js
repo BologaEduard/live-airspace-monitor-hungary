@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
 
+/** Opens the Layers menu if it is closed, then flips one switch in it. */
+async function layerSwitch(page, id) {
+  if (await page.locator('#layers-card').getAttribute('open') === null) await page.locator('#layers-toggle').click();
+  await page.locator('label', { has: page.locator(`#${id}`) }).click();
+}
+
 // Optional map extensions: profile, jump to alert, aircraft details, 3D, trails, density, links.
 test.skip(Boolean(process.env.STATIC_SITE), 'Runs against the local server build.');
 
@@ -187,7 +193,7 @@ test('altitude colours band the trail and leave unknown altitude dashed', async 
   await openPreview(page, (plane, i) => { plane.baro_altitude = altitudes[i]; });
   const map = page.locator('#airspace-map');
   await expect(map).toHaveAttribute('data-trail-bands', '');
-  await page.locator('label', { has: page.locator('#layer-altcolour') }).click();
+  await layerSwitch(page, 'layer-altcolour');
   await expect(page.locator('#altcolour-detail')).toBeVisible();
   await expect(page.locator('#altcolour-detail .band-swatch')).toHaveCount(6);
   await expect.poll(async () => (await map.getAttribute('data-trail-bands')).split(',')).toEqual(expect.arrayContaining(['>=9000', '3000-6000', 'unknown']));
@@ -196,7 +202,7 @@ test('altitude colours band the trail and leave unknown altitude dashed', async 
     const [count, lowest] = (await map.getAttribute('data-ribbon')).split(':').map(Number);
     return count > 0 && lowest > 0;
   }).toBe(true);
-  await page.locator('label', { has: page.locator('#layer-altcolour') }).click();
+  await layerSwitch(page, 'layer-altcolour');
   await expect(map).toHaveAttribute('data-trail-bands', '');
   await expect(map).toHaveAttribute('data-ribbon', '0');
 });
@@ -205,7 +211,7 @@ test('density uses only frames up to now', async ({ page }) => {
   await openRecorded(page);
   const map = page.locator('#airspace-map');
   await page.locator('#timeline').fill('10');
-  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await layerSwitch(page, 'layer-density');
   await expect(page.locator('#density-detail')).toContainText('Traffic density up to 10:09 UTC');
   await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(0);
   const early = Number(await map.getAttribute('data-density'));
@@ -213,7 +219,7 @@ test('density uses only frames up to now', async ({ page }) => {
   await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBeGreaterThan(early);
   await page.locator('#timeline').fill('10');
   await expect.poll(async () => Number(await map.getAttribute('data-density'))).toBe(early);
-  await page.locator('label', { has: page.locator('#layer-density') }).click();
+  await layerSwitch(page, 'layer-density');
   await expect(map).toHaveAttribute('data-density', '0');
 });
 
@@ -296,4 +302,20 @@ test('a well-formed but unknown aircraft in a link is ignored', async ({ page })
   await expect(page.locator('#source-badge')).toHaveText('Recorded replay');
   await expect(page.locator('#selected-identity')).not.toHaveText('No position in this frame');
   await expect(page.locator('#aircraft-select')).not.toHaveValue('');
+});
+
+test('alerts view keeps its scroll position while playback adds alerts', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await openRecorded(page);
+  await page.locator('#timeline').fill('0'); // start of the recording: no alerts yet, a short page
+  await page.locator('#playback-speed').selectOption('60');
+  await page.locator('#play-toggle').click();
+  await page.locator('#tab-alerts').click();
+  await page.evaluate(() => window.scrollTo(0, document.scrollingElement.scrollHeight));
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await page.evaluate(() => { window.minScroll = window.scrollY; window.addEventListener('scroll', () => { window.minScroll = Math.min(window.minScroll, window.scrollY); }); });
+  await expect.poll(() => page.locator('.strip').count(), { timeout: 10000 }).toBeGreaterThan(0);
+  await page.waitForTimeout(1000);
+  expect(await page.evaluate(() => window.minScroll)).toBeGreaterThanOrEqual(before - 2);
 });
