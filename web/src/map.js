@@ -96,6 +96,9 @@ export class AirspaceMap {
         id: 'altitude-columns', type: 'fill-extrusion', source: 'altitude-columns', layout: { visibility: 'none' },
         paint: { 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': .82 },
       });
+      this.map.addSource('evidence-overlay', { type: 'geojson', data: empty() });
+      this.map.addLayer({ id: 'evidence-line', type: 'line', source: 'evidence-overlay', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#e76624', 'line-width': ['match', ['get', 'kind'], 'segment', 4, 2.2], 'line-dasharray': ['match', ['get', 'kind'], 'projection', ['literal', [2, 2]], ['literal', [1, 0]]] } });
+      this.map.addLayer({ id: 'evidence-points', type: 'circle', source: 'evidence-overlay', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': ['match', ['get', 'kind'], 'focus', 16, 6], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#e76624', 'circle-stroke-width': 2.2 } });
       const labelCodes = new Set(['HUN', 'AUT', 'SVK', 'ROU', 'SRB', 'HRV', 'SVN', 'UKR']);
       for (const feature of data[0].features) {
         const p = feature.properties;
@@ -229,6 +232,33 @@ export class AirspaceMap {
     if (this.map.getLayer('altitude-columns')) this.map.setLayoutProperty('altitude-columns', 'visibility', on ? 'visible' : 'none');
     if (this.scene) this.update(...this.scene);
     this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
+  }
+
+  /** Draws an alert's evidence (points, projection, descent segment) over the map. */
+  showEvidence(collection) {
+    this.clearEvidence();
+    if (!this.loaded) return;
+    this.map.getSource('evidence-overlay').setData(collection);
+    document.getElementById('airspace-map').dataset.evidence = String(collection.features.length);
+    const labelled = collection.features.find((feature) => feature.properties.label);
+    if (labelled) {
+      const element = document.createElement('span');
+      element.className = 'evidence-label';
+      element.textContent = labelled.properties.label;
+      this.evidenceLabel = new maplibregl.Marker({ element, anchor: 'left', offset: [10, 0] }).setLngLat(labelled.geometry.coordinates).addTo(this.map);
+    }
+  }
+
+  clearEvidence() {
+    this.evidenceLabel?.remove(); this.evidenceLabel = null;
+    if (this.loaded) this.map.getSource('evidence-overlay').setData(empty());
+    document.getElementById('airspace-map').dataset.evidence = '0';
+  }
+
+  flyToAircraft(lon, lat) {
+    if (!this.map) return;
+    const target = { center: [lon, lat], zoom: Math.max(this.map.getZoom(), 7.6) };
+    if (reducedMotion) this.map.jumpTo(target); else this.map.easeTo({ ...target, duration: 900 });
   }
 
   /** Ask the next update to glide aircraft to their new positions over `ms`. */

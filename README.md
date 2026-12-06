@@ -80,6 +80,10 @@ altitude get no column. During playback aircraft glide between recorded frames (
 The aircraft card has a collapsible **Recent profile**: altitude, ground speed and vertical
 rate over the trail window (up to the current frame only; missing values are gaps), alert
 marks and the descent rule threshold, with a table view.
+**Show on map** (sidebar alert or Alerts-view strip) jumps to the frame at which the alert
+opened, selects the aircraft and draws its evidence: last position and a dashed constant-track
+projection for a contact gap (labelled "Projection, not observed"), the confirming segment for
+a descent, a ring for other alerts.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

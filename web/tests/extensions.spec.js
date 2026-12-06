@@ -67,3 +67,30 @@ test('profile can be collapsed and stays collapsed while the frame changes', asy
   await expect(page.locator('#profile')).not.toHaveAttribute('open', '');
   await expect(page.locator('#profile path.altitude')).toHaveCount(0);
 });
+
+test('show on map jumps to the alert frame and draws evidence', async ({ page }) => {
+  await openRecorded(page);
+  const max = await page.locator('#timeline').getAttribute('max');
+  await page.locator('#timeline').fill(max);
+  await page.locator('#tab-alerts').click();
+  const strip = page.locator('li.strip[data-id="83cf8fc520f5431db34fc1d90e04df6d:4d245b:signal_loss:1795690137"]');
+  await strip.locator('.strip-toggle').click();
+  await strip.getByRole('button', { name: 'Show on map' }).click();
+  await expect(page).toHaveURL(/#map$/);
+  await expect(page.locator('#map-time')).toHaveText('10:48:53 UTC');
+  await expect(page.locator('#selected-identity')).toHaveText('4d245b');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', /^[2-9]\d*$/);
+  await expect(page.locator('.evidence-label')).toHaveText('Projection, not observed');
+});
+
+test('sidebar alert offers show on map and a manual pick clears the evidence', async ({ page }) => {
+  await openRecorded(page);
+  await page.locator('#timeline').fill('14');
+  const entry = page.locator('#evidence-list details.evidence-entry').first();
+  await entry.locator('summary').click();
+  await entry.getByRole('button', { name: 'Show on map' }).click();
+  await expect(page.locator('#map-time')).toHaveText('10:08:40 UTC');
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', /^[1-9]\d*$/);
+  await page.locator('#aircraft-select').selectOption({ index: 1 });
+  await expect(page.locator('#airspace-map')).toHaveAttribute('data-evidence', '0');
+});

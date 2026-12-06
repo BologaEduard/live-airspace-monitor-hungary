@@ -64,8 +64,9 @@ function svg(tag, attrs = {}) {
 }
 
 export class AlertsBoard {
-  constructor({ onShowAircraft, onScrub }) {
+  constructor({ onShowAircraft, onScrub, onJump }) {
     this.onShowAircraft = onShowAircraft;
+    this.onJump = onJump;
     this.onScrub = onScrub;
     this.filter = { status: 'all', lanes: new Set(LANES) };
     this.open = new Set(); // expanded strips
@@ -325,6 +326,11 @@ export class AlertsBoard {
     const limits = [...(row.event.limitations ?? []), ...((row.event.evidence?.quality_flags ?? []).map((flag) => `Data quality: ${flag.replaceAll('_', ' ')}.`))];
     if (limits.length) { const list = el('ul', 'strip-limits'); limits.forEach((text) => list.append(el('li', '', text))); detail.append(list); }
     if (!row.position) detail.append(el('p', 'strip-limits', 'No recent position, so it is not drawn on the scope.'));
+    if (this.onJump && row.opened.alert_id) {
+      const jump = el('button', 'show-aircraft strip-jump', 'Show on map'); jump.type = 'button';
+      jump.addEventListener('click', (event) => { event.stopPropagation(); this.onJump(row.opened.alert_id); });
+      detail.append(jump);
+    }
     li.append(time, ident, measure, status, toggle, detail);
     const flip = () => { const open = !li.classList.contains('is-open'); if (open) this.open.add(row.id); else this.open.delete(row.id); this.toggleStrip(li, open); };
     toggle.addEventListener('click', (event) => { event.stopPropagation(); flip(); });

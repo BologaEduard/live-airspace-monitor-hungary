@@ -35,6 +35,7 @@ const weather = new WeatherLayers({ showClouds: (canvas, box) => map.showClouds(
 }, theme());
 const board = new AlertsBoard({
   onShowAircraft: (icao) => { setView('map'); selectAircraft(icao); },
+  onJump: (alertId) => jumpToAlert(alertId),
   onScrub: (time) => {
     const frames = state.data?.frames ?? [];
     if (!frames.length) return;
@@ -55,7 +56,8 @@ function currentFrame() { return state.data?.frames[state.index]; }
 function visibleAircraft() {
   return (currentFrame()?.aircraft ?? []).filter((plane) => `${plane.callsign ?? ''} ${plane.icao24} ${plane.registration_country ?? ''}`.toLowerCase().includes(state.query));
 }
-function selectAircraft(id) {
+function selectAircraft(id, { keepEvidence = false } = {}) {
+  if (!keepEvidence && state.evidence) { state.evidence = null; map.clearEvidence(); }
   if (id !== state.selected) replay(document.querySelector('.flight-heading'), 'is-changed');
   state.selected = id; state.userSelected = true;
   const plane = currentFrame()?.aircraft.find((item) => item.icao24 === id);
@@ -198,8 +200,9 @@ function evidenceEntry(event, active) {
   const body = document.createElement('div'); body.className = 'candidate-body';
   const evidence = document.createElement('p'); evidence.textContent = event.physical_evidence; body.append(evidence);
   const limitation = document.createElement('p'); limitation.textContent = event.limitations?.[0] || 'This screening candidate is not a verified incident.'; body.append(limitation);
-  const show = document.createElement('button'); show.type = 'button'; show.className = 'show-aircraft'; show.textContent = 'Select aircraft';
-  show.addEventListener('click', () => selectAircraft(event.icao24));
+  const jumpable = state.dataset && event.alert_id;
+  const show = document.createElement('button'); show.type = 'button'; show.className = 'show-aircraft'; show.textContent = jumpable ? 'Show on map' : 'Select aircraft';
+  show.addEventListener('click', () => (jumpable ? jumpToAlert(event.alert_id) : selectAircraft(event.icao24)));
   body.append(show);
   details.append(summary, body);
   return details;
@@ -308,9 +311,54 @@ function renderAlertLog(entering = false) {
   }, { entering: entering && !reduceMotion(), animate: state.playing && !reduceMotion() });
 }
 
+// ---- jump to an alert: its opening frame, the aircraft and the evidence -------------------
+const EARTH_M_PER_DEG = 111320;
+function overlayFor(event, frames, index) {
+  const features = [];
+  const point = (coordinates, properties) => features.push({ type: 'Feature', properties, geometry: { type: 'Point', coordinates } });
+  const e = event.evidence ?? {};
+  const plane = frames[index]?.aircraft.find((item) => item.icao24 === event.icao24);
+  if (event.alert_type === 'signal_loss' && finite(e.last_longitude_deg) && finite(e.last_latitude_deg)) {
+    const last = [e.last_longitude_deg, e.last_latitude_deg];
+    point(last, { kind: 'last' });
+    if (finite(e.last_velocity_mps) && finite(e.last_track_deg) && finite(e.contact_gap_seconds)) {
+      // Display-only constant-track projection over the silent interval, as the rule assumes.
+      const distance = e.last_velocity_mps * e.contact_gap_seconds, bearing = e.last_track_deg * Math.PI / 180;
+      const projected = [last[0] + (distance * Math.sin(bearing)) / (EARTH_M_PER_DEG * Math.cos(last[1] * Math.PI / 180)), last[1] + (distance * Math.cos(bearing)) / EARTH_M_PER_DEG];
+      features.push({ type: 'Feature', properties: { kind: 'projection' }, geometry: { type: 'LineString', coordinates: [last, projected] } });
+      point(projected, { kind: 'projected', label: 'Projection, not observed' });
+    }
+  } else if (event.alert_type === 'unusual_descent') {
+    const from = event.source_api_time - (finite(e.confirmed_duration_seconds) ? e.confirmed_duration_seconds : 0) - 15;
+    const path = frames.slice(Math.max(0, index - 40), index + 1).filter((frame) => frame.time >= from)
+      .map((frame) => frame.aircraft.find((item) => item.icao24 === event.icao24)).filter((item) => item && finite(item.longitude)).map((item) => [item.longitude, item.latitude]);
+    if (path.length > 1) features.push({ type: 'Feature', properties: { kind: 'segment' }, geometry: { type: 'LineString', coordinates: path } });
+    if (plane) point([plane.longitude, plane.latitude], { kind: 'focus' });
+  } else if (plane) point([plane.longitude, plane.latitude], { kind: 'focus' });
+  return { type: 'FeatureCollection', features };
+}
+function jumpToAlert(alertId) {
+  const entry = state.data?.alerts?.find((alert) => alert.id === alertId);
+  if (!entry) return;
+  const opened = entry.opened, frames = state.data.frames;
+  // The first frame at which the alert was already known: never earlier than its evidence.
+  const index = frames.findIndex((frame) => frame.time >= opened.source_api_time && frame.completed_at >= opened.event_time);
+  if (index === -1) { $('announcer').textContent = 'This alert opened outside the loaded frames.'; return; }
+  pause(); state.mode = state.data.kind === 'live' && index === frames.length - 1 ? 'live' : 'replay'; state.index = index;
+  setView('map');
+  selectAircraft(opened.icao24, { keepEvidence: true });
+  const collection = overlayFor(opened, frames, index);
+  state.evidence = { id: alertId, index };
+  map.showEvidence(collection);
+  const focus = collection.features.find((feature) => feature.geometry.type === 'Point');
+  if (focus) map.flyToAircraft(...focus.geometry.coordinates);
+  $('announcer').textContent = `Showing ${TITLES[opened.alert_type] ?? 'alert'} for ${opened.icao24} at ${utc(frames[index].time)} UTC`;
+}
+
 // ---- frame rendering -------------------------------------------------------------------
 function render() {
   const frame = currentFrame();
+  if (state.evidence && Math.abs(state.index - state.evidence.index) > TRAIL_FRAMES) { state.evidence = null; map.clearEvidence(); }
   const aircraft = visibleAircraft();
   // An automatic pick follows the frame; a pick made by the user is kept even when it leaves.
   const autoStale = !state.userSelected && state.selected && !aircraft.some((plane) => plane.icao24 === state.selected);

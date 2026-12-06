@@ -80,6 +80,7 @@ shaped the system most, in the order I used them.
 | 12-06 | OpenSky reply (ticket 838273): public websites may use the API only for feeders, no cloud servers whitelisted; public live mode dropped, local live mode kept | README updated by AI from the author's forwarded reply; code unchanged (hosted mode stays off) |
 | 12-06 | Plan for optional map features (author picked 9 of 14 proposed); task 1: feature registry and Layers card | Playwright test written first and seen failing; 19 Playwright tests; mobile screenshot showed a scrambled two-column card, changed to one scrollable row |
 | 12-06 | Task 2: flight profile chart in the aircraft card | 3 Playwright tests written first (past-only data, null altitude splits the line, descent threshold, collapse); screenshots: zero-based axes made altitude flat, changed to fitted ranges |
+| 12-06 | Task 3: jump to alert with evidence overlay | 2 Playwright tests written first (alert frame, selection, overlay count, label; manual pick clears overlay); a wrong expected time in my own test (10:08:39 vs 10:08:40) corrected from the data |
 
 ## Adversarial edge cases (examples)
 
