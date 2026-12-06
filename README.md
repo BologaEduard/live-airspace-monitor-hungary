@@ -92,6 +92,9 @@ shows a generic procedural airframe for the type class (not the exact aircraft):
 preview in the card and, in 3D view, the airframe at its exaggerated altitude and true track.
 **Follow** keeps the camera on the selected aircraft (heading-up and tilted in 3D view, where
 the map can also be rotated freely); it stops when you move the map or the aircraft leaves.
+**Altitude colours** (Layers card, off by default) bands each trail segment by its mean
+barometric altitude on one blue ramp (missing altitude dashed grey) and, in 3D view, raises
+the selected trail as a ribbon at altitude ×8.
 
 **Weather** (in the Layers card, off by default): Meteosat infrared clouds (EUMETView WMS,
 © EUMETSAT) and Open-Meteo 2 m temperature (1° grid, interpolated, CC BY 4.0), both keyless.

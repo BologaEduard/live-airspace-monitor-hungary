@@ -640,6 +640,23 @@ p.strip-limits { padding-left: 0; }
 .weather-switch input:focus-visible ~ .switch-track { outline: 2px solid var(--focus); outline-offset: 2px; }
 .weather-switch:hover .switch-track { box-shadow: 0 0 0 4px var(--accent-soft); }
 .weather-detail { padding: 0 0 12px 40px; animation: rise 260ms var(--ease) both; }
+#altcolour-detail { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+#altcolour-detail[hidden] { display: none; }
+#altcolour-detail p { grid-column: 1 / -1; }
+.band-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.band-swatch { width: 16px; height: 3px; border-radius: 2px; flex: none; }
+.band-swatch[data-band='<1000'] { background: #6aabf1; }
+.band-swatch[data-band='1000-3000'] { background: #338ced; }
+.band-swatch[data-band='3000-6000'] { background: #2370cd; }
+.band-swatch[data-band='6000-9000'] { background: #1757ac; }
+.band-swatch[data-band='>=9000'] { background: #0e3d7e; }
+.band-swatch[data-band='unknown'] { background: repeating-linear-gradient(90deg, #7d8a93 0 4px, transparent 4px 7px); }
+[data-theme='dark'] .band-swatch[data-band='<1000'] { background: #257de0; }
+[data-theme='dark'] .band-swatch[data-band='1000-3000'] { background: #519ced; }
+[data-theme='dark'] .band-swatch[data-band='3000-6000'] { background: #84b9f3; }
+[data-theme='dark'] .band-swatch[data-band='6000-9000'] { background: #b6d5f8; }
+[data-theme='dark'] .band-swatch[data-band='>=9000'] { background: #eef6ff; }
+[data-theme='dark'] .band-swatch[data-band='unknown'] { background: repeating-linear-gradient(90deg, #93a1aa 0 4px, transparent 4px 7px); }
 .weather-detail p, .weather-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .weather-hint { margin: 2px 0 0; padding-top: 8px; border-top: 1px solid var(--line); }
 .weather-credit { margin: 6px 0 0; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.45; }

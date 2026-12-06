@@ -5,6 +5,7 @@ import { WeatherLayers, RAMP, BAND, rampColor } from './weather.js';
 import { AlertsBoard } from './ops.js';
 import { MethodView } from './method.js';
 import { features } from './features.js';
+import { ALTITUDE_BANDS, BAND_LABELS, BAND_SHORT } from './bands.js';
 import { profileSeries, renderProfile } from './profile.js';
 import { typeShape } from './aircraft-types.js';
 
@@ -448,7 +449,7 @@ function render() {
     if (seen.has(plane.icao24) && plane.time_position - seen.get(plane.icao24) > 120) positions = [];
     seen.set(plane.icao24, plane.time_position);
     const last = positions.at(-1);
-    if (!last || last[0] !== plane.longitude || last[1] !== plane.latitude) positions.push([plane.longitude, plane.latitude]);
+    if (!last || last[0] !== plane.longitude || last[1] !== plane.latitude) positions.push([plane.longitude, plane.latitude, finite(plane.baro_altitude) ? plane.baro_altitude : null]);
     trails.set(plane.icao24, positions);
   }));
   const active = state.dataset ? activeAlerts(frame) : [];
@@ -794,6 +795,24 @@ $('weather-temperature').addEventListener('change', (event) => { weather.setEnab
 // Traffic and airspace switches only record the choice; each layer listens to the registry.
 document.querySelectorAll('#layers-card [data-feature]').forEach((input) => {
   input.addEventListener('change', () => features.set(input.dataset.feature, input.checked));
+});
+function renderBandLegend() {
+  const detail = $('altcolour-detail');
+  detail.replaceChildren(...[...ALTITUDE_BANDS, 'unknown'].map((band) => {
+    const item = document.createElement('span'); item.className = 'band-item';
+    const swatch = document.createElement('span'); swatch.className = 'band-swatch'; swatch.dataset.band = band;
+    item.title = BAND_LABELS[band];
+    item.append(swatch, document.createTextNode(BAND_SHORT[band]));
+    return item;
+  }));
+  const note = document.createElement('p'); note.textContent = 'Barometric altitude, mean of each trail segment; missing altitude is dashed. In 3D view the selected trail is raised at altitude ×8.';
+  detail.append(note);
+}
+features.onChange((name, on) => {
+  if (name !== 'altcolour') return;
+  if (on && !$('altcolour-detail').childElementCount) renderBandLegend();
+  $('altcolour-detail').hidden = !on;
+  map.setAltitudeColours(on);
 });
 features.onChange((name, on) => {
   const input = document.querySelector(`#layers-card [data-feature="${name}"]`);

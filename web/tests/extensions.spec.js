@@ -161,3 +161,22 @@ test('follow keeps the camera on the aircraft and stops when it leaves', async (
   await expect(page.locator('#follow-aircraft')).toHaveText('Follow');
   await expect(page.locator('#announcer')).toHaveText('Stopped following: aircraft left the recording');
 });
+
+test('altitude colours band the trail and leave unknown altitude dashed', async ({ page }) => {
+  const altitudes = [9500, 9400, null, 5000, 4000];
+  await openPreview(page, (plane, i) => { plane.baro_altitude = altitudes[i]; });
+  const map = page.locator('#airspace-map');
+  await expect(map).toHaveAttribute('data-trail-bands', '');
+  await page.locator('label', { has: page.locator('#layer-altcolour') }).click();
+  await expect(page.locator('#altcolour-detail')).toBeVisible();
+  await expect(page.locator('#altcolour-detail .band-swatch')).toHaveCount(6);
+  await expect.poll(async () => (await map.getAttribute('data-trail-bands')).split(',')).toEqual(expect.arrayContaining(['>=9000', '3000-6000', 'unknown']));
+  await page.locator('#view-3d').click();
+  await expect.poll(async () => {
+    const [count, lowest] = (await map.getAttribute('data-ribbon')).split(':').map(Number);
+    return count > 0 && lowest > 0;
+  }).toBe(true);
+  await page.locator('label', { has: page.locator('#layer-altcolour') }).click();
+  await expect(map).toHaveAttribute('data-trail-bands', '');
+  await expect(map).toHaveAttribute('data-ribbon', '0');
+});

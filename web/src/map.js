@@ -1,6 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { icon, planeIcon, unknownTrackIcon } from './icons.js';
+import { ALTITUDE_BANDS, BAND_COLOURS, UNKNOWN_COLOUR, altitudeBand } from './bands.js';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -11,6 +12,39 @@ const DEFAULT_BBOX = { lomin: 16.1, lamin: 45.7, lomax: 22.9, lamax: 48.6 };
 // Columns in the 3D view: height is barometric altitude, exaggerated so 10 km reads at country scale.
 export const ALTITUDE_EXAGGERATION = 8;
 const COLUMN_HALF = [0.009, 0.006]; // degrees lon/lat, about 1.4 km across
+const RIBBON_HALF_DEG = 0.004; // half width of the 3D trail ribbon, about 450 m
+const RIBBON_DEPTH_M = 250;
+
+/** Trails ([lon, lat, alt|null] points) as one segment per consecutive pair, banded by mean altitude. */
+export function trailSegments(trails) {
+  const features = [];
+  for (const [id, points] of trails) {
+    for (let i = 1; i < points.length; i += 1) {
+      const a = points[i - 1], b = points[i];
+      const known = Number.isFinite(a[2]) && Number.isFinite(b[2]);
+      features.push(line([a.slice(0, 2), b.slice(0, 2)], { icao24: id, band: known ? altitudeBand((a[2] + b[2]) / 2) : 'unknown' }));
+    }
+  }
+  return { type: 'FeatureCollection', features };
+}
+
+/** Thin raised quads along one trail at its exaggerated altitude; null-altitude segments are left out. */
+function ribbon(points, exaggeration) {
+  const features = [];
+  for (let i = 1; i < points.length; i += 1) {
+    const a = points[i - 1], b = points[i];
+    if (!Number.isFinite(a[2]) || !Number.isFinite(b[2])) continue;
+    const scale = Math.cos(a[1] * Math.PI / 180);
+    const dx = (b[0] - a[0]) * scale, dy = b[1] - a[1], length = Math.hypot(dx, dy);
+    if (!length) continue;
+    const nx = (-dy / length) * RIBBON_HALF_DEG / scale, ny = (dx / length) * RIBBON_HALF_DEG;
+    const height = ((a[2] + b[2]) / 2) * exaggeration;
+    features.push({ type: 'Feature', properties: { height, base: Math.max(0, height - RIBBON_DEPTH_M) }, geometry: { type: 'Polygon', coordinates: [[
+      [a[0] + nx, a[1] + ny], [b[0] + nx, b[1] + ny], [b[0] - nx, b[1] - ny], [a[0] - nx, a[1] - ny], [a[0] + nx, a[1] + ny],
+    ]] } });
+  }
+  return features;
+}
 const GLIDE_MAX_JUMP_DEG = 0.5;
 
 // Day chart and Night chart: the cartography follows the interface theme.
@@ -97,6 +131,9 @@ export class AirspaceMap {
       this.map.addLayer({ id: 'observation-edge', type: 'line', source: 'observation-bounds', paint: { 'line-opacity': .5, 'line-width': .9, 'line-dasharray': [4, 5] } });
       this.map.addSource('flight-trails', { type: 'geojson', data: empty() });
       this.map.addLayer({ id: 'trails', type: 'line', source: 'flight-trails', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 1 } });
+      this.map.addSource('trail-segments', { type: 'geojson', data: empty() });
+      this.map.addLayer({ id: 'trail-bands', type: 'line', source: 'trail-segments', filter: ['!=', ['get', 'band'], 'unknown'], layout: { 'line-cap': 'round', visibility: 'none' }, paint: { 'line-width': 1.3, 'line-opacity': .6 } });
+      this.map.addLayer({ id: 'trail-unknown', type: 'line', source: 'trail-segments', filter: ['==', ['get', 'band'], 'unknown'], layout: { visibility: 'none' }, paint: { 'line-width': 1.2, 'line-opacity': .7, 'line-dasharray': [2, 2] } });
       this.map.addSource('selected-trail', { type: 'geojson', data: empty() });
       this.map.addLayer({ id: 'selected-trail-line', type: 'line', source: 'selected-trail', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': 2.4, 'line-opacity': .95 } });
       this.map.addSource('altitude-columns', { type: 'geojson', data: empty() });
@@ -104,6 +141,8 @@ export class AirspaceMap {
         id: 'altitude-columns', type: 'fill-extrusion', source: 'altitude-columns', layout: { visibility: 'none' },
         paint: { 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': .82 },
       });
+      this.map.addSource('selected-ribbon', { type: 'geojson', data: empty() });
+      this.map.addLayer({ id: 'selected-ribbon', type: 'fill-extrusion', source: 'selected-ribbon', paint: { 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': ['get', 'base'], 'fill-extrusion-opacity': .85 } });
       this.map.addSource('evidence-overlay', { type: 'geojson', data: empty() });
       this.map.addLayer({ id: 'evidence-line', type: 'line', source: 'evidence-overlay', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#e76624', 'line-width': ['match', ['get', 'kind'], 'segment', 4, 2.2], 'line-dasharray': ['match', ['get', 'kind'], 'projection', ['literal', [2, 2]], ['literal', [1, 0]]] } });
       this.map.addLayer({ id: 'evidence-points', type: 'circle', source: 'evidence-overlay', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': ['match', ['get', 'kind'], 'focus', 16, 6], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#e76624', 'circle-stroke-width': 2.2 } });
@@ -148,6 +187,10 @@ export class AirspaceMap {
     set('observation-edge', 'line-color', c.edge);
     set('trails', 'line-color', c.trail);
     set('selected-trail-line', 'line-color', c.selected);
+    const ramp = BAND_COLOURS[this.theme];
+    set('trail-bands', 'line-color', ['match', ['get', 'band'], ...ALTITUDE_BANDS.flatMap((band, i) => [band, ramp[i]]), ramp[0]]);
+    set('trail-unknown', 'line-color', UNKNOWN_COLOUR[this.theme]);
+    set('selected-ribbon', 'fill-extrusion-color', c.selected);
     set('altitude-columns', 'fill-extrusion-color', ['match', ['get', 'band'], 'selected', c.selected, 'alert', c.alert, 'high', c.columnHigh, c.columnLow]);
     this.setTrailOpacity();
   }
@@ -242,6 +285,12 @@ export class AirspaceMap {
     if (this.scene) this.update(...this.scene);
     this.syncModel();
     this.map.easeTo({ pitch: on ? 52 : 0, bearing: on ? -14 : 0, duration: reducedMotion ? 0 : 600 });
+  }
+
+  /** Altitude-coloured trails (and the selected ribbon in 3D view) instead of plain trails. */
+  setAltitudeColours(on) {
+    this.altColours = on;
+    if (this.scene) this.update(...this.scene);
   }
 
   /** Free rotation and pitch with mouse and touch while the tilted view is on. */
@@ -410,6 +459,16 @@ export class AirspaceMap {
       (id === selectedId ? selected : allTrails).push(feature);
     }
     this.setTrailOpacity();
+    const element = document.getElementById('airspace-map');
+    const visibleTrails = new Map([...trails].filter(([id]) => visible.has(id)));
+    const segments = this.altColours ? trailSegments(visibleTrails) : empty();
+    const ribbonParts = this.altColours && this.is3d && trails.has(selectedId) ? ribbon(trails.get(selectedId), ALTITUDE_EXAGGERATION) : [];
+    for (const id of ['trail-bands', 'trail-unknown']) this.map.setLayoutProperty(id, 'visibility', this.altColours ? 'visible' : 'none');
+    this.map.setLayoutProperty('trails', 'visibility', this.altColours ? 'none' : 'visible');
+    this.map.getSource('trail-segments').setData(segments);
+    this.map.getSource('selected-ribbon').setData({ type: 'FeatureCollection', features: ribbonParts });
+    element.dataset.trailBands = [...new Set(segments.features.map((feature) => feature.properties.band))].sort().join(',');
+    element.dataset.ribbon = ribbonParts.length ? `${ribbonParts.length}:${Math.min(...ribbonParts.map((part) => part.properties.height))}` : '0';
     this.map.getSource('flight-trails').setData({ type: 'FeatureCollection', features: allTrails });
     this.map.getSource('selected-trail').setData({ type: 'FeatureCollection', features: selected });
     this.map.getSource('altitude-columns').setData(this.is3d ? this.columns(aircraft, selectedId, flagged) : empty());
